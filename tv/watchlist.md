@@ -23,3 +23,4 @@
 - Slapstick & mass South Indian comedy/action (*C.I.D. Moosa*, *Jailer 2*)
 - Sharp, chaotic, non-saccharine family comedy & sci-fi animation (*Malcolm in the Middle*, *Futurama*, *Incredibles 2*)
 - Stylish, witty, character-driven action/crime (*Cliff Booth*)
+- **YouTube / discovery rule:** Craves raw, unsanitised, frontier/strange content (incandescent conversations, sharp essays, strange hardware/art/science) — allergic to safe corporate PR and dulled-down algorithmic slop.
