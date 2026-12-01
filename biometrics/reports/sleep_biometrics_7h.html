@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground);
+    line-height: 1.4;
+  }
+  .wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 520px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .kpi {
+    background: var(--card);
+    color: var(--card-foreground, var(--foreground));
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 8px);
+    padding: 12px 14px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+  .kpi-val {
+    font-size: 20px;
+    font-weight: 600;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    line-height: 1.15;
+  }
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin-top: 3px;
+  }
+  .panel {
+    background: var(--card);
+    color: var(--card-foreground, var(--foreground));
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 8px);
+    padding: 16px;
+    position: relative;
+  }
+  .panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .panel-title {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--muted-foreground);
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .swatch {
+    width: 10px;
+    height: 3px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .swatch-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .chart-box {
+    width: 100%;
+    position: relative;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  .axis-label {
+    font-size: 10px;
+    fill: var(--muted-foreground);
+    font-family: var(--font-mono, ui-monospace, monospace);
+  }
+  .grid-line {
+    stroke: var(--border);
+    stroke-width: 1;
+    stroke-dasharray: 2 3;
+  }
+  .annot-text {
+    font-size: 10px;
+    fill: var(--muted-foreground);
+    font-family: var(--font-sans, system-ui, sans-serif);
+  }
+  .tip {
+    position: absolute;
+    pointer-events: none;
+    background: var(--popover, var(--card));
+    color: var(--popover-foreground, var(--foreground));
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 6px);
+    padding: 7px 10px;
+    font-size: 11px;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 80ms ease;
+    z-index: 10;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+  .foot-note {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    padding: 0 2px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-label">Heart Rate</div>
+      <div class="kpi-val" style="color:var(--chart-1)">66.8 <span style="font-size:12px;font-weight:400">bpm</span></div>
+      <div class="kpi-sub">min 56 · max 102 · RHR 56</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Blood Oxygen (SpO₂)</div>
+      <div class="kpi-val" style="color:var(--chart-2)">97.4<span style="font-size:12px;font-weight:400">%</span></div>
+      <div class="kpi-sub">range 96–99% · n=41</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Stress Index</div>
+      <div class="kpi-val" style="color:var(--chart-3)">34.1</div>
+      <div class="kpi-sub">min 10 · max 50 · n=38*</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Wake / Movement</div>
+      <div class="kpi-val" style="color:var(--chart-4)">22 <span style="font-size:12px;font-weight:400">steps</span></div>
+      <div class="kpi-sub">01:59–02:02 wake · 0 sleep stages</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">Overnight Heart Rate &amp; Wake Events (23:51–06:50 CET)</div>
+      <div class="legend">
+        <span class="leg-item"><span class="swatch" style="background:var(--chart-1)"></span>Avg HR</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--chart-1);opacity:0.28;height:8px"></span>Min–Max</span>
+        <span class="leg-item"><span class="swatch-dot" style="background:var(--chart-5)"></span>Rest HR</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--warning)"></span>Wake / Steps</span>
+      </div>
+    </div>
+    <div class="chart-box" id="hrBox" style="height:195px">
+      <svg id="hrSvg" height="195"></svg>
+      <div class="tip" id="hrTip"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">Blood Oxygen (SpO₂ %) &amp; Stress Index (10-min intervals)</div>
+      <div class="legend">
+        <span class="leg-item"><span class="swatch-dot" style="background:var(--chart-2)"></span>SpO₂ (%)</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--chart-3);height:8px"></span>Stress</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--muted-foreground);opacity:0.4;height:8px"></span>Pre-shift slot*</span>
+      </div>
+    </div>
+    <div class="chart-box" id="subBox" style="height:155px">
+      <svg id="subSvg" height="155"></svg>
+      <div class="tip" id="subTip"></div>
+    </div>
+  </div>
+
+  <div class="foot-note">
+    *Watch clock shifted −7h (UTC+8 epoch) at ~23:05 CET; timestamps corrected to CET, 22 stale Nov 29 evening frames removed, and 3 un-overwritten stress slots (02:50, 05:10, 05:20) dimmed.
+  </div>
+</div>
+
+<script>
+const D = {"tMin":1795992660,"tMax":1796017800,"hr":[{"t":1795992660,"hm":"23:51","avg":69,"min":69,"max":69,"rhr":null},{"t":1795992720,"hm":"23:52","avg":69,"min":69,"max":69,"rhr":null},{"t":1795993200,"hm":"00:00","avg":71,"min":71,"max":71,"rhr":71},{"t":1795993260,"hm":"00:01","avg":64,"min":64,"max":64,"rhr":64},{"t":1795993320,"hm":"00:02","avg":64,"min":64,"max":64,"rhr":null},{"t":1795993800,"hm":"00:10","avg":68,"min":68,"max":69,"rhr":null},{"t":1795993860,"hm":"00:11","avg":72,"min":72,"max":72,"rhr":null},{"t":1795993920,"hm":"00:12","avg":72,"min":72,"max":72,"rhr":null},{"t":1795994400,"hm":"00:20","avg":68,"min":67,"max":69,"rhr":null},{"t":1795994460,"hm":"00:21","avg":69,"min":69,"max":69,"rhr":null},{"t":1795994520,"hm":"00:22","avg":69,"min":69,"max":69,"rhr":null},{"t":1795995000,"hm":"00:30","avg":62,"min":59,"max":65,"rhr":59},{"t":1795995060,"hm":"00:31","avg":58,"min":58,"max":58,"rhr":58},{"t":1795995120,"hm":"00:32","avg":58,"min":58,"max":58,"rhr":null},{"t":1795995600,"hm":"00:40","avg":58,"min":56,"max":60,"rhr":56},{"t":1795995660,"hm":"00:41","avg":57,"min":57,"max":57,"rhr":null},{"t":1795995720,"hm":"00:42","avg":57,"min":57,"max":57,"rhr":null},{"t":1795996200,"hm":"00:50","avg":58,"min":58,"max":59,"rhr":57},{"t":1795996260,"hm":"00:51","avg":60,"min":60,"max":60,"rhr":57},{"t":1795996320,"hm":"00:52","avg":60,"min":60,"max":60,"rhr":null},{"t":1795996800,"hm":"01:00","avg":59,"min":59,"max":60,"rhr":null},{"t":1795996860,"hm":"01:01","avg":60,"min":60,"max":60,"rhr":null},{"t":1795996920,"hm":"01:02","avg":60,"min":60,"max":60,"rhr":null},{"t":1795997400,"hm":"01:10","avg":62,"min":62,"max":62,"rhr":null},{"t":1795997460,"hm":"01:11","avg":60,"min":60,"max":60,"rhr":null},{"t":1795997520,"hm":"01:12","avg":60,"min":60,"max":60,"rhr":null},{"t":1795998000,"hm":"01:20","avg":66,"min":66,"max":66,"rhr":58},{"t":1795998060,"hm":"01:21","avg":68,"min":68,"max":68,"rhr":58},{"t":1795998120,"hm":"01:22","avg":68,"min":68,"max":68,"rhr":null},{"t":1795998600,"hm":"01:30","avg":66,"min":66,"max":67,"rhr":59},{"t":1795998660,"hm":"01:31","avg":63,"min":63,"max":63,"rhr":null},{"t":1795998720,"hm":"01:32","avg":63,"min":63,"max":63,"rhr":null},{"t":1795999200,"hm":"01:40","avg":68,"min":68,"max":69,"rhr":null},{"t":1795999260,"hm":"01:41","avg":73,"min":73,"max":73,"rhr":59},{"t":1795999320,"hm":"01:42","avg":73,"min":73,"max":73,"rhr":null},{"t":1795999800,"hm":"01:50","avg":66,"min":66,"max":66,"rhr":null},{"t":1795999860,"hm":"01:51","avg":65,"min":65,"max":65,"rhr":null},{"t":1795999920,"hm":"01:52","avg":65,"min":65,"max":65,"rhr":null},{"t":1796000400,"hm":"02:00","avg":90,"min":79,"max":102,"rhr":60},{"t":1796000460,"hm":"02:01","avg":85,"min":85,"max":85,"rhr":61},{"t":1796000520,"hm":"02:02","avg":85,"min":85,"max":85,"rhr":null},{"t":1796001000,"hm":"02:10","avg":71,"min":68,"max":74,"rhr":null},{"t":1796001060,"hm":"02:11","avg":72,"min":72,"max":72,"rhr":null},{"t":1796001120,"hm":"02:12","avg":72,"min":72,"max":72,"rhr":null},{"t":1796001600,"hm":"02:20","avg":71,"min":71,"max":72,"rhr":null},{"t":1796001660,"hm":"02:21","avg":70,"min":70,"max":70,"rhr":null},{"t":1796001720,"hm":"02:22","avg":70,"min":70,"max":70,"rhr":61},{"t":1796002200,"hm":"02:30","avg":70,"min":67,"max":74,"rhr":null},{"t":1796002260,"hm":"02:31","avg":66,"min":66,"max":66,"rhr":null},{"t":1796002320,"hm":"02:32","avg":66,"min":66,"max":66,"rhr":null},{"t":1796002800,"hm":"02:40","avg":67,"min":66,"max":69,"rhr":null},{"t":1796002860,"hm":"02:41","avg":68,"min":68,"max":68,"rhr":null},{"t":1796002920,"hm":"02:42","avg":68,"min":68,"max":68,"rhr":null},{"t":1796003400,"hm":"02:50","avg":63,"min":62,"max":64,"rhr":null},{"t":1796003460,"hm":"02:51","avg":65,"min":65,"max":65,"rhr":61},{"t":1796003520,"hm":"02:52","avg":65,"min":65,"max":65,"rhr":null},{"t":1796004000,"hm":"03:00","avg":60,"min":57,"max":63,"rhr":null},{"t":1796004060,"hm":"03:01","avg":62,"min":62,"max":62,"rhr":null},{"t":1796004120,"hm":"03:02","avg":62,"min":62,"max":62,"rhr":null},{"t":1796004600,"hm":"03:10","avg":58,"min":58,"max":59,"rhr":null},{"t":1796004660,"hm":"03:11","avg":61,"min":61,"max":61,"rhr":null},{"t":1796004720,"hm":"03:12","avg":61,"min":61,"max":61,"rhr":null},{"t":1796005200,"hm":"03:20","avg":58,"min":58,"max":59,"rhr":60},{"t":1796005260,"hm":"03:21","avg":68,"min":68,"max":68,"rhr":null},{"t":1796005320,"hm":"03:22","avg":68,"min":68,"max":68,"rhr":null},{"t":1796005800,"hm":"03:30","avg":60,"min":57,"max":64,"rhr":null},{"t":1796005860,"hm":"03:31","avg":61,"min":61,"max":61,"rhr":null},{"t":1796005920,"hm":"03:32","avg":61,"min":61,"max":61,"rhr":null},{"t":1796006400,"hm":"03:40","avg":65,"min":61,"max":69,"rhr":null},{"t":1796006460,"hm":"03:41","avg":60,"min":60,"max":60,"rhr":null},{"t":1796006520,"hm":"03:42","avg":60,"min":60,"max":60,"rhr":null},{"t":1796007000,"hm":"03:50","avg":64,"min":62,"max":66,"rhr":null},{"t":1796007060,"hm":"03:51","avg":65,"min":65,"max":65,"rhr":null},{"t":1796007120,"hm":"03:52","avg":65,"min":65,"max":65,"rhr":null},{"t":1796007600,"hm":"04:00","avg":68,"min":68,"max":69,"rhr":null},{"t":1796007660,"hm":"04:01","avg":69,"min":69,"max":69,"rhr":null},{"t":1796007720,"hm":"04:02","avg":69,"min":69,"max":69,"rhr":null},{"t":1796008200,"hm":"04:10","avg":68,"min":67,"max":69,"rhr":null},{"t":1796008260,"hm":"04:11","avg":66,"min":66,"max":66,"rhr":null},{"t":1796008320,"hm":"04:12","avg":66,"min":66,"max":66,"rhr":null},{"t":1796008800,"hm":"04:20","avg":60,"min":59,"max":61,"rhr":null},{"t":1796008860,"hm":"04:21","avg":62,"min":62,"max":62,"rhr":null},{"t":1796008920,"hm":"04:22","avg":62,"min":62,"max":62,"rhr":null},{"t":1796009400,"hm":"04:30","avg":65,"min":64,"max":66,"rhr":null},{"t":1796009460,"hm":"04:31","avg":65,"min":65,"max":65,"rhr":null},{"t":1796009520,"hm":"04:32","avg":65,"min":65,"max":65,"rhr":null},{"t":1796010000,"hm":"04:40","avg":65,"min":64,"max":66,"rhr":null},{"t":1796010060,"hm":"04:41","avg":73,"min":73,"max":73,"rhr":null},{"t":1796010120,"hm":"04:42","avg":73,"min":73,"max":73,"rhr":null},{"t":1796010600,"hm":"04:50","avg":68,"min":67,"max":69,"rhr":null},{"t":1796010660,"hm":"04:51","avg":67,"min":67,"max":67,"rhr":null},{"t":1796010720,"hm":"04:52","avg":67,"min":67,"max":67,"rhr":null},{"t":1796011200,"hm":"05:00","avg":64,"min":61,"max":67,"rhr":null},{"t":1796011260,"hm":"05:01","avg":65,"min":65,"max":65,"rhr":null},{"t":1796011320,"hm":"05:02","avg":65,"min":65,"max":65,"rhr":null},{"t":1796011800,"hm":"05:10","avg":63,"min":59,"max":68,"rhr":null},{"t":1796011860,"hm":"05:11","avg":61,"min":61,"max":61,"rhr":null},{"t":1796011920,"hm":"05:12","avg":61,"min":61,"max":61,"rhr":null},{"t":1796012400,"hm":"05:20","avg":60,"min":59,"max":62,"rhr":null},{"t":1796012460,"hm":"05:21","avg":60,"min":60,"max":60,"rhr":null},{"t":1796012520,"hm":"05:22","avg":60,"min":60,"max":60,"rhr":null},{"t":1796013000,"hm":"05:30","avg":64,"min":62,"max":66,"rhr":null},{"t":1796013060,"hm":"05:31","avg":97,"min":97,"max":97,"rhr":null},{"t":1796013120,"hm":"05:32","avg":97,"min":97,"max":97,"rhr":61},{"t":1796013600,"hm":"05:40","avg":64,"min":63,"max":66,"rhr":60},{"t":1796013660,"hm":"05:41","avg":65,"min":65,"max":65,"rhr":null},{"t":1796013720,"hm":"05:42","avg":65,"min":65,"max":65,"rhr":null},{"t":1796014200,"hm":"05:50","avg":67,"min":65,"max":69,"rhr":null},{"t":1796014260,"hm":"05:51","avg":74,"min":74,"max":74,"rhr":61},{"t":1796014320,"hm":"05:52","avg":74,"min":74,"max":74,"rhr":null},{"t":1796014800,"hm":"06:00","avg":69,"min":66,"max":73,"rhr":null},{"t":1796014860,"hm":"06:01","avg":75,"min":75,"max":75,"rhr":null},{"t":1796014920,"hm":"06:02","avg":75,"min":75,"max":75,"rhr":null},{"t":1796015400,"hm":"06:10","avg":69,"min":69,"max":69,"rhr":null},{"t":1796015460,"hm":"06:11","avg":62,"min":62,"max":62,"rhr":null},{"t":1796016000,"hm":"06:20","avg":80,"min":76,"max":85,"rhr":null},{"t":1796016060,"hm":"06:21","avg":79,"min":79,"max":79,"rhr":null},{"t":1796016120,"hm":"06:22","avg":79,"min":79,"max":79,"rhr":null},{"t":1796016600,"hm":"06:30","avg":70,"min":66,"max":75,"rhr":null},{"t":1796016660,"hm":"06:31","avg":73,"min":73,"max":73,"rhr":null},{"t":1796016720,"hm":"06:32","avg":73,"min":73,"max":73,"rhr":null},{"t":1796017200,"hm":"06:40","avg":66,"min":63,"max":69,"rhr":null},{"t":1796017260,"hm":"06:41","avg":72,"min":72,"max":72,"rhr":null},{"t":1796017320,"hm":"06:42","avg":72,"min":72,"max":72,"rhr":null},{"t":1796017800,"hm":"06:50","avg":70,"min":70,"max":70,"rhr":null}],"spo2":[{"t":1795992720,"hm":"23:52","v":97},{"t":1795993320,"hm":"00:02","v":99},{"t":1795993920,"hm":"00:12","v":96},{"t":1795994520,"hm":"00:22","v":99},{"t":1795995120,"hm":"00:32","v":96},{"t":1795995720,"hm":"00:42","v":96},{"t":1795996320,"hm":"00:52","v":97},{"t":1795996920,"hm":"01:02","v":96},{"t":1795997520,"hm":"01:12","v":97},{"t":1795998120,"hm":"01:22","v":99},{"t":1795998720,"hm":"01:32","v":96},{"t":1795999320,"hm":"01:42","v":98},{"t":1795999920,"hm":"01:52","v":97},{"t":1796000520,"hm":"02:02","v":99},{"t":1796001120,"hm":"02:12","v":98},{"t":1796001720,"hm":"02:22","v":98},{"t":1796002320,"hm":"02:32","v":98},{"t":1796002920,"hm":"02:42","v":96},{"t":1796003520,"hm":"02:52","v":99},{"t":1796004120,"hm":"03:02","v":97},{"t":1796004720,"hm":"03:12","v":98},{"t":1796005320,"hm":"03:22","v":96},{"t":1796005920,"hm":"03:32","v":98},{"t":1796006520,"hm":"03:42","v":96},{"t":1796007120,"hm":"03:52","v":98},{"t":1796007720,"hm":"04:02","v":96},{"t":1796008320,"hm":"04:12","v":99},{"t":1796008920,"hm":"04:22","v":98},{"t":1796009520,"hm":"04:32","v":99},{"t":1796010120,"hm":"04:42","v":96},{"t":1796010720,"hm":"04:52","v":96},{"t":1796011320,"hm":"05:02","v":99},{"t":1796011920,"hm":"05:12","v":98},{"t":1796012520,"hm":"05:22","v":97},{"t":1796013120,"hm":"05:32","v":99},{"t":1796013720,"hm":"05:42","v":96},{"t":1796014320,"hm":"05:52","v":96},{"t":1796014920,"hm":"06:02","v":97},{"t":1796016120,"hm":"06:22","v":98},{"t":1796016720,"hm":"06:32","v":96},{"t":1796017320,"hm":"06:42","v":98}],"stress":[{"t":1795993800,"hm":"00:10","v":39,"stale":false},{"t":1795994400,"hm":"00:20","v":41,"stale":false},{"t":1795995000,"hm":"00:30","v":35,"stale":false},{"t":1795995600,"hm":"00:40","v":23,"stale":false},{"t":1795996200,"hm":"00:50","v":26,"stale":false},{"t":1795996800,"hm":"01:00","v":19,"stale":false},{"t":1795997400,"hm":"01:10","v":24,"stale":false},{"t":1795998000,"hm":"01:20","v":23,"stale":false},{"t":1795998600,"hm":"01:30","v":38,"stale":false},{"t":1795999200,"hm":"01:40","v":46,"stale":false},{"t":1795999800,"hm":"01:50","v":35,"stale":false},{"t":1796000400,"hm":"02:00","v":33,"stale":false},{"t":1796001000,"hm":"02:10","v":49,"stale":false},{"t":1796001600,"hm":"02:20","v":35,"stale":false},{"t":1796002200,"hm":"02:30","v":49,"stale":false},{"t":1796002800,"hm":"02:40","v":38,"stale":false},{"t":1796003400,"hm":"02:50","v":34,"stale":true},{"t":1796004000,"hm":"03:00","v":20,"stale":false},{"t":1796004600,"hm":"03:10","v":50,"stale":false},{"t":1796005200,"hm":"03:20","v":39,"stale":false},{"t":1796005800,"hm":"03:30","v":43,"stale":false},{"t":1796006400,"hm":"03:40","v":35,"stale":false},{"t":1796007000,"hm":"03:50","v":25,"stale":false},{"t":1796007600,"hm":"04:00","v":23,"stale":false},{"t":1796008200,"hm":"04:10","v":43,"stale":false},{"t":1796008800,"hm":"04:20","v":27,"stale":false},{"t":1796009400,"hm":"04:30","v":27,"stale":false},{"t":1796010000,"hm":"04:40","v":33,"stale":false},{"t":1796010600,"hm":"04:50","v":29,"stale":false},{"t":1796011200,"hm":"05:00","v":23,"stale":false},{"t":1796011800,"hm":"05:10","v":46,"stale":true},{"t":1796012400,"hm":"05:20","v":47,"stale":true},{"t":1796013000,"hm":"05:30","v":37,"stale":false},{"t":1796013600,"hm":"05:40","v":41,"stale":false},{"t":1796014200,"hm":"05:50","v":35,"stale":false},{"t":1796014800,"hm":"06:00","v":10,"stale":false},{"t":1796015400,"hm":"06:10","v":41,"stale":false},{"t":1796016000,"hm":"06:20","v":41,"stale":false},{"t":1796016600,"hm":"06:30","v":39,"stale":false},{"t":1796017200,"hm":"06:40","v":37,"stale":false},{"t":1796017800,"hm":"06:50","v":43,"stale":false}],"events":[{"t":1796000340,"hm":"01:59","steps":7,"kcal":1},{"t":1796000520,"hm":"02:02","steps":15,"kcal":0}]};
+const SVG_NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, text) {
+  const n = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, String(v));
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+const pad = { l: 38, r: 36, t: 16, b: 24 };
+const tMin = D.tMin, tMax = D.tMax;
+
+function hourTicks() {
+  const ticks = [];
+  const startH = Math.ceil(tMin / 3600) * 3600;
+  for (let t = startH; t <= tMax; t += 3600) {
+    const d = new Date(t * 1000);
+    const hh = String(d.getHours()).padStart(2, "0");
+    ticks.push({ t, label: hh + ":00" });
+  }
+  return ticks;
+}
+
+function render() {
+  const hrBox = document.getElementById("hrBox");
+  const W = Math.max(300, hrBox.clientWidth || 680);
+  const xOf = (t) => pad.l + ((t - tMin) / Math.max(1, tMax - tMin)) * (W - pad.l - pad.r);
+  const hTicks = hourTicks();
+
+  // --- Panel 1: Heart Rate ---
+  const H1 = 195;
+  const svg1 = document.getElementById("hrSvg");
+  svg1.setAttribute("viewBox", `0 0 ${W} ${H1}`);
+  svg1.innerHTML = "";
+  const yMin1 = 50, yMax1 = 108;
+  const y1 = (v) => pad.t + (1 - (v - yMin1) / (yMax1 - yMin1)) * (H1 - pad.t - pad.b);
+
+  // Horizontal grid + Y labels
+  for (const v of [55, 70, 85, 100]) {
+    const yy = y1(v);
+    svg1.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: yy, y2: yy, class: "grid-line" }));
+    svg1.appendChild(el("text", { x: pad.l - 6, y: yy + 3, "text-anchor": "end", class: "axis-label" }, v));
+  }
+  // Vertical hour grid + X labels
+  for (const tk of hTicks) {
+    const xx = xOf(tk.t);
+    svg1.appendChild(el("line", { x1: xx, x2: xx, y1: pad.t, y2: H1 - pad.b, class: "grid-line" }));
+    svg1.appendChild(el("text", { x: xx, y: H1 - 6, "text-anchor": "middle", class: "axis-label" }, tk.label));
+  }
+
+  // Wake event vertical band (01:59–02:02)
+  if (D.events.length) {
+    const xA = xOf(D.events[0].t) - 3;
+    const xB = xOf(D.events[D.events.length - 1].t) + 3;
+    svg1.appendChild(el("rect", {
+      x: xA, y: pad.t, width: Math.max(6, xB - xA), height: H1 - pad.t - pad.b,
+      fill: "var(--warning)", opacity: "0.18", rx: 2
+    }));
+    svg1.appendChild(el("line", {
+      x1: (xA + xB) / 2, x2: (xA + xB) / 2, y1: pad.t, y2: H1 - pad.b,
+      stroke: "var(--warning)", "stroke-width": 1.2, "stroke-dasharray": "3 2"
+    }));
+    svg1.appendChild(el("text", {
+      x: (xA + xB) / 2 + 6, y: pad.t + 11, class: "annot-text", fill: "var(--warning)"
+    }, "Wake 01:59–02:02 (22 steps, peak 102)"));
+  }
+
+  // HR min-max shaded polygon
+  let topPts = [], botPts = [];
+  for (const p of D.hr) {
+    const xx = xOf(p.t);
+    topPts.push(`${xx.toFixed(1)},${y1(p.max).toFixed(1)}`);
+    botPts.unshift(`${xx.toFixed(1)},${y1(p.min).toFixed(1)}`);
+  }
+  svg1.appendChild(el("polygon", {
+    points: topPts.concat(botPts).join(" "),
+    fill: "var(--chart-1)", opacity: "0.18"
+  }));
+
+  // HR avg line
+  const lineD = D.hr.map((p, i) => `${i ? "L" : "M"}${xOf(p.t).toFixed(1)},${y1(p.avg).toFixed(1)}`).join(" ");
+  svg1.appendChild(el("path", {
+    d: lineD, fill: "none", stroke: "var(--chart-1)", "stroke-width": 1.8, "stroke-linejoin": "round"
+  }));
+
+  // Rest HR v3 dots
+  for (const p of D.hr) {
+    if (p.rhr != null) {
+      svg1.appendChild(el("circle", {
+        cx: xOf(p.t), cy: y1(p.rhr), r: 3, fill: "var(--chart-5)"
+      }));
+    }
+  }
+
+  // Annotations for nadir (00:40, 56 bpm) and 05:31 spike (97 bpm)
+  const nadir = D.hr.reduce((a, b) => (b.min < a.min ? b : a), D.hr[0]);
+  svg1.appendChild(el("circle", { cx: xOf(nadir.t), cy: y1(nadir.min), r: 3.5, fill: "var(--chart-5)", stroke: "var(--card)", "stroke-width": 1.5 }));
+  svg1.appendChild(el("text", { x: xOf(nadir.t) + 6, y: y1(nadir.min) + 3, class: "annot-text" }, `Nadir ${nadir.min} bpm (${nadir.hm})`));
+
+  const spike = D.hr.find(p => p.hm === "05:31");
+  if (spike) {
+    svg1.appendChild(el("circle", { cx: xOf(spike.t), cy: y1(spike.avg), r: 3.5, fill: "var(--chart-1)", stroke: "var(--card)", "stroke-width": 1.5 }));
+    svg1.appendChild(el("text", { x: xOf(spike.t) - 6, y: y1(spike.avg) - 4, "text-anchor": "end", class: "annot-text" }, `05:31 spike (97)`));
+  }
+
+  // Hover crosshair for Panel 1
+  const cross1 = el("line", { x1: 0, x2: 0, y1: pad.t, y2: H1 - pad.b, stroke: "var(--muted-foreground)", "stroke-width": 1, opacity: 0 });
+  const dot1 = el("circle", { cx: 0, cy: 0, r: 4, fill: "var(--chart-1)", stroke: "var(--card)", "stroke-width": 1.5, opacity: 0 });
+  svg1.appendChild(cross1);
+  svg1.appendChild(dot1);
+  const hit1 = el("rect", { x: pad.l, y: pad.t, width: W - pad.l - pad.r, height: H1 - pad.t - pad.b, fill: "transparent", style: "cursor:crosshair" });
+  svg1.appendChild(hit1);
+  const tip1 = document.getElementById("hrTip");
+  hit1.addEventListener("mousemove", (ev) => {
+    const rect = svg1.getBoundingClientRect();
+    const mx = ((ev.clientX - rect.left) / rect.width) * W;
+    const tGuess = tMin + ((mx - pad.l) / (W - pad.l - pad.r)) * (tMax - tMin);
+    let best = D.hr[0], bd = Infinity;
+    for (const p of D.hr) { const d = Math.abs(p.t - tGuess); if (d < bd) { bd = d; best = p; } }
+    const xx = xOf(best.t), yy = y1(best.avg);
+    cross1.setAttribute("x1", xx); cross1.setAttribute("x2", xx); cross1.setAttribute("opacity", 0.6);
+    dot1.setAttribute("cx", xx); dot1.setAttribute("cy", yy); dot1.setAttribute("opacity", 1);
+    tip1.innerHTML = `<strong>${best.hm}</strong> · HR ${best.avg} bpm (${best.min}–${best.max})${best.rhr != null ? " · RHR " + best.rhr : ""}`;
+    tip1.style.opacity = "1";
+    const px = (xx / W) * rect.width;
+    tip1.style.left = Math.min(rect.width - tip1.offsetWidth - 4, Math.max(4, px + 10)) + "px";
+    tip1.style.top = "8px";
+  });
+  hit1.addEventListener("mouseleave", () => {
+    cross1.setAttribute("opacity", 0); dot1.setAttribute("opacity", 0); tip1.style.opacity = "0";
+  });
+
+  // --- Panel 2: SpO2 (left axis 93..100%) + Stress bars (right axis 0..60) ---
+  const H2 = 155;
+  const svg2 = document.getElementById("subSvg");
+  svg2.setAttribute("viewBox", `0 0 ${W} ${H2}`);
+  svg2.innerHTML = "";
+  const ySpMin = 93, ySpMax = 100.5;
+  const ySp = (v) => pad.t + (1 - (v - ySpMin) / (ySpMax - ySpMin)) * (H2 - pad.t - pad.b);
+  const yStMax = 65;
+  const ySt = (v) => pad.t + (1 - v / yStMax) * (H2 - pad.t - pad.b);
+
+  for (const v of [94, 96, 98, 100]) {
+    const yy = ySp(v);
+    svg2.appendChild(el("line", { x1: pad.l, x2: W - pad.r, y1: yy, y2: yy, class: "grid-line" }));
+    svg2.appendChild(el("text", { x: pad.l - 6, y: yy + 3, "text-anchor": "end", class: "axis-label", style: "fill:var(--chart-2)" }, v + "%"));
+  }
+  for (const v of [0, 20, 40, 60]) {
+    const yy = ySt(v);
+    svg2.appendChild(el("text", { x: W - pad.r + 6, y: yy + 3, "text-anchor": "start", class: "axis-label", style: "fill:var(--chart-3)" }, v));
+  }
+  for (const tk of hTicks) {
+    const xx = xOf(tk.t);
+    svg2.appendChild(el("line", { x1: xx, x2: xx, y1: pad.t, y2: H2 - pad.b, class: "grid-line" }));
+    svg2.appendChild(el("text", { x: xx, y: H2 - 6, "text-anchor": "middle", class: "axis-label" }, tk.label));
+  }
+
+  // Stress bars
+  const barW = Math.max(4, ((W - pad.l - pad.r) / 48) * 0.62);
+  const baseY = H2 - pad.b;
+  for (const s of D.stress) {
+    const xx = xOf(s.t) - barW / 2;
+    const yy = ySt(s.v);
+    svg2.appendChild(el("rect", {
+      x: xx, y: yy, width: barW, height: Math.max(1, baseY - yy), rx: 1.5,
+      fill: s.stale ? "var(--muted-foreground)" : "var(--chart-3)",
+      opacity: s.stale ? "0.28" : "0.45"
+    }));
+  }
+
+  // SpO2 line + dots
+  const spD = D.spo2.map((p, i) => `${i ? "L" : "M"}${xOf(p.t).toFixed(1)},${ySp(p.v).toFixed(1)}`).join(" ");
+  svg2.appendChild(el("path", {
+    d: spD, fill: "none", stroke: "var(--chart-2)", "stroke-width": 1.6, opacity: "0.9"
+  }));
+  for (const p of D.spo2) {
+    svg2.appendChild(el("circle", { cx: xOf(p.t), cy: ySp(p.v), r: 2.8, fill: "var(--chart-2)" }));
+  }
+
+  // Hover for Panel 2
+  const cross2 = el("line", { x1: 0, x2: 0, y1: pad.t, y2: H2 - pad.b, stroke: "var(--muted-foreground)", "stroke-width": 1, opacity: 0 });
+  svg2.appendChild(cross2);
+  const hit2 = el("rect", { x: pad.l, y: pad.t, width: W - pad.l - pad.r, height: H2 - pad.t - pad.b, fill: "transparent", style: "cursor:crosshair" });
+  svg2.appendChild(hit2);
+  const tip2 = document.getElementById("subTip");
+  hit2.addEventListener("mousemove", (ev) => {
+    const rect = svg2.getBoundingClientRect();
+    const mx = ((ev.clientX - rect.left) / rect.width) * W;
+    const tGuess = tMin + ((mx - pad.l) / (W - pad.l - pad.r)) * (tMax - tMin);
+    let bSp = D.spo2[0], d1 = Infinity;
+    for (const p of D.spo2) { const d = Math.abs(p.t - tGuess); if (d < d1) { d1 = d; bSp = p; } }
+    let bSt = D.stress[0], d2 = Infinity;
+    for (const p of D.stress) { const d = Math.abs(p.t - tGuess); if (d < d2) { d2 = d; bSt = p; } }
+    const xx = xOf(bSp.t);
+    cross2.setAttribute("x1", xx); cross2.setAttribute("x2", xx); cross2.setAttribute("opacity", 0.6);
+    tip2.innerHTML = `<strong>${bSp.hm}</strong> · SpO₂ ${bSp.v}% · Stress ${bSt.v}${bSt.stale ? " (pre-shift*)" : ""} (${bSt.hm})`;
+    tip2.style.opacity = "1";
+    const px = (xx / W) * rect.width;
+    tip2.style.left = Math.min(rect.width - tip2.offsetWidth - 4, Math.max(4, px + 10)) + "px";
+    tip2.style.top = "8px";
+  });
+  hit2.addEventListener("mouseleave", () => {
+    cross2.setAttribute("opacity", 0); tip2.style.opacity = "0";
+  });
+}
+
+render();
+window.addEventListener("resize", render);
+</script>
+</body>
+</html>

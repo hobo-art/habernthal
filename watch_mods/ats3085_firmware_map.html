@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Actions ATS3085 Firmware Architecture & FT_A2900 Surface</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground, #e5e7eb);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+  }
+  .card {
+    background: var(--card, rgba(255,255,255,0.03));
+    border: 1px solid var(--border, rgba(255,255,255,0.12));
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+  }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: 14px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--foreground);
+  }
+  .pill {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--secondary, rgba(255,255,255,0.08));
+    color: var(--muted-foreground, #9ca3af);
+    white-space: nowrap;
+  }
+  .pill-ok {
+    background: color-mix(in srgb, var(--success, #22c55e) 16%, transparent);
+    color: var(--success, #4ade80);
+  }
+  .pill-warn {
+    background: color-mix(in srgb, var(--warning, #f59e0b) 16%, transparent);
+    color: var(--warning, #fbbf24);
+  }
+  .pill-danger {
+    background: color-mix(in srgb, var(--destructive, #ef4444) 16%, transparent);
+    color: var(--destructive, #f87171);
+  }
+  .pill-info {
+    background: color-mix(in srgb, var(--info, #3b82f6) 16%, transparent);
+    color: var(--info, #60a5fa);
+  }
+  /* Nested Matryoshka AOTA Stack */
+  .layer {
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius, 10px) - 2px);
+    padding: 11px 12px;
+    background: color-mix(in srgb, var(--card) 70%, var(--background, transparent));
+  }
+  .layer-1 {
+    border-color: color-mix(in srgb, var(--chart-1, #60a5fa) 45%, var(--border));
+  }
+  .layer-2 {
+    margin-top: 9px;
+    border-color: color-mix(in srgb, var(--chart-3, #fbbf24) 45%, var(--border));
+    background: color-mix(in srgb, var(--chart-3, #fbbf24) 5%, transparent);
+  }
+  .layer-3 {
+    margin-top: 9px;
+    border-color: color-mix(in srgb, var(--chart-2, #34d399) 50%, var(--border));
+    background: color-mix(in srgb, var(--chart-2, #34d399) 6%, transparent);
+  }
+  .layer-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .layer-name {
+    font-weight: 650;
+    font-size: 12.5px;
+  }
+  .mono {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11.5px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    background: var(--code-background, rgba(0,0,0,0.22));
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 11.5px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    flex: 1 1 130px;
+  }
+  .chip b {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  .chip span {
+    font-size: 11px;
+    color: var(--muted-foreground, #9ca3af);
+  }
+  /* Two-column grid */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 12px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted-foreground, #9ca3af);
+    padding: 0 6px 6px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 6px 6px 6px 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  .sub {
+    color: var(--muted-foreground, #9ca3af);
+    font-size: 11.5px;
+  }
+  .track-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 8px;
+  }
+  .track {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 11px;
+    background: var(--code-background, rgba(0,0,0,0.16));
+  }
+  .track-title {
+    font-weight: 650;
+    font-size: 12.5px;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .track p {
+    margin: 0;
+    font-size: 11.5px;
+    color: var(--muted-foreground, #9ca3af);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- 1. Matryoshka AOTA Firmware Layout -->
+  <div class="card">
+    <div class="section-head">
+      <div class="section-title">Actions ATS308x "Matryoshka" AOTA Firmware Container</div>
+      <span class="pill pill-info">CRC32 cascade · optional OTP RSA-2048</span>
+    </div>
+
+    <div class="layer layer-1">
+      <div class="layer-hdr">
+        <span class="layer-name">Layer 1 — Outer AOTA Container (<span class="mono">*.bin</span>)</span>
+        <span class="mono sub">0x000 "AOTA" hdr (0x400 B) · 0x200 32 B part table</span>
+      </div>
+      <div class="chips">
+        <div class="chip"><b>ota.xml</b><span>Partition sizes, orig_size &amp; CRC32 manifest</span></div>
+        <div class="chip"><b>res.bin / fonts.bin</b><span>UI bitmaps, icons, .sty scenes, fonts</span></div>
+        <div class="chip"><b>sdfs_k.bin / res_e.bin</b><span>SDFS VFS (0x20 hdr, sum32) · .act chimes</span></div>
+      </div>
+
+      <div class="layer layer-2">
+        <div class="layer-hdr">
+          <span class="layer-name">Layer 2 — <span class="mono">TEMP.bin</span> (Stage-2 Loader / Recovery Payload)</span>
+          <span class="mono sub">ACTHHTCA boot hdr · boot_stub.bin · XZ/LZMA chunks</span>
+        </div>
+
+        <div class="layer layer-3">
+          <div class="layer-hdr">
+            <span class="layer-name">Layer 3 — Inner AOTA (Decompressed Core Image)</span>
+            <span class="mono sub">Loaded at 0x10000000 (ARM Cortex-M4F Thumb-2)</span>
+          </div>
+          <div class="chips">
+            <div class="chip"><b>app.bin</b><span>Zephyr RTOS + LVGL + BLE/JX stack (ACTH hdr + IVT @ +0x200)</span></div>
+            <div class="chip"><b>sdfs.bin</b><span>Core system config, BLE params &amp; runtime assets</span></div>
+            <div class="chip"><b>inner ota.xml</b><span>Board ID &amp; version_code checked before reboot</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Live Watch Bluetooth Surface vs Recovery Reality -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-head">
+        <div class="section-title">FT_A2900_6603 Exposed BT Surface</div>
+        <span class="pill">usb:v10D6pB009</span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>UUID / Service</th><th>Role in Firmware</th><th>Safety</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">000056FF<br><span class="sub">34F1 / 34F2</span></td>
+            <td>JX / WatchLink main TLV &amp; capability bitmap</td>
+            <td><span class="pill pill-ok">Mapped</span></td>
+          </tr>
+          <tr>
+            <td class="mono">000055FF<br><span class="sub">33F1 / 33F2</span></td>
+            <td>Legacy UTE command &amp; feature bitmap</td>
+            <td><span class="pill pill-ok">Read-safe</span></td>
+          </tr>
+          <tr>
+            <td class="mono">e49a25f8<br><span class="sub">e49a25e0 / 28e1</span></td>
+            <td>Actions BLE AOTA (<span class="mono">svc 0x09</span>, pull chunks)</td>
+            <td><span class="pill pill-danger">No-write</span></td>
+          </tr>
+          <tr>
+            <td class="mono">e49a3001<br><span class="sub">3002 / 3003</span></td>
+            <td>Actions SDK Aux / Voice Receive stream</td>
+            <td><span class="pill pill-warn">Probe-only</span></td>
+          </tr>
+          <tr>
+            <td class="mono">2222 / 5555<br>FFD0</td>
+            <td>Uninspected vendor GATT services on watch</td>
+            <td><span class="pill pill-info">Read GATT</span></td>
+          </tr>
+          <tr>
+            <td class="mono">1124 / 110A<br>110B / 111E</td>
+            <td>Classic BT HID, A2DP Src/Sink, Handsfree</td>
+            <td><span class="pill pill-ok">Standard</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <div class="section-title">Why We Emulate Before Touching Flash</div>
+        <span class="pill pill-danger">2-pin dock</span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Boundary</th><th>FT_A2900 Hardware Reality</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>No USB ADFU</b></td>
+            <td class="sub">2-pin magnetic charger = 5V/GND only. Mask ROM (<span class="mono">10d6:10d6</span>) cannot be reached without prying the AMOLED &amp; micro-soldering D+/D−.</td>
+          </tr>
+          <tr>
+            <td><b>OTA Negotiation</b></td>
+            <td class="sub">Sending <span class="mono">09 01 80 ...</span> on <span class="mono">e49a25e0</span> can flip the watch into its foreground update screen even without image bytes.</td>
+          </tr>
+          <tr>
+            <td><b>No Flash Readback</b></td>
+            <td class="sub">Actions BLE AOTA is write/pull-only; the running watch will not dump its own <span class="mono">app.bin</span> over BLE.</td>
+          </tr>
+          <tr>
+            <td><b>Safe Sandbox</b></td>
+            <td class="sub">Open-source QEMU (<span class="mono">cmf-watch-utils</span>) boots real ATS308x AOTA + Zephyr + <span class="mono">.act</span> audio + virtual BLE OTA at 0% brick risk.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 3. Zero-Risk Exploration Tracks -->
+  <div class="card">
+    <div class="section-head">
+      <div class="section-title">Hands-On Exploration Tracks (Zero Brick Risk)</div>
+      <span class="pill pill-ok">Ready Now</span>
+    </div>
+    <div class="track-list">
+      <div class="track">
+        <div class="track-title">1. QEMU ATS308x Sandbox <span class="pill pill-ok">Safest</span></div>
+        <p>Boot a real Actions ATS308x watch in QEMU, unpack AOTA/SDFS/RES with <span class="mono">fwkit</span>, swap an <span class="mono">.act</span> chime or UI string, rebuild CRC32s, and test virtual BLE OTA.</p>
+      </div>
+      <div class="track">
+        <div class="track-title">2. Custom Zephyr Build <span class="pill pill-info">Code</span></div>
+        <p>Compile an open-source Actions Zephyr/LVGL app (like the Bad Apple demo) into an <span class="mono">ACTH</span> <span class="mono">app.bin</span> and boot it in QEMU.</p>
+      </div>
+      <div class="track">
+        <div class="track-title">3. Live Read-Only GATT <span class="pill pill-warn">Wake watch</span></div>
+        <p>Run <span class="mono">fw_recon.py</span> on your Fastrack watch to dump mystery services (<span class="mono">2222</span>, <span class="mono">5555</span>, <span class="mono">FFD0</span>) and decode its full <span class="mono">34F1</span>/<span class="mono">33F1</span> capability bitmaps.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

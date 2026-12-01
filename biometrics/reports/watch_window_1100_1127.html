@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0;
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+    margin-bottom: 10px;
+  }
+  .box:last-child { margin-bottom: 0; }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .title { font-size: 13.5px; font-weight: 600; }
+  .sub { font-size: 11px; color: var(--muted-foreground); }
+  .legend {
+    display: flex; gap: 12px; flex-wrap: wrap;
+    font-size: 11px; color: var(--muted-foreground);
+  }
+  .leg { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  svg { display: block; width: 100%; overflow: visible; }
+  .ax { font-size: 10px; fill: var(--muted-foreground); font-family: var(--font-mono, ui-monospace, monospace); }
+  .lbl { font-size: 10px; font-weight: 600; fill: var(--foreground); }
+  .grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 3; opacity: 0.65; }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 560px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .mini {
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius, 10px) - 2px);
+    padding: 10px 11px;
+  }
+  .mini-t { font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; color: var(--muted-foreground); }
+  .mini-v { font-size: 15px; font-weight: 700; margin: 2px 0; font-variant-numeric: tabular-nums; }
+  .mini-d { font-size: 11px; color: var(--muted-foreground); }
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="head">
+      <div>
+        <div class="title">Zoomed Window · 10:50 – 11:30 CET (Mon 2026-11-30)</div>
+        <div class="sub">10-minute PPG burst cadence (:X0–:X2) + minute-by-minute steps &amp; stress</div>
+      </div>
+      <div class="legend">
+        <span class="leg"><span class="dot" style="background:var(--chart-1)"></span>HR (bpm)</span>
+        <span class="leg"><span class="dot" style="background:var(--chart-3)"></span>Stress (0–100)</span>
+        <span class="leg"><span class="sw" style="background:var(--chart-4)"></span>Steps / min</span>
+      </div>
+    </div>
+    <div style="height:230px;">
+      <svg id="zoom" viewBox="0 0 690 230" preserveAspectRatio="none" style="height:230px;"></svg>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="mini">
+      <div class="mini-t">11:00 – 11:02</div>
+      <div class="mini-v" style="color:var(--warning)">HR 84→86 · Str 55</div>
+      <div class="mini-d">96th pct stress · SpO₂ 97% · 3m post-walk</div>
+    </div>
+    <div class="mini">
+      <div class="mini-t">11:10 – 11:12</div>
+      <div class="mini-v" style="color:var(--success)">HR 85→82 · Str 35</div>
+      <div class="mini-d">Full calm reset (-20 pts) · SpO₂ 98%</div>
+    </div>
+    <div class="mini">
+      <div class="mini-t">11:20 – 11:22</div>
+      <div class="mini-v" style="color:var(--destructive)">HR 77→81 · Str 53</div>
+      <div class="mini-d">94th pct rebound while still · SpO₂ 98%</div>
+    </div>
+    <div class="mini">
+      <div class="mini-t">11:27 – 11:28</div>
+      <div class="mini-v" style="color:var(--chart-4)">121 steps · 86 m</div>
+      <div class="mini-d">75 + 46 spm walk, then watch off @ 11:29</div>
+    </div>
+  </div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, text) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+const svg = document.getElementById("zoom");
+const L = 36, R = 654, T = 22, B_HR = 158, T_ST = 168, B_ST = 206;
+// minutes relative to 10:50 (0 .. 41 -> 10:50 .. 11:31)
+const x = m => L + (m / 41) * (R - L);
+const yHR = v => B_HR - ((v - 70) / 38) * (B_HR - T);  // 70..108 bpm
+const yStr = v => B_HR - ((v - 20) / 50) * (B_HR - T); // 20..70 stress
+
+// Shaded zones
+const zones = [
+  {m0: 0, m1: 7.5, lbl: "WALK END (10:50–57)", c: "var(--success)", op: 0.09},
+  {m0: 7.5, m1: 36.5, lbl: "STILL / SEATED (0 STEPS · 29 MIN)", c: "var(--warning)", op: 0.08},
+  {m0: 36.5, m1: 38.8, lbl: "EXIT", c: "var(--chart-4)", op: 0.14},
+  {m0: 38.8, m1: 41, lbl: "OFF", c: "var(--muted-foreground)", op: 0.14},
+];
+for (const z of zones) {
+  const x0 = x(z.m0), x1 = x(z.m1);
+  svg.appendChild(el("rect", {x: x0, y: T, width: x1 - x0, height: B_ST - T, fill: z.c, "fill-opacity": z.op, rx: 3}));
+  svg.appendChild(el("text", {x: (x0 + x1) / 2, y: T - 6, "text-anchor": "middle", class: "ax", style: "font-size:9px;font-weight:600;"}, z.lbl));
+}
+
+// Horizontal grids (HR left)
+for (const v of [75, 85, 95, 105]) {
+  const yy = yHR(v);
+  svg.appendChild(el("line", {x1: L, x2: R, y1: yy, y2: yy, class: "grid"}));
+  svg.appendChild(el("text", {x: L - 6, y: yy + 3, "text-anchor": "end", class: "ax"}, String(v)));
+}
+// Stress right axis
+for (const v of [30, 40, 50, 60]) {
+  const yy = yStr(v);
+  svg.appendChild(el("text", {x: R + 6, y: yy + 3, "text-anchor": "start", class: "ax", style: "fill:var(--chart-3)"}, String(v)));
+}
+// Sleep stress baseline reference line (34.7)
+const yBase = yStr(34.7);
+svg.appendChild(el("line", {x1: L, x2: R, y1: yBase, y2: yBase, stroke: "var(--chart-3)", "stroke-width": 1, "stroke-dasharray": "3 3", opacity: 0.45}));
+svg.appendChild(el("text", {x: R - 4, y: yBase - 4, "text-anchor": "end", class: "ax", style: "fill:var(--chart-3);font-size:8.5px;opacity:0.85"}, "calm stress ~35"));
+
+// X ticks every 5 min
+for (let m = 0; m <= 40; m += 5) {
+  const xx = x(m);
+  const tot = 10 * 60 + 50 + m;
+  const label = `${String(Math.floor(tot / 60)).padStart(2, "0")}:${String(tot % 60).padStart(2, "0")}`;
+  svg.appendChild(el("line", {x1: xx, x2: xx, y1: T, y2: B_ST, class: "grid", style: "opacity:0.3"}));
+  svg.appendChild(el("text", {x: xx, y: 223, "text-anchor": "middle", class: "ax"}, label));
+}
+
+// Steps bars
+const steps = [
+  [0, 57], [1, 116], [2, 100], [3, 100], [4, 98], [5, 102], [6, 51], [7, 26],
+  [37, 75], [38, 46]
+];
+svg.appendChild(el("line", {x1: L, x2: R, y1: B_ST, y2: B_ST, stroke: "var(--border)", "stroke-width": 1}));
+svg.appendChild(el("text", {x: L - 6, y: T_ST + 12, "text-anchor": "end", class: "ax", style: "font-size:8.5px"}, "step"));
+for (const [m, s] of steps) {
+  const h = Math.max(3, (s / 120) * (B_ST - T_ST));
+  svg.appendChild(el("rect", {
+    x: x(m) - 5, y: B_ST - h, width: 10, height: h,
+    fill: "var(--chart-4)", "fill-opacity": 0.85, rx: 2
+  }));
+  if (m === 37 || m === 38) {
+    svg.appendChild(el("text", {x: x(m), y: B_ST - h - 3, "text-anchor": "middle", class: "ax", style: "fill:var(--chart-4);font-size:8.5px;font-weight:600"}, String(s)));
+  }
+}
+
+// Stress curve (10:50, 11:00, 11:10, 11:20)
+const stress = [[0, 36], [10, 55], [20, 35], [30, 53]];
+svg.appendChild(el("polyline", {
+  points: stress.map(([m, v]) => `${x(m).toFixed(1)},${yStr(v).toFixed(1)}`).join(" "),
+  fill: "none", stroke: "var(--chart-3)", "stroke-width": 2.2, "stroke-dasharray": "5 3"
+}));
+for (const [m, v] of stress) {
+  svg.appendChild(el("circle", {cx: x(m), cy: yStr(v), r: 4.5, fill: "var(--chart-3)"}));
+  const dy = (v >= 50) ? -10 : 15;
+  svg.appendChild(el("text", {x: x(m), y: yStr(v) + dy, "text-anchor": "middle", class: "lbl", style: "fill:var(--chart-3)"}, `Str ${v}`));
+}
+
+// HR bursts (connected with dashed bridges between 10-min bursts, solid inside bursts)
+const bursts = [
+  [[0, 88], [1, 101], [2, 101]],
+  [[10, 84], [11, 86], [12, 86]],
+  [[20, 85], [21, 82], [22, 82]],
+  [[30, 77], [31, 81], [32, 81]],
+];
+// dashed bridge
+const allHR = bursts.flat();
+svg.appendChild(el("polyline", {
+  points: allHR.map(([m, v]) => `${x(m).toFixed(1)},${yHR(v).toFixed(1)}`).join(" "),
+  fill: "none", stroke: "var(--chart-1)", "stroke-width": 1.3, "stroke-dasharray": "3 3", opacity: 0.45
+}));
+for (const b of bursts) {
+  svg.appendChild(el("polyline", {
+    points: b.map(([m, v]) => `${x(m).toFixed(1)},${yHR(v).toFixed(1)}`).join(" "),
+    fill: "none", stroke: "var(--chart-1)", "stroke-width": 2.6, "stroke-linecap": "round", "stroke-linejoin": "round"
+  }));
+  for (const [m, v] of b) {
+    svg.appendChild(el("circle", {cx: x(m), cy: yHR(v), r: 3.5, fill: "var(--chart-1)"}));
+  }
+}
+// HR point labels
+const hrLbls = [
+  [1.5, 101, "101", -8],
+  [10, 84, "84", 14],
+  [12, 86, "86", -8],
+  [20, 85, "85", -8],
+  [22, 82, "82", 14],
+  [30, 77, "77", 14],
+  [32, 81, "81 (+4)", 14],
+];
+for (const [m, v, txt, dy] of hrLbls) {
+  svg.appendChild(el("text", {x: x(m), y: yHR(v) + dy, "text-anchor": "middle", class: "lbl", style: "fill:var(--chart-1)"}, txt));
+}
+</script>
+</body>
+</html>

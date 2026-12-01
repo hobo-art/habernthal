@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground);
+    line-height: 1.45;
+    font-size: 13.5px;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+    margin-bottom: 8px;
+  }
+  .verdict-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 14px;
+  }
+  .card-win {
+    border-color: var(--success, #22c55e);
+    background: color-mix(in srgb, var(--success, #22c55e) 8%, var(--card));
+  }
+  .card-no {
+    border-color: var(--destructive, #ef4444);
+    background: color-mix(in srgb, var(--destructive, #ef4444) 6%, var(--card));
+  }
+  .pill {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+    letter-spacing: 0.03em;
+  }
+  .pill-no {
+    background: var(--destructive-surface, rgba(239,68,68,0.16));
+    color: var(--destructive, #ef4444);
+  }
+  .pill-win {
+    background: color-mix(in srgb, var(--success, #22c55e) 18%, transparent);
+    color: var(--success, #22c55e);
+  }
+  .pill-maybe {
+    background: var(--warning-surface, rgba(245,158,11,0.16));
+    color: var(--warning, #f59e0b);
+  }
+  .card h3 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: var(--foreground);
+  }
+  .card p {
+    font-size: 12.2px;
+    color: var(--muted-foreground);
+  }
+
+  /* Interactive Command Deck Row */
+  .deck-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 18px;
+    align-items: center;
+  }
+  .watch-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .watch-bezel {
+    width: 214px;
+    height: 214px;
+    border-radius: 50%;
+    border: 4px solid var(--border);
+    background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--primary, #3b82f6) 14%, var(--background)), var(--background) 78%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 14px 14px;
+    position: relative;
+    box-shadow: inset 0 0 18px rgba(0,0,0,0.35);
+    user-select: none;
+  }
+  .watch-mode-badge {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-surface, rgba(59,130,246,0.18));
+    color: var(--primary, #60a5fa);
+  }
+  .watch-mode-badge.laptop {
+    background: var(--warning-surface, rgba(245,158,11,0.18));
+    color: var(--warning, #f59e0b);
+  }
+  .watch-title {
+    font-size: 13px;
+    font-weight: 800;
+    text-align: center;
+    color: var(--foreground);
+    max-width: 170px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .watch-sub {
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+    text-align: center;
+    max-width: 168px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .watch-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 2px;
+  }
+  .wbtn {
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    color: var(--foreground);
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.1s ease, border-color 0.15s ease;
+  }
+  .wbtn:hover { border-color: var(--primary); transform: scale(1.06); }
+  .wbtn:active { transform: scale(0.95); }
+  .wbtn.play {
+    width: 38px;
+    height: 38px;
+    background: var(--primary);
+    color: var(--primary-foreground, #fff);
+    border-color: var(--primary);
+    font-size: 13px;
+  }
+  .watch-vol {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+  }
+  .vbtn {
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    color: var(--foreground);
+    border-radius: 6px;
+    padding: 1px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .vbtn:hover { border-color: var(--primary); }
+  .mode-switch-btn {
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    color: var(--foreground);
+    border-radius: 999px;
+    padding: 4px 11px;
+    cursor: pointer;
+  }
+  .mode-switch-btn:hover { border-color: var(--primary); }
+
+  .deck-info h3 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .deck-info > p {
+    font-size: 12.5px;
+    color: var(--muted-foreground);
+    margin-bottom: 10px;
+  }
+  .map-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .map-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 12.2px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: var(--secondary);
+    border: 1px solid var(--border);
+  }
+  .map-key {
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary);
+    min-width: 92px;
+    flex-shrink: 0;
+  }
+  .toast {
+    margin-top: 8px;
+    font-size: 11.5px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    background: color-mix(in srgb, var(--success, #22c55e) 12%, var(--secondary));
+    border: 1px solid color-mix(in srgb, var(--success, #22c55e) 40%, var(--border));
+    color: var(--foreground);
+    min-height: 29px;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Flow Strip */
+  .flow-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 14px 16px;
+  }
+  .flow-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1.25fr auto 1.2fr;
+    gap: 8px;
+    align-items: center;
+  }
+  .flow-node {
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .flow-node strong {
+    display: block;
+    font-size: 12.5px;
+    margin-bottom: 3px;
+  }
+  .flow-node span {
+    display: block;
+    font-size: 11.2px;
+    color: var(--muted-foreground);
+  }
+  .arrow {
+    color: var(--muted-foreground);
+    font-weight: 700;
+    font-size: 15px;
+    text-align: center;
+  }
+
+  @media (max-width: 600px) {
+    .verdict-grid { grid-template-columns: 1fr; }
+    .deck-box { grid-template-columns: 1fr; justify-items: center; }
+    .flow-grid { grid-template-columns: 1fr; }
+    .arrow { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+<div class="stack">
+  <div>
+    <div class="section-label">Sub-Agent Debate Verdict · Can CMF Patched Apps Run on Your Fastrack?</div>
+    <div class="verdict-grid">
+      <div class="card card-no">
+        <span class="pill pill-no">HARD NO · BRICK TRAP</span>
+        <h3>Flash CMF Firmware</h3>
+        <p>CMF's app loader is wired to 100+ exact memory spots on a different chip &amp; firmware. Your Fastrack has a 2-pin power-only charger (no USB rescue) and no public backup image.</p>
+      </div>
+      <div class="card card-win">
+        <span class="pill pill-win">WINNER · ZERO RISK</span>
+        <h3>Steal Their Bridge Trick</h3>
+        <p>95% of CMF's Watch Remote &amp; Home Assistant apps actually run on the companion device! Turn your Fastrack's built-in Music screen into a live, scrolling command deck via Linux.</p>
+      </div>
+      <div class="card">
+        <span class="pill pill-maybe">OPTIONAL HOBBY</span>
+        <h3>Buy a CMF Watch Pro 2</h3>
+        <p>Only worth ~€50 if you specifically want to write native on-wrist mini-apps (like offline maps or games) in Rust/C. Totally unnecessary for TV, laptop, and AI control.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="deck-box">
+    <div class="watch-wrap">
+      <div class="watch-bezel">
+        <span id="modeBadge" class="watch-mode-badge">TV · COMMAND DECK</span>
+        <div>
+          <div id="wTitle" class="watch-title">▶ Mute TV Ads (60s)</div>
+          <div id="wSub" class="watch-sub">TCL 55T8A · Vol 24 · 1 T3 wait</div>
+        </div>
+        <div class="watch-controls">
+          <button class="wbtn" id="btnPrev" title="Previous command">⏮</button>
+          <button class="wbtn play" id="btnPlay" title="Run command / Play-Pause">▶</button>
+          <button class="wbtn" id="btnNext" title="Next command">⏭</button>
+        </div>
+        <div class="watch-vol">
+          <button class="vbtn" id="btnVDown">−</button>
+          <span id="wVol">TV Vol 24</span>
+          <button class="vbtn" id="btnVUp">+</button>
+        </div>
+      </div>
+      <button class="mode-switch-btn" id="btnMode">Tap "Find Phone" → Switch Mode</button>
+    </div>
+
+    <div class="deck-info">
+      <h3>Try the "Sub-Etha Command Deck" Concept</h3>
+      <p>Click the watch buttons on the left. Your watch thinks it's a normal Music player—your always-on Linux hub turns it into a crisp wrist cockpit with zero firmware hacking.</p>
+      <div class="map-list">
+        <div class="map-row"><span class="map-key">⏮ / ⏭</span><span>Scroll commands (TV Mode) or skip tracks (Laptop Mode)</span></div>
+        <div class="map-row"><span class="map-key">▶ Play/Pause</span><span>Fire the highlighted command—or pause TV/Laptop media</span></div>
+        <div class="map-row"><span class="map-key">Vol + / −</span><span>Steps TCL TV volume (or Laptop volume when in Laptop Mode)</span></div>
+        <div class="map-row"><span class="map-key">Find Phone</span><span>Silently flips TV Mode ↔ Laptop Mode + confirms with a tap</span></div>
+      </div>
+      <div id="toast" class="toast">Ready · Click ▶, ⏭, +, or "Find Phone" on the watch mockup to test.</div>
+    </div>
+  </div>
+
+  <div class="flow-box">
+    <div class="section-label">One Smooth Always-On Hub (No More 60-Second Test Scripts)</div>
+    <div class="flow-grid">
+      <div class="flow-node">
+        <strong>Your Fastrack Wrist</strong>
+        <span>Dual link stays up continuously. Music taps, Find Phone, Camera &amp; Weather swipe.</span>
+      </div>
+      <div class="arrow">→</div>
+      <div class="flow-node">
+        <strong>Unified Laptop Hub</strong>
+        <span>Registers as the watch's sole media player (zero accidental desktop hijack) + runs T3/Zulip alerts in &lt;0.2s.</span>
+      </div>
+      <div class="arrow">→</div>
+      <div class="flow-node">
+        <strong>Living Room &amp; Agents</strong>
+        <span>Persistent TV link (&lt;20ms per tap!), Laptop media/volume, T3 Code &amp; Zulip.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const tvScenes = [
+    { title: "▶ Play / Pause TV", action: "Sent MEDIA_PLAY_PAUSE to TCL 55T8A (18ms)" },
+    { title: "▶ Mute TV Ads (60s)", action: "Muted TCL TV — auto-unmutes in 60 seconds" },
+    { title: "▶ Bedtime Shutdown", action: "Faded TV off + locked laptop screen. Don't panic." },
+    { title: "▶ T3: Approve Pending", action: "Nudged waiting T3 thread to keep going" },
+    { title: "▶ Laptop: Screen Off", action: "Turned off laptop display while TV keeps playing" },
+    { title: "▶ TV Power Toggle", action: "Toggled TCL 55T8A power via persistent link" }
+  ];
+  const laptopTracks = [
+    { title: "Laptop Media Control", sub: "Firefox / Spotify · Vol ", action: "Toggled Laptop Play/Pause" },
+    { title: "Skip to Next Track", sub: "Active desktop player · Vol ", action: "Sent Next Track to laptop player" }
+  ];
+  let mode = "tv";
+  let idx = 0;
+  let tvVol = 24;
+  let lapVol = 55;
+
+  const badge = document.getElementById("modeBadge");
+  const wTitle = document.getElementById("wTitle");
+  const wSub = document.getElementById("wSub");
+  const wVol = document.getElementById("wVol");
+  const toast = document.getElementById("toast");
+
+  function render() {
+    if (mode === "tv") {
+      badge.textContent = "TV · COMMAND DECK";
+      badge.classList.remove("laptop");
+      wTitle.textContent = tvScenes[idx].title;
+      wSub.textContent = `TCL 55T8A · Vol ${tvVol} · 1 T3 wait`;
+      wVol.textContent = `TV Vol ${tvVol}`;
+    } else {
+      badge.textContent = "LAPTOP REMOTE";
+      badge.classList.add("laptop");
+      wTitle.textContent = "Laptop Media Active";
+      wSub.textContent = `Desktop Player · Vol ${lapVol}%`;
+      wVol.textContent = `Lap ${lapVol}%`;
+    }
+  }
+
+  document.getElementById("btnNext").onclick = () => {
+    if (mode === "tv") {
+      idx = (idx + 1) % tvScenes.length;
+      toast.textContent = `Armed: ${tvScenes[idx].title.replace("▶ ", "")}`;
+    } else {
+      toast.textContent = "Laptop: Skipped to next track / video";
+    }
+    render();
+  };
+  document.getElementById("btnPrev").onclick = () => {
+    if (mode === "tv") {
+      idx = (idx - 1 + tvScenes.length) % tvScenes.length;
+      toast.textContent = `Armed: ${tvScenes[idx].title.replace("▶ ", "")}`;
+    } else {
+      toast.textContent = "Laptop: Previous track";
+    }
+    render();
+  };
+  document.getElementById("btnPlay").onclick = () => {
+    toast.textContent = mode === "tv" ? tvScenes[idx].action : "Laptop: Toggled Play / Pause";
+  };
+  document.getElementById("btnVUp").onclick = () => {
+    if (mode === "tv") { tvVol = Math.min(100, tvVol + 2); toast.textContent = `TCL TV Volume → ${tvVol}`; }
+    else { lapVol = Math.min(100, lapVol + 5); toast.textContent = `Laptop Volume → ${lapVol}%`; }
+    render();
+  };
+  document.getElementById("btnVDown").onclick = () => {
+    if (mode === "tv") { tvVol = Math.max(0, tvVol - 2); toast.textContent = `TCL TV Volume → ${tvVol}`; }
+    else { lapVol = Math.max(0, lapVol - 5); toast.textContent = `Laptop Volume → ${lapVol}%`; }
+    render();
+  };
+  document.getElementById("btnMode").onclick = () => {
+    mode = mode === "tv" ? "laptop" : "tv";
+    toast.textContent = mode === "tv"
+      ? "Switched to TV Command Deck · Watch chimes softly to confirm"
+      : "Switched to Laptop Remote · Media keys now steer your laptop";
+    render();
+  };
+  render();
+</script>
+</body>
+</html>

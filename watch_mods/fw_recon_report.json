@@ -1,0 +1,599 @@
+{
+  "target_mac": "78:02:B7:16:66:03",
+  "timestamp": "2026-11-30 18:16:30 CET",
+  "services": [
+    {
+      "start_handle": "0x0001",
+      "end_handle": "0x0008",
+      "start_int": 1,
+      "end_int": 8,
+      "uuid": "00001801-0000-1000-8000-00805f9b34fb",
+      "label": "Generic Attribute",
+      "characteristics": [
+        {
+          "decl_handle": "0x0002",
+          "value_handle": "0x0003",
+          "value_int": 3,
+          "properties_hex": "0x20",
+          "properties": [
+            "INDICATE"
+          ],
+          "uuid": "00002a05-0000-1000-8000-00805f9b34fb",
+          "label": "Service Changed"
+        },
+        {
+          "decl_handle": "0x0005",
+          "value_handle": "0x0006",
+          "value_int": 6,
+          "properties_hex": "0x0A",
+          "properties": [
+            "READ",
+            "WRITE"
+          ],
+          "uuid": "00002b29-0000-1000-8000-00805f9b34fb",
+          "label": "0x2B29",
+          "read_value": {
+            "len": 1,
+            "hex": "05"
+          }
+        },
+        {
+          "decl_handle": "0x0007",
+          "value_handle": "0x0008",
+          "value_int": 8,
+          "properties_hex": "0x02",
+          "properties": [
+            "READ"
+          ],
+          "uuid": "00002b2a-0000-1000-8000-00805f9b34fb",
+          "label": "0x2B2A",
+          "read_value": {
+            "len": 16,
+            "hex": "39 69 4d 27 72 fb fc e1 9c ae cb ea 53 d5 b4 dc"
+          }
+        }
+      ]
+    },
+    {
+      "start_handle": "0x0009",
+      "end_handle": "0x000F",
+      "start_int": 9,
+      "end_int": 15,
+      "uuid": "00001800-0000-1000-8000-00805f9b34fb",
+      "label": "Generic Access",
+      "characteristics": [
+        {
+          "decl_handle": "0x000A",
+          "value_handle": "0x000B",
+          "value_int": 11,
+          "properties_hex": "0x02",
+          "properties": [
+            "READ"
+          ],
+          "uuid": "00002a00-0000-1000-8000-00805f9b34fb",
+          "label": "Device Name",
+          "read_value": {
+            "len": 13,
+            "hex": "46 54 5f 41 32 39 30 30 5f 36 36 30 33",
+            "ascii": "FT_A2900_6603"
+          }
+        },
+        {
+          "decl_handle": "0x000C",
+          "value_handle": "0x000D",
+          "value_int": 13,
+          "properties_hex": "0x02",
+          "properties": [
+            "READ"
+          ],
+          "uuid": "00002a01-0000-1000-8000-00805f9b34fb",
+          "label": "Appearance",
+          "read_value": {
+            "len": 2,
+            "hex": "00 00",
+            "ascii": ""
+          }
+        },
+        {
+          "decl_handle": "0x000E",
+          "value_handle": "0x000F",
+          "value_int": 15,
+          "properties_hex": "0x02",
+          "properties": [
+            "READ"
+          ],
+          "uuid": "00002a04-0000-1000-8000-00805f9b34fb",
+          "label": "Peripheral Preferred Connection Params",
+          "read_value": {
+            "len": 8,
+            "hex": "18 00 28 00 00 00 f4 01"
+          }
+        }
+      ]
+    },
+    {
+      "start_handle": "0x0010",
+      "end_handle": "0x0013",
+      "start_int": 16,
+      "end_int": 19,
+      "uuid": "0000180f-0000-1000-8000-00805f9b34fb",
+      "label": "Battery Service",
+      "characteristics": [
+        {
+          "decl_handle": "0x0011",
+          "value_handle": "0x0012",
+          "value_int": 18,
+          "properties_hex": "0x12",
+          "properties": [
+            "READ",
+            "NOTIFY"
+          ],
+          "uuid": "00002a19-0000-1000-8000-00805f9b34fb",
+          "label": "Battery Level",
+          "read_value": {
+            "len": 1,
+            "hex": "64",
+            "ascii": "d"
+          }
+        }
+      ]
+    },
+    {
+      "start_handle": "0x0014",
+      "end_handle": "0x001A",
+      "start_int": 20,
+      "end_int": 26,
+      "uuid": "0000180a-0000-1000-8000-00805f9b34fb",
+      "label": "Device Information",
+      "characteristics": [
+        {
+          "decl_handle": "0x0015",
+          "value_handle": "0x0016",
+          "value_int": 22,
+          "properties_hex": "0x02",
+          "properties": [
+            "READ"
+          ],
+          "uuid": "00002a24-0000-1000-8000-00805f9b34fb",
+          "label": "Model Number String",
+          "read_value": {
+            "len": 7,
+            "hex": "6c 65 6f 70 61 72 64",
+            "ascii": "leopard"
+          }
+        },
+        {
+          "decl_handle": "0x0017",
+          "value_handle": "0x0018",
+          "value_int": 24,
+          "properties_hex": "0x02",
+          "properties": [
+            "READ"
+          ],
+          "uuid": "00002a29-0000-1000-8000-00805f9b34fb",
+          "label": "Manufacturer Name String",
+          "read_value": {
+            "len": 12,
+            "hex": "4d 61 6e 75 66 61 63 74 75 72 65 72",
+            "ascii": "Manufacturer"
+          }
+        },
+        {
+          "decl_handle": "0x0019",
+          "value_handle": "0x001A",
+          "value_int": 26,
+          "properties_hex": "0x02",
+          "properties": [
+            "READ"
+          ],
+          "uuid": "00002a50-0000-1000-8000-00805f9b34fb",
+          "label": "PnP ID",
+          "read_value": {
+            "len": 7,
+            "hex": "01 00 00 00 00 01 00"
+          }
+        }
+      ]
+    },
+    {
+      "start_handle": "0x001B",
+      "end_handle": "0x0023",
+      "start_int": 27,
+      "end_int": 35,
+      "uuid": "0000ffd0-0000-1000-8000-00805f9b34fb",
+      "label": "Vendor Service 0xFFD0 (Legacy OTA/Aux?)",
+      "characteristics": [
+        {
+          "decl_handle": "0x001C",
+          "value_handle": "0x001D",
+          "value_int": 29,
+          "properties_hex": "0x0C",
+          "properties": [
+            "WRITE_NO_RSP",
+            "WRITE"
+          ],
+          "uuid": "0000ffd1-0000-1000-8000-00805f9b34fb",
+          "label": "0xFFD1"
+        },
+        {
+          "decl_handle": "0x001E",
+          "value_handle": "0x001F",
+          "value_int": 31,
+          "properties_hex": "0x10",
+          "properties": [
+            "NOTIFY"
+          ],
+          "uuid": "0000ffd2-0000-1000-8000-00805f9b34fb",
+          "label": "0xFFD2"
+        },
+        {
+          "decl_handle": "0x0021",
+          "value_handle": "0x0022",
+          "value_int": 34,
+          "properties_hex": "0x1C",
+          "properties": [
+            "WRITE_NO_RSP",
+            "WRITE",
+            "NOTIFY"
+          ],
+          "uuid": "0000ffd3-0000-1000-8000-00805f9b34fb",
+          "label": "0xFFD3"
+        }
+      ]
+    },
+    {
+      "start_handle": "0x0024",
+      "end_handle": "0x0029",
+      "start_int": 36,
+      "end_int": 41,
+      "uuid": "e49a3001-f69a-11e8-8eb2-f2801f1b9fd1",
+      "label": "Actions Auxiliary/Voice Vendor Service",
+      "characteristics": [
+        {
+          "decl_handle": "0x0025",
+          "value_handle": "0x0026",
+          "value_int": 38,
+          "properties_hex": "0x0C",
+          "properties": [
+            "WRITE_NO_RSP",
+            "WRITE"
+          ],
+          "uuid": "e49a3002-f69a-11e8-8eb2-f2801f1b9fd1",
+          "label": "Actions Aux/Voice RX"
+        },
+        {
+          "decl_handle": "0x0027",
+          "value_handle": "0x0028",
+          "value_int": 40,
+          "properties_hex": "0x10",
+          "properties": [
+            "NOTIFY"
+          ],
+          "uuid": "e49a3003-f69a-11e8-8eb2-f2801f1b9fd1",
+          "label": "Actions Aux/Voice TX"
+        }
+      ]
+    },
+    {
+      "start_handle": "0x002A",
+      "end_handle": "0x002F",
+      "start_int": 42,
+      "end_int": 47,
+      "uuid": "e49a25f8-f69a-11e8-8eb2-f2801f1b9fd1",
+      "label": "Actions BLE OTA (AOTA) Service",
+      "characteristics": [
+        {
+          "decl_handle": "0x002B",
+          "value_handle": "0x002C",
+          "value_int": 44,
+          "properties_hex": "0x0C",
+          "properties": [
+            "WRITE_NO_RSP",
+            "WRITE"
+          ],
+          "uuid": "e49a25e0-f69a-11e8-8eb2-f2801f1b9fd1",
+          "label": "Actions BLE OTA RX (Write)"
+        },
+        {
+          "decl_handle": "0x002D",
+          "value_handle": "0x002E",
+          "value_int": 46,
+          "properties_hex": "0x10",
+          "properties": [
+            "NOTIFY"
+          ],
+          "uuid": "e49a28e1-f69a-11e8-8eb2-f2801f1b9fd1",
+          "label": "Actions BLE OTA TX (Notify)"
+        }
+      ]
+    },
+    {
+      "start_handle": "0x0030",
+      "end_handle": "0x0035",
+      "start_int": 48,
+      "end_int": 53,
+      "uuid": "000055ff-0000-1000-8000-00805f9b34fb",
+      "label": "UTE Classic Service (0x55FF)",
+      "characteristics": [
+        {
+          "decl_handle": "0x0031",
+          "value_handle": "0x0032",
+          "value_int": 50,
+          "properties_hex": "0x0E",
+          "properties": [
+            "READ",
+            "WRITE_NO_RSP",
+            "WRITE"
+          ],
+          "uuid": "000033f1-0000-1000-8000-00805f9b34fb",
+          "label": "UTE Classic Cmd/Bitmap",
+          "read_value": {
+            "len": 20,
+            "hex": "80 0e 6d 0a a1 0c 39 47 35 27 ff fe d9 21 00 5f 78 4b a0 04"
+          }
+        },
+        {
+          "decl_handle": "0x0033",
+          "value_handle": "0x0034",
+          "value_int": 52,
+          "properties_hex": "0x10",
+          "properties": [
+            "NOTIFY"
+          ],
+          "uuid": "000033f2-0000-1000-8000-00805f9b34fb",
+          "label": "UTE Classic Notify"
+        }
+      ]
+    },
+    {
+      "start_handle": "0x0036",
+      "end_handle": "0x003B",
+      "start_int": 54,
+      "end_int": 59,
+      "uuid": "000056ff-0000-1000-8000-00805f9b34fb",
+      "label": "JX / Actions WatchLink Service (0x56FF)",
+      "characteristics": [
+        {
+          "decl_handle": "0x0037",
+          "value_handle": "0x0038",
+          "value_int": 56,
+          "properties_hex": "0x06",
+          "properties": [
+            "READ",
+            "WRITE_NO_RSP"
+          ],
+          "uuid": "000034f1-0000-1000-8000-00805f9b34fb",
+          "label": "JX Cmd/Bulk Write + Capability Bitmap",
+          "read_value": {
+            "len": 20,
+            "hex": "00 f4 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 40 04 20"
+          }
+        },
+        {
+          "decl_handle": "0x0039",
+          "value_handle": "0x003A",
+          "value_int": 58,
+          "properties_hex": "0x10",
+          "properties": [
+            "NOTIFY"
+          ],
+          "uuid": "000034f2-0000-1000-8000-00805f9b34fb",
+          "label": "JX Notify"
+        }
+      ]
+    }
+  ],
+  "jx_readonly_queries": {
+    "device_info_all": {
+      "cmd": "01 A4 AA AA",
+      "raw_packets": [
+        "01 a4 aa aa 00 aa 01 06 78 02 b7 16 66 03 aa 02 08 4e 41 4c 2d 57 42 30 30 aa 03 06 30 31 30 34 30 34 aa 04 01 00 aa 05 01 01 aa 08 04 56 31 2e 30 aa 09 04 56 31 2e 30 aa 0d 08 4e 41 4c 2d 57 42 30 30 aa 0f 01 01 aa 12 01 01 aa 13 04 56 31 2e 30 aa 14 00 aa 15 0e 41 54 32 38 31 53 42 56 30 30 30 31 35 32 aa 16 06 01 01 3d 02 01 00",
+        "01 a4 aa aa fd 2b"
+      ],
+      "reassembled_hex": "aa 01 06 78 02 b7 16 66 03 aa 02 08 4e 41 4c 2d 57 42 30 30 aa 03 06 30 31 30 34 30 34 aa 04 01 00 aa 05 01 01 aa 08 04 56 31 2e 30 aa 09 04 56 31 2e 30 aa 0d 08 4e 41 4c 2d 57 42 30 30 aa 0f 01 01 aa 12 01 01 aa 13 04 56 31 2e 30 aa 14 00 aa 15 0e 41 54 32 38 31 53 42 56 30 30 30 31 35 32 aa 16 06 01 01 3d 02 01 00",
+      "tlvs": {
+        "0xAA01": {
+          "hex": "78 02 b7 16 66 03",
+          "len": 6
+        },
+        "0xAA02": {
+          "hex": "4e 41 4c 2d 57 42 30 30",
+          "len": 8,
+          "ascii": "NAL-WB00"
+        },
+        "0xAA03": {
+          "hex": "30 31 30 34 30 34",
+          "len": 6,
+          "ascii": "010404"
+        },
+        "0xAA04": {
+          "hex": "00",
+          "len": 1,
+          "u8": 0
+        },
+        "0xAA05": {
+          "hex": "01",
+          "len": 1,
+          "u8": 1
+        },
+        "0xAA08": {
+          "hex": "56 31 2e 30",
+          "len": 4,
+          "ascii": "V1.0"
+        },
+        "0xAA09": {
+          "hex": "56 31 2e 30",
+          "len": 4,
+          "ascii": "V1.0"
+        },
+        "0xAA0D": {
+          "hex": "4e 41 4c 2d 57 42 30 30",
+          "len": 8,
+          "ascii": "NAL-WB00"
+        },
+        "0xAA0F": {
+          "hex": "01",
+          "len": 1,
+          "u8": 1
+        },
+        "0xAA12": {
+          "hex": "01",
+          "len": 1,
+          "u8": 1
+        },
+        "0xAA13": {
+          "hex": "56 31 2e 30",
+          "len": 4,
+          "ascii": "V1.0"
+        },
+        "0xAA14": {
+          "hex": "",
+          "len": 0
+        },
+        "0xAA15": {
+          "hex": "41 54 32 38 31 53 42 56 30 30 30 31 35 32",
+          "len": 14,
+          "ascii": "AT281SBV000152"
+        },
+        "0xAA16": {
+          "hex": "01 01 3d 02 01 00",
+          "len": 6
+        }
+      }
+    },
+    "battery": {
+      "cmd": "01 A4 AA 16",
+      "raw_packets": [
+        "01 a4 aa 16 06 01 01 3d 02 01 00"
+      ],
+      "reassembled_hex": "01 01 3d 02 01 00"
+    },
+    "watchface_params": {
+      "cmd": "01 E3 AA AA",
+      "raw_packets": [
+        "01 e3 aa aa 00 aa 01 05 31 2e 30 2e 30 aa 02 02 01 d2 aa 03 02 01 d2 aa 04 01 00 aa 05 01 01 aa 06 05 31 2e 30 2e 30 aa 07 03 00 00 00 aa 08 04 00 0a 60 00 aa 09 01 02 aa 0a 38 00 00 00 00 00 00 00 00 00 00 00 45 4f 08 10 00 00 00 00 00 ed 00 e0 94 2f 0b 38 00 00 00 00 80 5d 0c 38 3b a7 12 10 0c a2 07 10 00 00 00 61 14 09 00 00 70 37 b1 bf 00 aa 0b 3c 00 a1 be 41 31 2e 30 2e 30 02 00 9f 74 51 31 2e 30 2e 30 23 00 e2 2e 59 31 2e 30 2e 30 04 00 a1 d1 c9 31 2e 30 2e 30 43 00 a1 d5 b1 31 2e 30 2e 30 42 00 a1 d9 99 31 2e 30 2e 30 42 aa 0c 25 01 01 01 02 01 00 03 01 02 04 01 02 05 01 04 06 0a 00 08 68 68 67 67 2e 62 69 6e 08 03 ff ff ff 09 03 93 93 fd aa 0d 01 01",
+        "01 e3 aa aa fd a8"
+      ],
+      "reassembled_hex": "aa 01 05 31 2e 30 2e 30 aa 02 02 01 d2 aa 03 02 01 d2 aa 04 01 00 aa 05 01 01 aa 06 05 31 2e 30 2e 30 aa 07 03 00 00 00 aa 08 04 00 0a 60 00 aa 09 01 02 aa 0a 38 00 00 00 00 00 00 00 00 00 00 00 45 4f 08 10 00 00 00 00 00 ed 00 e0 94 2f 0b 38 00 00 00 00 80 5d 0c 38 3b a7 12 10 0c a2 07 10 00 00 00 61 14 09 00 00 70 37 b1 bf 00 aa 0b 3c 00 a1 be 41 31 2e 30 2e 30 02 00 9f 74 51 31 2e 30 2e 30 23 00 e2 2e 59 31 2e 30 2e 30 04 00 a1 d1 c9 31 2e 30 2e 30 43 00 a1 d5 b1 31 2e 30 2e 30 42 00 a1 d9 99 31 2e 30 2e 30 42 aa 0c 25 01 01 01 02 01 00 03 01 02 04 01 02 05 01 04 06 0a 00 08 68 68 67 67 2e 62 69 6e 08 03 ff ff ff 09 03 93 93 fd aa 0d 01 01",
+      "tlvs": {
+        "0xAA01": {
+          "hex": "31 2e 30 2e 30",
+          "len": 5,
+          "ascii": "1.0.0"
+        },
+        "0xAA02": {
+          "hex": "01 d2",
+          "len": 2,
+          "u16_be": 466
+        },
+        "0xAA03": {
+          "hex": "01 d2",
+          "len": 2,
+          "u16_be": 466
+        },
+        "0xAA04": {
+          "hex": "00",
+          "len": 1,
+          "u8": 0
+        },
+        "0xAA05": {
+          "hex": "01",
+          "len": 1,
+          "u8": 1
+        },
+        "0xAA06": {
+          "hex": "31 2e 30 2e 30",
+          "len": 5,
+          "ascii": "1.0.0"
+        },
+        "0xAA07": {
+          "hex": "00 00 00",
+          "len": 3
+        },
+        "0xAA08": {
+          "hex": "00 0a 60 00",
+          "len": 4,
+          "u32_be": 679936
+        },
+        "0xAA09": {
+          "hex": "02",
+          "len": 1,
+          "u8": 2
+        },
+        "0xAA0A": {
+          "hex": "00 00 00 00 00 00 00 00 00 00 00 45 4f 08 10 00 00 00 00 00 ed 00 e0 94 2f 0b 38 00 00 00 00 80 5d 0c 38 3b a7 12 10 0c a2 07 10 00 00 00 61 14 09 00 00 70 37 b1 bf 00",
+          "len": 56
+        },
+        "0xAA0B": {
+          "hex": "00 a1 be 41 31 2e 30 2e 30 02 00 9f 74 51 31 2e 30 2e 30 23 00 e2 2e 59 31 2e 30 2e 30 04 00 a1 d1 c9 31 2e 30 2e 30 43 00 a1 d5 b1 31 2e 30 2e 30 42 00 a1 d9 99 31 2e 30 2e 30 42",
+          "len": 60
+        },
+        "0xAA0C": {
+          "hex": "01 01 01 02 01 00 03 01 02 04 01 02 05 01 04 06 0a 00 08 68 68 67 67 2e 62 69 6e 08 03 ff ff ff 09 03 93 93 fd",
+          "len": 37
+        },
+        "0xAA0D": {
+          "hex": "01",
+          "len": 1,
+          "u8": 1
+        }
+      }
+    },
+    "installed_watchfaces": {
+      "cmd": "01 E3 AA 0B",
+      "raw_packets": [
+        "01 e3 aa 0b 00 3c 00 a1 be 41 31 2e 30 2e 30 02 00 9f 74 51 31 2e 30 2e 30 23 00 e2 2e 59 31 2e 30 2e 30 04 00 a1 d1 c9 31 2e 30 2e 30 43 00 a1 d5 b1 31 2e 30 2e 30 42 00 a1 d9 99 31 2e 30 2e 30 42",
+        "01 e3 aa 0b fd f5"
+      ],
+      "reassembled_hex": "3c 00 a1 be 41 31 2e 30 2e 30 02 00 9f 74 51 31 2e 30 2e 30 23 00 e2 2e 59 31 2e 30 2e 30 04 00 a1 d1 c9 31 2e 30 2e 30 43 00 a1 d5 b1 31 2e 30 2e 30 42 00 a1 d9 99 31 2e 30 2e 30 42"
+    },
+    "photo_watchface_cfg": {
+      "cmd": "01 E3 AA 0C",
+      "raw_packets": [
+        "01 e3 aa 0c 00 25 01 01 01 02 01 00 03 01 02 04 01 02 05 01 04 06 0a 00 08 68 68 67 67 2e 62 69 6e 08 03 ff ff ff 09 03 93 93 fd",
+        "01 e3 aa 0c fd 28"
+      ],
+      "reassembled_hex": "25 01 01 01 02 01 00 03 01 02 04 01 02 05 01 04 06 0a 00 08 68 68 67 67 2e 62 69 6e 08 03 ff ff ff 09 03 93 93 fd",
+      "tlvs": {
+        "0x2501": {
+          "hex": "01",
+          "len": 1,
+          "u8": 1
+        },
+        "0x0201": {
+          "hex": "",
+          "len": 0
+        },
+        "0x0301": {
+          "hex": "04 01",
+          "len": 2,
+          "u16_be": 1025
+        },
+        "0x0205": {
+          "hex": "04",
+          "len": 1,
+          "u8": 4
+        },
+        "0x060A": {
+          "hex": "",
+          "len": 0
+        }
+      }
+    },
+    "screen_info": {
+      "cmd": "01 A5 AA 0F",
+      "raw_packets": []
+    },
+    "health_auto_cfg": {
+      "cmd": "01 E1 AA AA",
+      "raw_packets": [
+        "01 e1 aa aa"
+      ]
+    },
+    "ai_assistant": {
+      "cmd": "01 EF AA 02",
+      "raw_packets": []
+    }
+  },
+  "att_mtu": 247
+}

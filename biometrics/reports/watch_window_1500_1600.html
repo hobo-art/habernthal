@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0;
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 560px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi, .box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+  }
+  .kpi { padding: 11px 13px; }
+  .box { padding: 16px; margin-bottom: 10px; }
+  .box:last-child { margin-bottom: 0; }
+  .kl { font-size: 10.5px; color: var(--muted-foreground); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kv { font-size: 19px; font-weight: 700; margin: 2px 0; font-variant-numeric: tabular-nums; }
+  .ks { font-size: 11px; color: var(--muted-foreground); }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .title { font-size: 13.5px; font-weight: 600; }
+  .sub { font-size: 11px; color: var(--muted-foreground); }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--muted-foreground); }
+  .leg { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  svg { display: block; width: 100%; overflow: visible; }
+  .ax { font-size: 10px; fill: var(--muted-foreground); font-family: var(--font-mono, ui-monospace, monospace); }
+  .lbl { font-size: 9.5px; font-weight: 600; fill: var(--foreground); }
+  .grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 3; opacity: 0.65; }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 580px) { .two-col { grid-template-columns: 1fr; } }
+  .row {
+    display: grid;
+    grid-template-columns: 118px 1fr 56px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 7px;
+    font-size: 11.5px;
+  }
+  .row:last-child { margin-bottom: 0; }
+  .track {
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    height: 13px;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .fill { height: 100%; border-radius: 3px; }
+  .num { font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; text-align: right; }
+</style>
+</head>
+<body>
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kl">15:00–16:00 HR</div>
+      <div class="kv" style="color:var(--chart-1)">77.2 bpm</div>
+      <div class="ks">Clean avg (peak 93 · live 67)</div>
+    </div>
+    <div class="kpi">
+      <div class="kl">Stress Ramp</div>
+      <div class="kv" style="color:var(--warning)">36.0 avg</div>
+      <div class="ks">27 → 51 peak @ 15:50 → 37</div>
+    </div>
+    <div class="kpi">
+      <div class="kl">SpO₂ (Highest)</div>
+      <div class="kv" style="color:var(--success)">98.3%</div>
+      <div class="ks">4/6 readings at 99% (n=6)</div>
+    </div>
+    <div class="kpi">
+      <div class="kl">Motion &amp; Batt</div>
+      <div class="kv" style="color:var(--chart-4)">0 steps</div>
+      <div class="ks">2.5h seated · 61% battery</div>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="head">
+      <div>
+        <div class="title">Last Hour Telemetry · 14:50 – 16:01 CET (Mon 2026-11-30)</div>
+        <div class="sub">Post-rest awake rebound, progressive stress climb, and 15:31 PPG artifact flagged</div>
+      </div>
+      <div class="legend">
+        <span class="leg"><span class="dot" style="background:var(--chart-1)"></span>HR (bpm, left)</span>
+        <span class="leg"><span class="dot" style="background:var(--destructive)"></span>PPG outlier (51)</span>
+        <span class="leg"><span class="dot" style="background:var(--chart-3)"></span>Stress (0–100, right)</span>
+      </div>
+    </div>
+    <div style="height:230px;">
+      <svg id="chart" viewBox="0 0 690 230" preserveAspectRatio="none" style="height:230px;"></svg>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="box">
+      <div class="head" style="margin-bottom:8px;">
+        <div class="title">Today's 0-Step Regimes · Mean HR</div>
+      </div>
+      <div class="row">
+        <span>14:00–14:52 Nap/Rest</span>
+        <div class="track"><div class="fill" style="width:63.3%;background:var(--success)"></div></div>
+        <span class="num">63.3 bpm</span>
+      </div>
+      <div class="row">
+        <span>15:00–16:00 Seated</span>
+        <div class="track"><div class="fill" style="width:77.2%;background:var(--chart-1)"></div></div>
+        <span class="num">77.2 bpm</span>
+      </div>
+      <div class="row">
+        <span>11:00–11:26 Still</span>
+        <div class="track"><div class="fill" style="width:82.7%;background:var(--warning)"></div></div>
+        <span class="num">82.7 bpm</span>
+      </div>
+      <div class="row">
+        <span>08:03–08:40 AM Desk</span>
+        <div class="track"><div class="fill" style="width:83.1%;background:var(--destructive)"></div></div>
+        <span class="num">83.1 bpm</span>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="head" style="margin-bottom:8px;">
+        <div class="title">Today's 0-Step Regimes · Mean Stress</div>
+      </div>
+      <div class="row">
+        <span>14:00–14:52 Nap/Rest</span>
+        <div class="track"><div class="fill" style="width:39.5%;background:var(--success)"></div></div>
+        <span class="num">25.7</span>
+      </div>
+      <div class="row">
+        <span>15:00–16:00 Seated</span>
+        <div class="track"><div class="fill" style="width:55.4%;background:var(--chart-1)"></div></div>
+        <span class="num">36.0</span>
+      </div>
+      <div class="row">
+        <span>11:00–11:26 Still</span>
+        <div class="track"><div class="fill" style="width:73.4%;background:var(--warning)"></div></div>
+        <span class="num">47.7</span>
+      </div>
+      <div class="row">
+        <span>08:03–08:40 AM Desk</span>
+        <div class="track"><div class="fill" style="width:73.5%;background:var(--destructive)"></div></div>
+        <span class="num">47.8</span>
+      </div>
+    </div>
+  </div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, text) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+const svg = document.getElementById("chart");
+const L = 36, R = 654, T = 22, B = 204;
+// minutes from 14:50 (0 .. 72 -> 14:50 .. 16:02)
+const x = m => L + (m / 72) * (R - L);
+const yHR = v => B - ((v - 45) / 53) * (B - T);   // 45..98 bpm
+const yStr = v => B - ((v - 15) / 45) * (B - T);  // 15..60 stress
+
+// Shaded phase zones
+const zones = [
+  {m0: 0, m1: 3.5, lbl: "REST END", c: "var(--success)", op: 0.12},
+  {m0: 3.5, m1: 28, lbl: "AWAKE RAMP (15:00–15:18)", c: "var(--chart-1)", op: 0.06},
+  {m0: 28, m1: 63, lbl: "ENGAGED SEATED WORK (PEAK STRESS 51)", c: "var(--warning)", op: 0.08},
+  {m0: 63, m1: 72, lbl: "EASE", c: "var(--success)", op: 0.08},
+];
+for (const z of zones) {
+  const x0 = x(z.m0), x1 = x(z.m1);
+  svg.appendChild(el("rect", {x: x0, y: T, width: x1 - x0, height: B - T, fill: z.c, "fill-opacity": z.op, rx: 3}));
+  svg.appendChild(el("text", {x: (x0 + x1) / 2, y: T - 6, "text-anchor": "middle", class: "ax", style: "font-size:9px;font-weight:600;"}, z.lbl));
+}
+
+// Grid lines (HR left)
+for (const v of [50, 60, 70, 80, 90]) {
+  const yy = yHR(v);
+  svg.appendChild(el("line", {x1: L, x2: R, y1: yy, y2: yy, class: "grid"}));
+  svg.appendChild(el("text", {x: L - 6, y: yy + 3, "text-anchor": "end", class: "ax"}, String(v)));
+}
+// Stress right axis
+for (const v of [20, 30, 40, 50]) {
+  const yy = yStr(v);
+  svg.appendChild(el("text", {x: R + 6, y: yy + 3, "text-anchor": "start", class: "ax", style: "fill:var(--chart-3)"}, String(v)));
+}
+
+// Reference line: previous hour nap mean HR (63.3)
+const yNap = yHR(63.3);
+svg.appendChild(el("line", {x1: L, x2: R, y1: yNap, y2: yNap, stroke: "var(--success)", "stroke-width": 1.1, "stroke-dasharray": "4 3", opacity: 0.6}));
+svg.appendChild(el("text", {x: x(56), y: yNap + 12, "text-anchor": "middle", class: "ax", style: "fill:var(--success);font-size:8.5px;"}, "14:00–52 rest avg (63.3)"));
+
+// X ticks every 10 min
+for (let m = 0; m <= 70; m += 10) {
+  const xx = x(m);
+  const tot = 14 * 60 + 50 + m;
+  const label = `${String(Math.floor(tot / 60)).padStart(2, "0")}:${String(tot % 60).padStart(2, "0")}`;
+  svg.appendChild(el("line", {x1: xx, x2: xx, y1: T, y2: B, class: "grid", style: "opacity:0.3"}));
+  svg.appendChild(el("text", {x: xx, y: 222, "text-anchor": "middle", class: "ax"}, label));
+}
+
+// Stress curve (14:50..16:00)
+const stress = [
+  [0, 26, 4, 14],
+  [10, 29, 0, 14],
+  [20, 27, 0, 14],
+  [30, 34, 0, 14],
+  [40, 41, -15, -7],
+  [50, 33, 0, 14],
+  [60, 51, 0, -9],
+  [70, 37, -4, -9],
+];
+svg.appendChild(el("polyline", {
+  points: stress.map(([m, v]) => `${x(m).toFixed(1)},${yStr(v).toFixed(1)}`).join(" "),
+  fill: "none", stroke: "var(--chart-3)", "stroke-width": 2.1, "stroke-dasharray": "5 3"
+}));
+for (const [m, v, dx, dy] of stress) {
+  svg.appendChild(el("circle", {cx: x(m), cy: yStr(v), r: 4, fill: "var(--chart-3)"}));
+  svg.appendChild(el("text", {x: x(m) + dx, y: yStr(v) + dy, "text-anchor": "middle", class: "lbl", style: "fill:var(--chart-3)"}, `S ${v}`));
+}
+
+// Clean HR bursts + separate outlier at 15:31-32 (m=41,42)
+const bursts = [
+  [[0, 65, 61, 70], [1, 60, 60, 60], [2, 60, 60, 60]],
+  [[10, 77, 73, 81], [11, 72, 72, 72], [12, 72, 72, 72]],
+  [[20, 68, 62, 75], [21, 84, 84, 84], [22, 84, 84, 84]],
+  [[30, 74, 73, 75], [31, 86, 86, 86], [32, 86, 86, 86]],
+  [[40, 86, 80, 93]],
+  [[50, 79, 73, 85], [51, 77, 77, 77], [52, 77, 77, 77]],
+  [[60, 78, 76, 81], [61, 68, 68, 68], [62, 68, 68, 68]],
+  [[70.8, 67, 67, 67]],
+];
+const flatClean = bursts.flat();
+svg.appendChild(el("polyline", {
+  points: flatClean.map(([m, v]) => `${x(m).toFixed(1)},${yHR(v).toFixed(1)}`).join(" "),
+  fill: "none", stroke: "var(--chart-1)", "stroke-width": 1.3, "stroke-dasharray": "3 3", opacity: 0.45
+}));
+for (const b of bursts) {
+  for (const [m, avg, lo, hi] of b) {
+    if (hi > lo) {
+      svg.appendChild(el("line", {
+        x1: x(m), x2: x(m), y1: yHR(lo), y2: yHR(hi),
+        stroke: "var(--chart-1)", "stroke-width": 1.8, opacity: 0.45
+      }));
+    }
+  }
+  if (b.length > 1) {
+    svg.appendChild(el("polyline", {
+      points: b.map(([m, avg]) => `${x(m).toFixed(1)},${yHR(avg).toFixed(1)}`).join(" "),
+      fill: "none", stroke: "var(--chart-1)", "stroke-width": 2.4, "stroke-linecap": "round"
+    }));
+  }
+  for (const [m, avg] of b) {
+    svg.appendChild(el("circle", {cx: x(m), cy: yHR(avg), r: 3.2, fill: "var(--chart-1)"}));
+  }
+}
+
+// Flagged PPG outlier (15:31-15:32 = 51 bpm)
+svg.appendChild(el("line", {
+  x1: x(40), y1: yHR(86), x2: x(41), y2: yHR(51),
+  stroke: "var(--destructive)", "stroke-width": 1.2, "stroke-dasharray": "2 2", opacity: 0.75
+}));
+svg.appendChild(el("line", {
+  x1: x(41), y1: yHR(51), x2: x(42), y2: yHR(51),
+  stroke: "var(--destructive)", "stroke-width": 2.4
+}));
+for (const m of [41, 42]) {
+  svg.appendChild(el("circle", {cx: x(m), cy: yHR(51), r: 3.6, fill: "var(--destructive)"}));
+}
+svg.appendChild(el("text", {
+  x: x(41.5), y: yHR(51) + 14, "text-anchor": "middle",
+  class: "lbl", style: "fill:var(--destructive);font-size:9px;"
+}, "51 bpm (PPG artifact?)"));
+
+// HR annotations
+const hLbls = [
+  [2, 60, "60", 13],
+  [10, 81, "81", -7],
+  [21.5, 84, "84", -8],
+  [31.5, 86, "86", -8],
+  [40, 93, "93 peak", -7],
+  [50, 85, "85", -7],
+  [61.5, 68, "68", 13],
+  [70.8, 67, "67 live", 13],
+];
+for (const [m, v, txt, dy] of hLbls) {
+  svg.appendChild(el("text", {
+    x: x(m), y: yHR(v) + dy,
+    "text-anchor": m >= 70 ? "end" : "middle",
+    class: "lbl", style: "fill:var(--chart-1)"
+  }, txt));
+}
+</script>
+</body>
+</html>

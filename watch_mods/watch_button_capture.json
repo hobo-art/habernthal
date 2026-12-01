@@ -1,0 +1,173 @@
+{
+  "duration_sec": 60.0,
+  "events": [
+    {
+      "t_sec": 0.0,
+      "handle": "0x003A",
+      "channel": "34F2 (JX Main)",
+      "hex": "01 b0 ab ab 00",
+      "decoded": "NOTIF ack (hi=0xAB lo=0xAB, data=00)"
+    },
+    {
+      "t_sec": 0.0,
+      "handle": "0x003A",
+      "channel": "34F2 (JX Main)",
+      "hex": "01 b0 ab ab 01",
+      "decoded": "NOTIF ack (hi=0xAB lo=0xAB, data=01)"
+    },
+    {
+      "t_sec": 0.0,
+      "handle": "0x003A",
+      "channel": "34F2 (JX Main)",
+      "hex": "01 b0 ab ab 02",
+      "decoded": "NOTIF ack (hi=0xAB lo=0xAB, data=02)"
+    },
+    {
+      "t_sec": 0.0,
+      "handle": "0x003A",
+      "channel": "34F2 (JX Main)",
+      "hex": "01 b0 ab ab 04",
+      "decoded": "NOTIF ack (hi=0xAB lo=0xAB, data=04)"
+    },
+    {
+      "t_sec": 0.0,
+      "handle": "0x003A",
+      "channel": "34F2 (JX Main)",
+      "hex": "01 b0 ab ab 05",
+      "decoded": "NOTIF ack (hi=0xAB lo=0xAB, data=05)"
+    },
+    {
+      "t_sec": 0.0,
+      "handle": "0x003A",
+      "channel": "34F2 (JX Main)",
+      "hex": "01 b0 ab ab 06",
+      "decoded": "NOTIF ack (hi=0xAB lo=0xAB, data=06)"
+    },
+    {
+      "t_sec": 0.0,
+      "handle": "0x003A",
+      "channel": "34F2 (JX Main)",
+      "hex": "01 b0 ab ab 07",
+      "decoded": "NOTIF ack (hi=0xAB lo=0xAB, data=07)"
+    },
+    {
+      "t_sec": 0.03,
+      "handle": "0x003A",
+      "channel": "34F2 (JX Main)",
+      "hex": "01 b0 ab ab 08",
+      "decoded": "NOTIF ack (hi=0xAB lo=0xAB, data=08)"
+    },
+    {
+      "t_sec": 0.08,
+      "handle": "0x003A",
+      "channel": "34F2 (JX Main)",
+      "hex": "01 b0 ab ab 09",
+      "decoded": "NOTIF ack (hi=0xAB lo=0xAB, data=09)"
+    },
+    {
+      "t_sec": 0.12,
+      "handle": "0x003A",
+      "channel": "34F2 (JX Main)",
+      "hex": "01 b0 ab ab 0a",
+      "decoded": "NOTIF ack (hi=0xAB lo=0xAB, data=0a)"
+    },
+    {
+      "t_sec": 0.17,
+      "handle": "0x003A",
+      "channel": "34F2 (JX Main)",
+      "hex": "01 b0 ab ab 0b",
+      "decoded": "NOTIF ack (hi=0xAB lo=0xAB, data=0b)"
+    },
+    {
+      "t_sec": 0.21,
+      "handle": "0x003A",
+      "channel": "34F2 (JX Main)",
+      "hex": "01 b0 ab ab fd db",
+      "decoded": "NOTIF ack (hi=0xAB lo=0xAB, data=fd db)"
+    },
+    {
+      "t_sec": 3.27,
+      "handle": "0x0034",
+      "channel": "33F2 (UTE Legacy)",
+      "hex": "34 00 ff ff",
+      "decoded": "raw 4B"
+    },
+    {
+      "t_sec": 5.66,
+      "handle": "0x003A",
+      "channel": "34F2 (JX Main)",
+      "hex": "01 e0 ac 02 01 01",
+      "decoded": "JX grp=0xE0 cmd=0xAC02 data=01 01"
+    },
+    {
+      "t_sec": 7.73,
+      "handle": "0x003A",
+      "channel": "34F2 (JX Main)",
+      "hex": "01 e0 ac 02 01 01",
+      "decoded": "JX grp=0xE0 cmd=0xAC02 data=01 01"
+    },
+    {
+      "t_sec": 12.68,
+      "handle": "0x0034",
+      "channel": "33F2 (UTE Legacy)",
+      "hex": "d1 0a",
+      "decoded": "raw 2B"
+    },
+    {
+      "t_sec": 15.51,
+      "handle": "0x0034",
+      "channel": "33F2 (UTE Legacy)",
+      "hex": "d1 0a 01 00",
+      "decoded": "raw 4B"
+    },
+    {
+      "t_sec": 15.83,
+      "handle": "0x0034",
+      "channel": "33F2 (UTE Legacy)",
+      "hex": "d1 0a 01 00",
+      "decoded": "raw 4B"
+    },
+    {
+      "t_sec": 18.35,
+      "handle": "0x0034",
+      "channel": "33F2 (UTE Legacy)",
+      "hex": "d1 0a 01 00",
+      "decoded": "raw 4B"
+    },
+    {
+      "t_sec": 18.66,
+      "handle": "0x0034",
+      "channel": "33F2 (UTE Legacy)",
+      "hex": "d1 0a 01 00",
+      "decoded": "raw 4B"
+    },
+    {
+      "t_sec": 18.98,
+      "handle": "0x003A",
+      "channel": "34F2 (JX Main)",
+      "hex": "01 e0 ac 02 01 01",
+      "decoded": "JX grp=0xE0 cmd=0xAC02 data=01 01"
+    },
+    {
+      "t_sec": 30.95,
+      "handle": "0x003A",
+      "channel": "34F2 (JX Main)",
+      "hex": "01 e0 ac 02 01 01",
+      "decoded": "JX grp=0xE0 cmd=0xAC02 data=01 01"
+    },
+    {
+      "t_sec": 48.27,
+      "handle": "0x0034",
+      "channel": "33F2 (UTE Legacy)",
+      "hex": "d1 0a",
+      "decoded": "raw 2B"
+    },
+    {
+      "t_sec": 51.11,
+      "handle": "0x003A",
+      "channel": "34F2 (JX Main)",
+      "hex": "01 a4 ac 01 06 01 01 3c 02 01 00",
+      "decoded": "JX grp=0xA4 cmd=0xAC01 data=06 01 01 3c 02 01 00"
+    }
+  ]
+}

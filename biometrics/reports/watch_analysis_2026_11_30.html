@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .grid-kpi {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 560px) {
+    .grid-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+  }
+  .kpi {
+    padding: 12px 14px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+  .kpi-val {
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin-top: 3px;
+  }
+  .section {
+    margin-bottom: 12px;
+  }
+  .section:last-child {
+    margin-bottom: 0;
+  }
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .sec-title {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .sec-sub {
+    font-size: 11px;
+    color: var(--muted-foreground);
+  }
+  .legend {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--muted-foreground);
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 12px;
+  }
+  @media (max-width: 620px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  .axis-text {
+    font-size: 10px;
+    fill: var(--muted-foreground);
+    font-family: var(--font-mono, ui-monospace, monospace);
+  }
+  .anno-text {
+    font-size: 9.5px;
+    fill: var(--foreground);
+    font-weight: 500;
+  }
+  .grid-line {
+    stroke: var(--border);
+    stroke-width: 1;
+    stroke-dasharray: 2 3;
+    opacity: 0.7;
+  }
+  .regime-row {
+    display: grid;
+    grid-template-columns: 98px 1fr 48px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 11.5px;
+  }
+  .regime-row:last-child { margin-bottom: 0; }
+  .bar-track {
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    height: 14px;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+  }
+  .num {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11px;
+    text-align: right;
+    color: var(--foreground);
+  }
+  .stage-bar {
+    display: flex;
+    height: 12px;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-top: 8px;
+    gap: 2px;
+  }
+</style>
+</head>
+<body>
+  <div class="grid-kpi">
+    <div class="box kpi">
+      <div class="kpi-label">Sleep (00:19–07:17)</div>
+      <div class="kpi-val" style="color:var(--chart-2)">6h 53m</div>
+      <div class="kpi-sub">98.8% eff · 25% Deep · 26% REM</div>
+    </div>
+    <div class="box kpi">
+      <div class="kpi-label">Nocturnal HR Dip</div>
+      <div class="kpi-val" style="color:var(--chart-1)">-17.5%</div>
+      <div class="kpi-sub">67.6 sleep vs 81.9 rest (min 57)</div>
+    </div>
+    <div class="box kpi">
+      <div class="kpi-label">Today Activity</div>
+      <div class="kpi-val" style="color:var(--chart-4)">6,030</div>
+      <div class="kpi-sub">4.23 km · 186 kcal · 95m outing</div>
+    </div>
+    <div class="box kpi">
+      <div class="kpi-label">SpO₂ &amp; Battery</div>
+      <div class="kpi-val" style="color:var(--success)">97.4%</div>
+      <div class="kpi-sub">96–99% (n=74) · 61% (~5.3d est)</div>
+    </div>
+  </div>
+
+  <div class="box section">
+    <div class="sec-head">
+      <div>
+        <div class="sec-title">14-Hour Continuous Biometrics · Mon 2026-11-30 (00:00 – 13:32 CET)</div>
+        <div class="sec-sub">Exact lossless watch telemetry (6,030 / 6,030 steps reconciled)</div>
+      </div>
+      <div class="legend">
+        <span class="leg-item"><span class="dot" style="background:var(--chart-1)"></span>Heart Rate (bpm)</span>
+        <span class="leg-item"><span class="dot" style="background:var(--chart-3)"></span>Stress (0–100)</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--chart-4)"></span>Steps / min</span>
+      </div>
+    </div>
+    <div style="height:245px;">
+      <svg id="timeline" viewBox="0 0 690 245" preserveAspectRatio="none" style="height:245px;"></svg>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="box">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title">Sleep Hypnogram &amp; Micro-Arousals</div>
+          <div class="sec-sub">00:19 – 07:17 · cross-checked against raw steps &amp; HR</div>
+        </div>
+      </div>
+      <div style="height:128px;">
+        <svg id="hypno" viewBox="0 0 380 128" preserveAspectRatio="none" style="height:128px;"></svg>
+      </div>
+      <div class="stage-bar">
+        <div style="width:24.6%;background:var(--chart-2)" title="Deep 103m"></div>
+        <div style="width:48.3%;background:var(--chart-5)" title="Light 202m"></div>
+        <div style="width:25.8%;background:var(--chart-1)" title="REM 108m"></div>
+        <div style="width:1.3%;background:var(--warning)" title="Awake 5m"></div>
+      </div>
+      <div class="legend" style="margin-top:7px;gap:10px;">
+        <span class="leg-item"><span class="swatch" style="background:var(--chart-2)"></span>Deep 103m (25%)</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--chart-5)"></span>Light 202m (48%)</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--chart-1)"></span>REM 108m (26%)</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--warning)"></span>Awake 5m</span>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="sec-head">
+        <div>
+          <div class="sec-title">Stress &amp; HR by Regime</div>
+          <div class="sec-sub">Walking drops stress to sleep levels</div>
+        </div>
+      </div>
+      <div style="margin-bottom:10px;font-size:11px;color:var(--muted-foreground);font-weight:600;">MEAN STRESS SCORE (0–100)</div>
+      <div class="regime-row">
+        <span>Sleep</span>
+        <div class="bar-track"><div class="bar-fill" style="width:53.4%;background:var(--chart-2)"></div></div>
+        <span class="num">34.7</span>
+      </div>
+      <div class="regime-row">
+        <span>Morning Walk</span>
+        <div class="bar-track"><div class="bar-fill" style="width:54.0%;background:var(--success)"></div></div>
+        <span class="num">35.1</span>
+      </div>
+      <div class="regime-row">
+        <span>AM Desk / Prep</span>
+        <div class="bar-track"><div class="bar-fill" style="width:63.4%;background:var(--warning)"></div></div>
+        <span class="num">41.2</span>
+      </div>
+      <div class="regime-row">
+        <span>Post-Walk Desk</span>
+        <div class="bar-track"><div class="bar-fill" style="width:73.4%;background:var(--destructive)"></div></div>
+        <span class="num">47.7</span>
+      </div>
+
+      <div style="margin:12px 0 8px;font-size:11px;color:var(--muted-foreground);font-weight:600;">MEAN HEART RATE (BPM)</div>
+      <div class="regime-row">
+        <span>Sleep (n=125)</span>
+        <div class="bar-track"><div class="bar-fill" style="width:61.5%;background:var(--chart-2)"></div></div>
+        <span class="num">67.6</span>
+      </div>
+      <div class="regime-row">
+        <span>Awake Rest</span>
+        <div class="bar-track"><div class="bar-fill" style="width:74.5%;background:var(--chart-5)"></div></div>
+        <span class="num">81.9</span>
+      </div>
+      <div class="regime-row">
+        <span>95m Walk</span>
+        <div class="bar-track"><div class="bar-fill" style="width:81.4%;background:var(--chart-1)"></div></div>
+        <span class="num">89.5</span>
+      </div>
+    </div>
+  </div>
+
+<script>
+const DATA = {"hr": [{"m": 0.0, "v": 71, "t": "00:00"}, {"m": 1.0, "v": 64, "t": "00:01"}, {"m": 2.0, "v": 64, "t": "00:02"}, {"m": 10.0, "v": 68, "t": "00:10"}, {"m": 11.0, "v": 72, "t": "00:11"}, {"m": 12.0, "v": 72, "t": "00:12"}, {"m": 20.0, "v": 68, "t": "00:20"}, {"m": 21.0, "v": 69, "t": "00:21"}, {"m": 22.0, "v": 69, "t": "00:22"}, {"m": 30.0, "v": 62, "t": "00:30"}, {"m": 31.0, "v": 58, "t": "00:31"}, {"m": 32.0, "v": 58, "t": "00:32"}, {"m": 40.0, "v": 58, "t": "00:40"}, {"m": 41.0, "v": 57, "t": "00:41"}, {"m": 42.0, "v": 57, "t": "00:42"}, {"m": 50.0, "v": 58, "t": "00:50"}, {"m": 51.0, "v": 60, "t": "00:51"}, {"m": 52.0, "v": 60, "t": "00:52"}, {"m": 60.0, "v": 59, "t": "01:00"}, {"m": 61.0, "v": 60, "t": "01:01"}, {"m": 62.0, "v": 60, "t": "01:02"}, {"m": 70.0, "v": 62, "t": "01:10"}, {"m": 71.0, "v": 60, "t": "01:11"}, {"m": 72.0, "v": 60, "t": "01:12"}, {"m": 80.0, "v": 66, "t": "01:20"}, {"m": 81.0, "v": 68, "t": "01:21"}, {"m": 82.0, "v": 68, "t": "01:22"}, {"m": 90.0, "v": 66, "t": "01:30"}, {"m": 91.0, "v": 63, "t": "01:31"}, {"m": 92.0, "v": 63, "t": "01:32"}, {"m": 100.0, "v": 68, "t": "01:40"}, {"m": 101.0, "v": 73, "t": "01:41"}, {"m": 102.0, "v": 73, "t": "01:42"}, {"m": 110.0, "v": 66, "t": "01:50"}, {"m": 111.0, "v": 65, "t": "01:51"}, {"m": 112.0, "v": 65, "t": "01:52"}, {"m": 120.0, "v": 90, "t": "02:00"}, {"m": 121.0, "v": 85, "t": "02:01"}, {"m": 122.0, "v": 85, "t": "02:02"}, {"m": 130.0, "v": 71, "t": "02:10"}, {"m": 131.0, "v": 72, "t": "02:11"}, {"m": 132.0, "v": 72, "t": "02:12"}, {"m": 140.0, "v": 71, "t": "02:20"}, {"m": 141.0, "v": 70, "t": "02:21"}, {"m": 142.0, "v": 70, "t": "02:22"}, {"m": 150.0, "v": 70, "t": "02:30"}, {"m": 151.0, "v": 66, "t": "02:31"}, {"m": 152.0, "v": 66, "t": "02:32"}, {"m": 160.0, "v": 67, "t": "02:40"}, {"m": 161.0, "v": 68, "t": "02:41"}, {"m": 162.0, "v": 68, "t": "02:42"}, {"m": 170.0, "v": 93, "t": "02:50"}, {"m": 171.0, "v": 88, "t": "02:51"}, {"m": 172.0, "v": 88, "t": "02:52"}, {"m": 180.0, "v": 60, "t": "03:00"}, {"m": 181.0, "v": 62, "t": "03:01"}, {"m": 182.0, "v": 62, "t": "03:02"}, {"m": 190.0, "v": 58, "t": "03:10"}, {"m": 191.0, "v": 61, "t": "03:11"}, {"m": 192.0, "v": 61, "t": "03:12"}, {"m": 200.0, "v": 58, "t": "03:20"}, {"m": 201.0, "v": 68, "t": "03:21"}, {"m": 202.0, "v": 68, "t": "03:22"}, {"m": 210.0, "v": 60, "t": "03:30"}, {"m": 211.0, "v": 61, "t": "03:31"}, {"m": 212.0, "v": 61, "t": "03:32"}, {"m": 220.0, "v": 65, "t": "03:40"}, {"m": 221.0, "v": 60, "t": "03:41"}, {"m": 222.0, "v": 60, "t": "03:42"}, {"m": 230.0, "v": 64, "t": "03:50"}, {"m": 231.0, "v": 65, "t": "03:51"}, {"m": 232.0, "v": 65, "t": "03:52"}, {"m": 240.0, "v": 68, "t": "04:00"}, {"m": 241.0, "v": 69, "t": "04:01"}, {"m": 242.0, "v": 69, "t": "04:02"}, {"m": 250.0, "v": 68, "t": "04:10"}, {"m": 251.0, "v": 66, "t": "04:11"}, {"m": 252.0, "v": 66, "t": "04:12"}, {"m": 260.0, "v": 60, "t": "04:20"}, {"m": 261.0, "v": 62, "t": "04:21"}, {"m": 262.0, "v": 62, "t": "04:22"}, {"m": 270.0, "v": 65, "t": "04:30"}, {"m": 271.0, "v": 65, "t": "04:31"}, {"m": 272.0, "v": 65, "t": "04:32"}, {"m": 280.0, "v": 65, "t": "04:40"}, {"m": 281.0, "v": 73, "t": "04:41"}, {"m": 282.0, "v": 73, "t": "04:42"}, {"m": 290.0, "v": 68, "t": "04:50"}, {"m": 291.0, "v": 67, "t": "04:51"}, {"m": 292.0, "v": 67, "t": "04:52"}, {"m": 300.0, "v": 64, "t": "05:00"}, {"m": 301.0, "v": 65, "t": "05:01"}, {"m": 302.0, "v": 65, "t": "05:02"}, {"m": 310.0, "v": 63, "t": "05:10"}, {"m": 311.0, "v": 61, "t": "05:11"}, {"m": 312.0, "v": 61, "t": "05:12"}, {"m": 320.0, "v": 60, "t": "05:20"}, {"m": 321.0, "v": 60, "t": "05:21"}, {"m": 322.0, "v": 60, "t": "05:22"}, {"m": 330.0, "v": 64, "t": "05:30"}, {"m": 331.0, "v": 97, "t": "05:31"}, {"m": 332.0, "v": 97, "t": "05:32"}, {"m": 340.0, "v": 64, "t": "05:40"}, {"m": 341.0, "v": 65, "t": "05:41"}, {"m": 342.0, "v": 65, "t": "05:42"}, {"m": 350.0, "v": 67, "t": "05:50"}, {"m": 351.0, "v": 74, "t": "05:51"}, {"m": 352.0, "v": 74, "t": "05:52"}, {"m": 360.0, "v": 77, "t": "06:00"}, {"m": 361.0, "v": 79, "t": "06:01"}, {"m": 362.0, "v": 75, "t": "06:02"}, {"m": 370.0, "v": 69, "t": "06:10"}, {"m": 371.0, "v": 62, "t": "06:11"}, {"m": 380.0, "v": 80, "t": "06:20"}, {"m": 381.0, "v": 79, "t": "06:21"}, {"m": 382.0, "v": 79, "t": "06:22"}, {"m": 390.0, "v": 70, "t": "06:30"}, {"m": 391.0, "v": 73, "t": "06:31"}, {"m": 392.0, "v": 73, "t": "06:32"}, {"m": 400.0, "v": 66, "t": "06:40"}, {"m": 401.0, "v": 72, "t": "06:41"}, {"m": 402.0, "v": 72, "t": "06:42"}, {"m": 410.0, "v": 71, "t": "06:50"}, {"m": 411.0, "v": 72, "t": "06:51"}, {"m": 412.0, "v": 72, "t": "06:52"}, {"m": 420.0, "v": 72, "t": "07:00"}, {"m": 421.0, "v": 60, "t": "07:01"}, {"m": 422.0, "v": 60, "t": "07:02"}, {"m": 430.0, "v": 68, "t": "07:10"}, {"m": 431.0, "v": 72, "t": "07:11"}, {"m": 432.0, "v": 72, "t": "07:12"}, {"m": 440.0, "v": 87, "t": "07:20"}, {"m": 441.0, "v": 85, "t": "07:21"}, {"m": 442.0, "v": 85, "t": "07:22"}, {"m": 450.0, "v": 64, "t": "07:30"}, {"m": 451.0, "v": 67, "t": "07:31"}, {"m": 452.0, "v": 67, "t": "07:32"}, {"m": 460.0, "v": 82, "t": "07:40"}, {"m": 461.0, "v": 79, "t": "07:41"}, {"m": 462.0, "v": 79, "t": "07:42"}, {"m": 470.0, "v": 85, "t": "07:50"}, {"m": 471.0, "v": 88, "t": "07:51"}, {"m": 472.0, "v": 88, "t": "07:52"}, {"m": 480.0, "v": 80, "t": "08:00"}, {"m": 481.0, "v": 80, "t": "08:01"}, {"m": 482.0, "v": 80, "t": "08:02"}, {"m": 490.0, "v": 81, "t": "08:10"}, {"m": 491.0, "v": 82, "t": "08:11"}, {"m": 492.0, "v": 82, "t": "08:12"}, {"m": 500.0, "v": 85, "t": "08:20"}, {"m": 501.0, "v": 82, "t": "08:21"}, {"m": 502.0, "v": 82, "t": "08:22"}, {"m": 510.0, "v": 82, "t": "08:30"}, {"m": 511.0, "v": 85, "t": "08:31"}, {"m": 512.0, "v": 85, "t": "08:32"}, {"m": 520.0, "v": 85, "t": "08:40"}, {"m": 521.0, "v": 79, "t": "08:41"}, {"m": 522.0, "v": 79, "t": "08:42"}, {"m": 530.0, "v": 82, "t": "08:50"}, {"m": 531.0, "v": 80, "t": "08:51"}, {"m": 532.0, "v": 80, "t": "08:52"}, {"m": 540.0, "v": 74, "t": "09:00"}, {"m": 541.0, "v": 82, "t": "09:01"}, {"m": 542.0, "v": 82, "t": "09:02"}, {"m": 550.0, "v": 71, "t": "09:10"}, {"m": 551.0, "v": 97, "t": "09:11"}, {"m": 552.0, "v": 97, "t": "09:12"}, {"m": 560.0, "v": 83, "t": "09:20"}, {"m": 561.0, "v": 92, "t": "09:21"}, {"m": 562.0, "v": 92, "t": "09:22"}, {"m": 570.0, "v": 86, "t": "09:30"}, {"m": 571.0, "v": 74, "t": "09:31"}, {"m": 572.0, "v": 74, "t": "09:32"}, {"m": 580.0, "v": 69, "t": "09:40"}, {"m": 581.0, "v": 80, "t": "09:41"}, {"m": 582.0, "v": 80, "t": "09:42"}, {"m": 590.0, "v": 92, "t": "09:50"}, {"m": 591.0, "v": 102, "t": "09:51"}, {"m": 592.0, "v": 102, "t": "09:52"}, {"m": 600.0, "v": 92, "t": "10:00"}, {"m": 601.0, "v": 102, "t": "10:01"}, {"m": 602.0, "v": 102, "t": "10:02"}, {"m": 610.0, "v": 87, "t": "10:10"}, {"m": 611.0, "v": 89, "t": "10:11"}, {"m": 612.0, "v": 89, "t": "10:12"}, {"m": 620.0, "v": 89, "t": "10:20"}, {"m": 621.0, "v": 90, "t": "10:21"}, {"m": 622.0, "v": 90, "t": "10:22"}, {"m": 630.0, "v": 96, "t": "10:30"}, {"m": 631.0, "v": 90, "t": "10:31"}, {"m": 632.0, "v": 90, "t": "10:32"}, {"m": 640.0, "v": 95, "t": "10:40"}, {"m": 641.0, "v": 76, "t": "10:41"}, {"m": 650.0, "v": 88, "t": "10:50"}, {"m": 651.0, "v": 101, "t": "10:51"}, {"m": 652.0, "v": 101, "t": "10:52"}, {"m": 660.0, "v": 84, "t": "11:00"}, {"m": 661.0, "v": 86, "t": "11:01"}, {"m": 662.0, "v": 86, "t": "11:02"}, {"m": 670.0, "v": 85, "t": "11:10"}, {"m": 671.0, "v": 82, "t": "11:11"}, {"m": 672.0, "v": 82, "t": "11:12"}, {"m": 680.0, "v": 77, "t": "11:20"}, {"m": 681.0, "v": 81, "t": "11:21"}, {"m": 682.0, "v": 81, "t": "11:22"}, {"m": 810.0, "v": 75, "t": "13:30"}, {"m": 811.0, "v": 76, "t": "13:31"}, {"m": 812.0, "v": 76, "t": "13:32"}], "stress": [{"m": 10.0, "v": 39, "t": "00:10"}, {"m": 20.0, "v": 41, "t": "00:20"}, {"m": 30.0, "v": 35, "t": "00:30"}, {"m": 40.0, "v": 23, "t": "00:40"}, {"m": 50.0, "v": 26, "t": "00:50"}, {"m": 60.0, "v": 19, "t": "01:00"}, {"m": 70.0, "v": 24, "t": "01:10"}, {"m": 80.0, "v": 23, "t": "01:20"}, {"m": 90.0, "v": 38, "t": "01:30"}, {"m": 100.0, "v": 46, "t": "01:40"}, {"m": 110.0, "v": 35, "t": "01:50"}, {"m": 120.0, "v": 33, "t": "02:00"}, {"m": 130.0, "v": 49, "t": "02:10"}, {"m": 140.0, "v": 35, "t": "02:20"}, {"m": 150.0, "v": 49, "t": "02:30"}, {"m": 160.0, "v": 38, "t": "02:40"}, {"m": 170.0, "v": 34, "t": "02:50"}, {"m": 180.0, "v": 20, "t": "03:00"}, {"m": 190.0, "v": 50, "t": "03:10"}, {"m": 200.0, "v": 39, "t": "03:20"}, {"m": 210.0, "v": 43, "t": "03:30"}, {"m": 220.0, "v": 35, "t": "03:40"}, {"m": 230.0, "v": 25, "t": "03:50"}, {"m": 240.0, "v": 23, "t": "04:00"}, {"m": 250.0, "v": 43, "t": "04:10"}, {"m": 260.0, "v": 27, "t": "04:20"}, {"m": 270.0, "v": 27, "t": "04:30"}, {"m": 280.0, "v": 33, "t": "04:40"}, {"m": 290.0, "v": 29, "t": "04:50"}, {"m": 300.0, "v": 23, "t": "05:00"}, {"m": 310.0, "v": 46, "t": "05:10"}, {"m": 320.0, "v": 47, "t": "05:20"}, {"m": 330.0, "v": 37, "t": "05:30"}, {"m": 340.0, "v": 41, "t": "05:40"}, {"m": 350.0, "v": 35, "t": "05:50"}, {"m": 360.0, "v": 10, "t": "06:00"}, {"m": 370.0, "v": 41, "t": "06:10"}, {"m": 380.0, "v": 41, "t": "06:20"}, {"m": 390.0, "v": 39, "t": "06:30"}, {"m": 400.0, "v": 37, "t": "06:40"}, {"m": 410.0, "v": 43, "t": "06:50"}, {"m": 430.0, "v": 41, "t": "07:10"}, {"m": 440.0, "v": 39, "t": "07:20"}, {"m": 450.0, "v": 27, "t": "07:30"}, {"m": 460.0, "v": 37, "t": "07:40"}, {"m": 470.0, "v": 36, "t": "07:50"}, {"m": 480.0, "v": 48, "t": "08:00"}, {"m": 490.0, "v": 37, "t": "08:10"}, {"m": 500.0, "v": 65, "t": "08:20"}, {"m": 510.0, "v": 53, "t": "08:30"}, {"m": 520.0, "v": 36, "t": "08:40"}, {"m": 530.0, "v": 33, "t": "08:50"}, {"m": 540.0, "v": 55, "t": "09:00"}, {"m": 550.0, "v": 36, "t": "09:10"}, {"m": 560.0, "v": 33, "t": "09:20"}, {"m": 570.0, "v": 33, "t": "09:30"}, {"m": 580.0, "v": 31, "t": "09:40"}, {"m": 590.0, "v": 37, "t": "09:50"}, {"m": 600.0, "v": 34, "t": "10:00"}, {"m": 610.0, "v": 39, "t": "10:10"}, {"m": 620.0, "v": 33, "t": "10:20"}, {"m": 630.0, "v": 34, "t": "10:30"}, {"m": 640.0, "v": 39, "t": "10:40"}, {"m": 650.0, "v": 36, "t": "10:50"}, {"m": 660.0, "v": 55, "t": "11:00"}, {"m": 670.0, "v": 35, "t": "11:10"}, {"m": 680.0, "v": 53, "t": "11:20"}], "steps": [{"m": 119.0, "v": 7, "t": "01:59"}, {"m": 122.0, "v": 15, "t": "02:02"}, {"m": 192.0, "v": 28, "t": "03:12"}, {"m": 193.0, "v": 20, "t": "03:13"}, {"m": 459.0, "v": 37, "t": "07:39"}, {"m": 460.0, "v": 8, "t": "07:40"}, {"m": 468.0, "v": 24, "t": "07:48"}, {"m": 482.0, "v": 21, "t": "08:02"}, {"m": 521.0, "v": 5, "t": "08:41"}, {"m": 522.0, "v": 47, "t": "08:42"}, {"m": 529.0, "v": 17, "t": "08:49"}, {"m": 532.0, "v": 26, "t": "08:52"}, {"m": 535.0, "v": 30, "t": "08:55"}, {"m": 539.0, "v": 22, "t": "08:59"}, {"m": 541.0, "v": 37, "t": "09:01"}, {"m": 542.0, "v": 27, "t": "09:02"}, {"m": 543.0, "v": 55, "t": "09:03"}, {"m": 544.0, "v": 115, "t": "09:04"}, {"m": 545.0, "v": 6, "t": "09:05"}, {"m": 563.0, "v": 11, "t": "09:23"}, {"m": 564.0, "v": 24, "t": "09:24"}, {"m": 567.0, "v": 38, "t": "09:27"}, {"m": 568.0, "v": 47, "t": "09:28"}, {"m": 569.0, "v": 63, "t": "09:29"}, {"m": 570.0, "v": 58, "t": "09:30"}, {"m": 572.0, "v": 9, "t": "09:32"}, {"m": 573.0, "v": 8, "t": "09:33"}, {"m": 575.0, "v": 21, "t": "09:35"}, {"m": 578.0, "v": 23, "t": "09:38"}, {"m": 581.0, "v": 29, "t": "09:41"}, {"m": 582.0, "v": 59, "t": "09:42"}, {"m": 583.0, "v": 81, "t": "09:43"}, {"m": 584.0, "v": 63, "t": "09:44"}, {"m": 585.0, "v": 85, "t": "09:45"}, {"m": 586.0, "v": 86, "t": "09:46"}, {"m": 587.0, "v": 49, "t": "09:47"}, {"m": 588.0, "v": 72, "t": "09:48"}, {"m": 589.0, "v": 21, "t": "09:49"}, {"m": 592.0, "v": 28, "t": "09:52"}, {"m": 593.0, "v": 28, "t": "09:53"}, {"m": 594.0, "v": 107, "t": "09:54"}, {"m": 595.0, "v": 56, "t": "09:55"}, {"m": 596.0, "v": 103, "t": "09:56"}, {"m": 597.0, "v": 100, "t": "09:57"}, {"m": 598.0, "v": 102, "t": "09:58"}, {"m": 599.0, "v": 118, "t": "09:59"}, {"m": 600.0, "v": 95, "t": "10:00"}, {"m": 601.0, "v": 97, "t": "10:01"}, {"m": 602.0, "v": 79, "t": "10:02"}, {"m": 603.0, "v": 82, "t": "10:03"}, {"m": 604.0, "v": 99, "t": "10:04"}, {"m": 605.0, "v": 46, "t": "10:05"}, {"m": 606.0, "v": 152, "t": "10:06"}, {"m": 607.0, "v": 52, "t": "10:07"}, {"m": 608.0, "v": 127, "t": "10:08"}, {"m": 609.0, "v": 74, "t": "10:09"}, {"m": 610.0, "v": 100, "t": "10:10"}, {"m": 611.0, "v": 54, "t": "10:11"}, {"m": 612.0, "v": 44, "t": "10:12"}, {"m": 613.0, "v": 52, "t": "10:13"}, {"m": 615.0, "v": 52, "t": "10:15"}, {"m": 616.0, "v": 101, "t": "10:16"}, {"m": 617.0, "v": 103, "t": "10:17"}, {"m": 618.0, "v": 100, "t": "10:18"}, {"m": 619.0, "v": 95, "t": "10:19"}, {"m": 620.0, "v": 96, "t": "10:20"}, {"m": 621.0, "v": 90, "t": "10:21"}, {"m": 622.0, "v": 95, "t": "10:22"}, {"m": 623.0, "v": 76, "t": "10:23"}, {"m": 624.0, "v": 93, "t": "10:24"}, {"m": 627.0, "v": 22, "t": "10:27"}, {"m": 628.0, "v": 9, "t": "10:28"}, {"m": 629.0, "v": 71, "t": "10:29"}, {"m": 630.0, "v": 100, "t": "10:30"}, {"m": 631.0, "v": 60, "t": "10:31"}, {"m": 632.0, "v": 39, "t": "10:32"}, {"m": 634.0, "v": 17, "t": "10:34"}, {"m": 636.0, "v": 97, "t": "10:36"}, {"m": 637.0, "v": 121, "t": "10:37"}, {"m": 638.0, "v": 112, "t": "10:38"}, {"m": 639.0, "v": 93, "t": "10:39"}, {"m": 640.0, "v": 80, "t": "10:40"}, {"m": 641.0, "v": 52, "t": "10:41"}, {"m": 644.0, "v": 61, "t": "10:44"}, {"m": 645.0, "v": 52, "t": "10:45"}, {"m": 646.0, "v": 42, "t": "10:46"}, {"m": 647.0, "v": 103, "t": "10:47"}, {"m": 649.0, "v": 38, "t": "10:49"}, {"m": 650.0, "v": 57, "t": "10:50"}, {"m": 651.0, "v": 116, "t": "10:51"}, {"m": 652.0, "v": 100, "t": "10:52"}, {"m": 653.0, "v": 100, "t": "10:53"}, {"m": 654.0, "v": 98, "t": "10:54"}, {"m": 655.0, "v": 102, "t": "10:55"}, {"m": 656.0, "v": 51, "t": "10:56"}, {"m": 657.0, "v": 26, "t": "10:57"}, {"m": 687.0, "v": 75, "t": "11:27"}, {"m": 688.0, "v": 46, "t": "11:28"}], "sleep": [{"m0": 19.0, "m1": 20.0, "stage": "light", "dur": 1, "t": "00:19"}, {"m0": 20.0, "m1": 40.0, "stage": "light", "dur": 20, "t": "00:20"}, {"m0": 40.0, "m1": 70.0, "stage": "deep", "dur": 30, "t": "00:40"}, {"m0": 70.0, "m1": 85.0, "stage": "light", "dur": 15, "t": "01:10"}, {"m0": 85.0, "m1": 121.0, "stage": "rem", "dur": 36, "t": "01:25"}, {"m0": 121.0, "m1": 124.0, "stage": "awake", "dur": 3, "t": "02:01"}, {"m0": 124.0, "m1": 143.0, "stage": "light", "dur": 19, "t": "02:04"}, {"m0": 143.0, "m1": 154.0, "stage": "deep", "dur": 11, "t": "02:23"}, {"m0": 154.0, "m1": 166.0, "stage": "light", "dur": 12, "t": "02:34"}, {"m0": 166.0, "m1": 177.0, "stage": "deep", "dur": 11, "t": "02:46"}, {"m0": 177.0, "m1": 184.0, "stage": "light", "dur": 7, "t": "02:57"}, {"m0": 184.0, "m1": 195.0, "stage": "rem", "dur": 11, "t": "03:04"}, {"m0": 195.0, "m1": 215.0, "stage": "light", "dur": 20, "t": "03:15"}, {"m0": 215.0, "m1": 228.0, "stage": "deep", "dur": 13, "t": "03:35"}, {"m0": 228.0, "m1": 288.0, "stage": "light", "dur": 60, "t": "03:48"}, {"m0": 288.0, "m1": 310.0, "stage": "rem", "dur": 22, "t": "04:48"}, {"m0": 310.0, "m1": 343.0, "stage": "deep", "dur": 33, "t": "05:10"}, {"m0": 343.0, "m1": 359.0, "stage": "light", "dur": 16, "t": "05:43"}, {"m0": 359.0, "m1": 398.0, "stage": "rem", "dur": 39, "t": "05:59"}, {"m0": 398.0, "m1": 400.0, "stage": "awake", "dur": 2, "t": "06:38"}, {"m0": 400.0, "m1": 420.0, "stage": "light", "dur": 20, "t": "06:40"}, {"m0": 420.0, "m1": 425.0, "stage": "deep", "dur": 5, "t": "07:00"}, {"m0": 425.0, "m1": 437.0, "stage": "light", "dur": 12, "t": "07:05"}]};
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, text) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+// === Chart 1: 14h Timeline ===
+(function() {
+  const svg = document.getElementById("timeline");
+  const W = 690, H = 245;
+  const L = 34, R = 656, T = 18, B_HR = 172, T_ST = 184, B_ST = 224;
+  const maxM = 13.7 * 60; // 13:42
+  const x = m => L + (m / maxM) * (R - L);
+  const yHR = v => B_HR - ((v - 45) / 68) * (B_HR - T); // 45..113 bpm
+  const yStr = v => B_HR - (v / 100) * (B_HR - T);      // 0..100 stress
+
+  // Phase shading bands
+  const bands = [
+    {m0: 19, m1: 437, label: "SLEEP (6h 58m)", color: "var(--chart-2)", op: 0.08},
+    {m0: 438, m1: 562, label: "DESK / PREP", color: "var(--warning)", op: 0.07},
+    {m0: 563, m1: 657, label: "WALK (3.77 km)", color: "var(--success)", op: 0.10},
+    {m0: 688, m1: 810, label: "WATCH OFF (2h)", color: "var(--muted-foreground)", op: 0.10},
+  ];
+  for (const b of bands) {
+    const x0 = x(b.m0), x1 = x(b.m1);
+    svg.appendChild(el("rect", {x: x0, y: T, width: x1 - x0, height: B_ST - T, fill: b.color, "fill-opacity": b.op, rx: 3}));
+    svg.appendChild(el("text", {x: (x0 + x1) / 2, y: T - 5, "text-anchor": "middle", class: "axis-text", style: "font-size:9px;font-weight:600;"}, b.label));
+  }
+
+  // Horizontal grid lines for HR
+  for (const v of [60, 75, 90, 105]) {
+    const yy = yHR(v);
+    svg.appendChild(el("line", {x1: L, x2: R, y1: yy, y2: yy, class: "grid-line"}));
+    svg.appendChild(el("text", {x: L - 5, y: yy + 3, "text-anchor": "end", class: "axis-text"}, String(v)));
+  }
+  // Right axis for Stress
+  for (const v of [20, 40, 60, 80]) {
+    const yy = yStr(v);
+    svg.appendChild(el("text", {x: R + 5, y: yy + 3, "text-anchor": "start", class: "axis-text", style: "fill:var(--chart-3)"}, String(v)));
+  }
+
+  // Vertical hour ticks
+  for (let h = 0; h <= 13; h += 2) {
+    const xx = x(h * 60);
+    svg.appendChild(el("line", {x1: xx, x2: xx, y1: T, y2: B_ST, class: "grid-line", style: "opacity:0.35"}));
+    svg.appendChild(el("text", {x: xx, y: H - 5, "text-anchor": "middle", class: "axis-text"}, String(h).padStart(2, "0") + ":00"));
+  }
+
+  // Steps bar track
+  svg.appendChild(el("line", {x1: L, x2: R, y1: B_ST, y2: B_ST, stroke: "var(--border)", "stroke-width": 1}));
+  svg.appendChild(el("text", {x: L - 5, y: T_ST + 10, "text-anchor": "end", class: "axis-text", style: "font-size:8.5px"}, "step"));
+  for (const p of DATA.steps) {
+    const h = Math.max(2, (Math.min(p.v, 155) / 155) * (B_ST - T_ST));
+    svg.appendChild(el("rect", {
+      x: x(p.m) - 1.2, y: B_ST - h, width: 2.5, height: h,
+      fill: "var(--chart-4)", "fill-opacity": 0.85, rx: 1
+    }));
+  }
+
+  // Stress polyline (break on gaps > 35m)
+  let sSegs = [[]];
+  for (const p of DATA.stress) {
+    const cur = sSegs[sSegs.length - 1];
+    if (cur.length && p.m - cur[cur.length - 1].m > 35) sSegs.push([p]);
+    else cur.push(p);
+  }
+  for (const seg of sSegs) {
+    if (seg.length < 2) continue;
+    const pts = seg.map(p => `${x(p.m).toFixed(1)},${yStr(p.v).toFixed(1)}`).join(" ");
+    svg.appendChild(el("polyline", {
+      points: pts, fill: "none", stroke: "var(--chart-3)",
+      "stroke-width": 1.6, "stroke-dasharray": "4 2.5", opacity: 0.9
+    }));
+  }
+  for (const p of DATA.stress) {
+    if (p.v >= 53 || p.v <= 15) {
+      svg.appendChild(el("circle", {cx: x(p.m), cy: yStr(p.v), r: 2.8, fill: "var(--chart-3)"}));
+    }
+  }
+
+  // HR polyline (break on gaps > 25m)
+  let hSegs = [[]];
+  for (const p of DATA.hr) {
+    const cur = hSegs[hSegs.length - 1];
+    if (cur.length && p.m - cur[cur.length - 1].m > 25) hSegs.push([p]);
+    else cur.push(p);
+  }
+  for (const seg of hSegs) {
+    if (seg.length === 1) {
+      svg.appendChild(el("circle", {cx: x(seg[0].m), cy: yHR(seg[0].v), r: 3, fill: "var(--chart-1)"}));
+      continue;
+    }
+    const pts = seg.map(p => `${x(p.m).toFixed(1)},${yHR(p.v).toFixed(1)}`).join(" ");
+    svg.appendChild(el("polyline", {
+      points: pts, fill: "none", stroke: "var(--chart-1)", "stroke-width": 1.8, "stroke-linejoin": "round"
+    }));
+  }
+
+  // Key callout annotations
+  const annos = [
+    {m: 31, y: yHR(57) + 12, text: "57 bpm min", anchor: "start", color: "var(--chart-1)"},
+    {m: 331, y: yHR(97) - 6, text: "05:31 · 97 bpm", anchor: "middle", color: "var(--chart-1)"},
+    {m: 500, y: yStr(65) - 7, text: "Stress 65 (08:20)", anchor: "middle", color: "var(--chart-3)"},
+    {m: 606, y: T_ST - 3, text: "152 spm peak", anchor: "middle", color: "var(--chart-4)"},
+    {m: 749, y: 100, text: "Off wrist (2h)", anchor: "middle", color: "var(--muted-foreground)"},
+    {m: 810, y: yHR(76) - 9, text: "76", anchor: "end", color: "var(--chart-1)"},
+  ];
+  for (const a of annos) {
+    svg.appendChild(el("text", {
+      x: x(a.m), y: a.y, "text-anchor": a.anchor, class: "anno-text",
+      style: `fill:${a.color};font-size:9.5px;`
+    }, a.text));
+  }
+})();
+
+// === Chart 2: Sleep Hypnogram ===
+(function() {
+  const svg = document.getElementById("hypno");
+  const W = 380, H = 128;
+  const L = 40, R = 372, T = 14, B = 104;
+  const mStart = 15, mEnd = 445; // 00:15 .. 07:25
+  const x = m => L + ((m - mStart) / (mEnd - mStart)) * (R - L);
+  const yMap = { awake: 22, rem: 46, light: 70, deep: 94 };
+  const cMap = { awake: "var(--warning)", rem: "var(--chart-1)", light: "var(--chart-5)", deep: "var(--chart-2)" };
+
+  for (const [k, yy] of Object.entries(yMap)) {
+    svg.appendChild(el("line", {x1: L, x2: R, y1: yy, y2: yy, class: "grid-line", style: "opacity:0.45"}));
+    svg.appendChild(el("text", {x: L - 5, y: yy + 3, "text-anchor": "end", class: "axis-text"}, k.toUpperCase()));
+  }
+  for (let h = 1; h <= 7; h += 1) {
+    const xx = x(h * 60);
+    svg.appendChild(el("text", {x: xx, y: H - 5, "text-anchor": "middle", class: "axis-text"}, "0" + h + ":00"));
+  }
+
+  // Draw step connectors + thick stage blocks
+  let prev = null;
+  for (const s of DATA.sleep) {
+    const x0 = x(s.m0), x1 = x(s.m1), yy = yMap[s.stage] || 70;
+    if (prev !== null) {
+      svg.appendChild(el("line", {x1: x0, x2: x0, y1: prev, y2: yy, stroke: "var(--border)", "stroke-width": 1.2}));
+    }
+    svg.appendChild(el("rect", {
+      x: x0, y: yy - 5, width: Math.max(2, x1 - x0), height: 10,
+      fill: cMap[s.stage] || "var(--chart-5)", rx: 2
+    }));
+    prev = yy;
+  }
+
+  // Micro-arousal markers from raw steps & HR
+  const marks = [
+    {m: 121, label: "22 steps", y: 11, color: "var(--warning)"},
+    {m: 192, label: "48 steps!", y: 11, color: "var(--destructive)"},
+    {m: 331, label: "97 bpm", y: 11, color: "var(--chart-1)"},
+  ];
+  for (const mk of marks) {
+    const xx = x(mk.m);
+    svg.appendChild(el("line", {x1: xx, x2: xx, y1: 14, y2: B, stroke: mk.color, "stroke-width": 1, "stroke-dasharray": "2 2", opacity: 0.85}));
+    svg.appendChild(el("text", {x: xx, y: mk.y, "text-anchor": "middle", class: "anno-text", style: `fill:${mk.color};font-size:8.5px;`}, mk.label));
+  }
+})();
+</script>
+</body>
+</html>

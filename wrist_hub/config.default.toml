@@ -1,0 +1,89 @@
+# Sub-Etha Wrist Hub configuration (~/.config/wrist-hub/config.toml)
+# Edit anytime — wrist-hub automatically reloads changes within 2 seconds!
+# Or run: wristctl reload
+
+[watch]
+mac = "78:02:B7:16:66:03"
+initial_mode = "tv"            # "tv" or "laptop"
+camera_action = "voice_t3"     # "voice_t3", "tv_mute", "bedtime", or "mode_toggle"
+connect_a2dp = true            # Keep Classic BT A2DP + AVRCP connected alongside BLE
+sync_time_on_connect = true
+
+[night]
+# Automatically turns OFF Raise-to-Wake at night so tossing/turning doesn't light up the screen.
+# You can still wake the watch anytime by pressing the side button.
+raise_to_wake_schedule = true
+start = "22:30"                # 24h local time when Raise-to-Wake turns OFF
+end = "07:30"                  # 24h local time when Raise-to-Wake turns back ON
+quiet_chimes = true            # Silence watch-speaker chimes during night window (notifications stay quiet)
+
+[alerts]
+t3_enabled = true
+t3_poll_sec = 1.5
+zulip_enabled = true
+zulip_all = false
+zulip_streams = []             # e.g. ["general", "dev"]
+watch_chime = true
+extra_buzz = false
+
+[voice]
+enabled = true
+project_id = "e3e1c1c5-e085-4b0d-88f5-bb849c3e8a0e"   # T3 "No project" Think Pad
+model = "tiny.en"              # Local faster-whisper model (tiny.en is fast on CPU)
+max_sec = 9.0                  # Auto-stops early after 1.8s of trailing silence
+auto_watch_hfp_mic = true      # Auto-capture when watch Voice Assistant activates HFP mic
+
+[weather]
+enabled = true
+# Leave city/lat/lon blank to auto-detect once from IP, or set them explicitly:
+city = ""
+lat = 0.0
+lon = 0.0
+cache_minutes = 15
+
+# Dynamic Command Deck (shown when in TV Mode — scroll with Prev/Next, run with Play/Pause).
+# Add, remove, or reorder entries anytime! Supported action types:
+#   tv_key            (key = "MEDIA_PLAY_PAUSE" | "BACK" | "HOME" | "MUTE" | "DPAD_CENTER" ...)
+#   tv_power          (toggle TV power, waking via WoL if offline)
+#   voice_t3          (record voice -> quick room intent OR start a new T3 Think Pad thread)
+#   bedtime           (turn off TCL TV + darken laptop display + disable raise-to-wake)
+#   laptop_screen_off (blank laptop screen while TV keeps playing)
+#   t3_nudge          (check active/waiting T3 threads & nudge if one is waiting)
+#   raise_toggle      (manually toggle watch Raise-to-Wake ON/OFF)
+#   mode_toggle       (switch between TV Command Deck and Laptop Remote)
+#   shell             (cmd = "your command here")
+
+[[deck]]
+label = "Play / Pause TV"
+type = "tv_key"
+key = "MEDIA_PLAY_PAUSE"
+
+[[deck]]
+label = "Voice -> T3 Pad"
+type = "voice_t3"
+
+[[deck]]
+label = "TV Back"
+type = "tv_key"
+key = "BACK"
+
+[[deck]]
+label = "TV Home"
+type = "tv_key"
+key = "HOME"
+
+[[deck]]
+label = "Laptop Screen Off"
+type = "laptop_screen_off"
+
+[[deck]]
+label = "Bedtime Shutdown"
+type = "bedtime"
+
+[[deck]]
+label = "TV Power Toggle"
+type = "tv_power"
+
+[[deck]]
+label = "Raise-Wake Toggle"
+type = "raise_toggle"
