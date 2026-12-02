@@ -516,6 +516,8 @@ class WristHub:
         self._ble_lock = threading.RLock()
         self._connecting = False
         self._reconnect_backoff = 2.0
+        self._stuck_state5_hits = 0
+        self._last_hci_reset_ts = 0.0
         self._a2dp_sink: str | None = None
 
         # Volume delta tracking on MediaTransport1
@@ -747,6 +749,56 @@ class WristHub:
         except Exception:
             return False
 
+    def _hci_le_state5_stuck(self) -> bool:
+        """Return True if Linux kernel HCI has a pending LE BT_CONNECT (state 5) for the watch."""
+        if not shutil.which("hcitool"):
+            return False
+        try:
+            res = subprocess.run(["hcitool", "con"], capture_output=True, text=True, timeout=2)
+            pat = rf"\bLE\s+{re.escape(self.mac.upper())}\b.*\bstate\s+5\b"
+            return bool(re.search(pat, res.stdout, re.IGNORECASE))
+        except Exception:
+            return False
+
+    def _other_bluez_devices_connected(self) -> list[str]:
+        """Return MACs of any currently connected BlueZ devices other than the watch."""
+        try:
+            res = subprocess.run(
+                ["bluetoothctl", "devices", "Connected"],
+                capture_output=True, text=True, timeout=3,
+            )
+            others = []
+            for line in res.stdout.splitlines():
+                m = re.search(r"\bDevice\s+([0-9A-Fa-f:]{17})\b", line)
+                if m and m.group(1).upper() != self.mac.upper():
+                    others.append(m.group(1).upper())
+            return others
+        except Exception:
+            return []
+
+    def _reset_hci_adapter(self) -> bool:
+        """Safely power-cycle hci0 to clear wedged kernel LE state 5 when no other BT device is active."""
+        now = time.monotonic()
+        if now - self._last_hci_reset_ts < 300.0:
+            _log("Skipping hci0 reset (rate-limited; last reset < 5 min ago)")
+            return False
+        others = self._other_bluez_devices_connected()
+        if others:
+            _log(f"Skipping hci0 reset because other BT devices are connected: {', '.join(others)}")
+            return False
+        _log("Detected wedged kernel LE state 5 (BT_CONNECT) — power-cycling Bluetooth adapter...")
+        self._last_hci_reset_ts = now
+        try:
+            subprocess.run(["bluetoothctl", "power", "off"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
+            time.sleep(2.0)
+            subprocess.run(["bluetoothctl", "power", "on"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
+            time.sleep(2.0)
+            _log("Bluetooth adapter power-cycled cleanly; retrying watch BLE connect.")
+            return True
+        except Exception as exc:
+            _log(f"Bluetooth adapter reset failed: {exc}")
+            return False
+
     def _ble_keepalive_tick(self) -> bool:
         if self._ble is not None:
             # Battery ping keeps BLE link warm and refreshes battery readout
@@ -765,6 +817,20 @@ class WristHub:
 
     def _connect_worker(self) -> None:
         try:
+            # Guard against wedged Linux kernel HCI LE state 5 (BT_CONNECT, handle 3840):
+            # never pile a new L2CAP connect() onto an unresolved kernel LE connect attempt.
+            if self._hci_le_state5_stuck():
+                self._stuck_state5_hits += 1
+                if self._stuck_state5_hits >= 2:
+                    if self._reset_hci_adapter():
+                        self._stuck_state5_hits = 0
+                    else:
+                        raise TimeoutError("kernel LE state 5 still wedged; waiting before next retry")
+                else:
+                    raise TimeoutError("kernel LE state 5 still draining (20s HCI timeout); waiting")
+            else:
+                self._stuck_state5_hits = 0
+
             # ATS3085S requires BLE to connect BEFORE Classic BT A2DP, AND BlueZ must not
             # hold a stale BLE/Classic session (which causes EBUSY / Errno 16).
             if self._bluez_is_connected() or hw.find_watch_audio_sink(self.mac):
@@ -806,16 +872,20 @@ class WristHub:
 
             GLib.idle_add(self._on_ble_connected, ble)
         except Exception as exc:
-            _log(f"Watch BLE connect retry in {int(self._reconnect_backoff)}s ({exc})")
+            # Linux kernel HCI_LE_CONN_TIMEOUT is 20s from connect() start. After a 6s
+            # TimeoutError, wait >=18s (6s + 18s = 24s > 20s) so hci0 clears cleanly.
+            wait_sec = max(self._reconnect_backoff, 18.0) if isinstance(exc, TimeoutError) else self._reconnect_backoff
+            _log(f"Watch BLE connect retry in {int(wait_sec)}s ({exc})")
             self._connecting = False
-            delay = int(self._reconnect_backoff * 1000)
-            self._reconnect_backoff = min(15.0, self._reconnect_backoff * 1.5)
+            delay = int(wait_sec * 1000)
+            self._reconnect_backoff = min(25.0, max(self._reconnect_backoff * 1.5, 18.0 if isinstance(exc, TimeoutError) else 0.0))
             GLib.timeout_add(delay, self._kick_connect_once)
 
     def _on_ble_connected(self, ble: hw.DirectBLEWatch) -> bool:
         self._ble = ble
         self._connecting = False
         self._reconnect_backoff = 2.0
+        self._stuck_state5_hits = 0
         self._raise_pushed = None
         self._ble_watch_id = GLib.io_add_watch(
             ble.fd,
