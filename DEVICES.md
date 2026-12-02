@@ -64,8 +64,8 @@ Consolidated from all active Habernthal / home-IoT threads as of **2026-12-01**.
 - **Account / Figurine:** Household `Amrita Das’ household`; Wizard `Creative Tonie` ID `CFFA0028500304E0` (has *Thalamattum Kulam - Mayavi and Luttappi* uploaded, ~80m free).
 
 ### Retro Cassette Radio (Kerala FM / Global Streams — Planned DIY)
-- **Status:** Active €100 DIY build (`cassette_radio/README.md`).
-- **Target:** Standalone Wi-Fi internet radio streamer on `IchWill` (no spare phone) paired with a retro Amazon.de cassette/radio unit; streams Kerala FM & global community stations via Radio Browser API.
+- **Status:** Active €100 DIY build (`cassette_radio/README.md`) — BOM finalized, 40 streams verified, firmware config ready.
+- **Target:** Standalone **ESP32-S3 N16R8 + PCM5102A I2S DAC** (`ehRadio`/`yoRadio`) on `IchWill` 2.4 GHz Wi-Fi (no spare phone) feeding a retro Amazon.de cassette/radio unit via 3.5 mm AUX-IN; streams Kerala FM, Akashvani HLS, & global community stations.
 
 ### Canon TS3400 Printer
 - **Network:** Wi-Fi on `IchWill` (`ipp://c0B307500000.local:631/ipp/print`).
