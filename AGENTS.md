@@ -12,6 +12,7 @@
 | `wrist_hub/` | Always-on Linux user daemon (`wrist-hub.service`) bridging Watch BLE/AVRCP ↔ TCL 55T8A TV, GNOME/Wayland laptop, T3 Code, Zulip, and local Whisper voice notes |
 | `watch_mods/` | Safe `466×466` watchface builders (`build_hhgg_bin.py`, `render_hhgg_art.py`), firmware recon (`fw_recon.py`, `ats3085_firmware_map.html`), and BLE sniffers |
 | `biometrics/` | Sleep & 24h watch telemetry datasets (`data/`) and interactive HTML trend charts (`reports/`) |
+| `cassette_radio/` | Retro radio/cassette player DIY for Kerala FM & global community internet radio (€100 budget, standalone Wi-Fi streamer) |
 | `tv/` | TCL 55T8A viewing rules & watchlist (`watchlist.md`) and ADB screen/input helper (`tv_adb.py`) |
 | `docs/` | Apartment layout (`wohnung4-plan.jpg`) and long-term HomeOS architecture (`HOMEOS_TECHNICAL_BLUEPRINT.md`) |
 

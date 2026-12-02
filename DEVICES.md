@@ -63,6 +63,10 @@ Consolidated from all active Habernthal / home-IoT threads as of **2026-12-01**.
 - **Control Path:** No open local LAN ports (outbound encrypted Tonie Cloud API only).
 - **Account / Figurine:** Household `Amrita Das’ household`; Wizard `Creative Tonie` ID `CFFA0028500304E0` (has *Thalamattum Kulam - Mayavi and Luttappi* uploaded, ~80m free).
 
+### Retro Cassette Radio (Kerala FM / Global Streams — Planned DIY)
+- **Status:** Active €100 DIY build (`cassette_radio/README.md`).
+- **Target:** Standalone Wi-Fi internet radio streamer on `IchWill` (no spare phone) paired with a retro Amazon.de cassette/radio unit; streams Kerala FM & global community stations via Radio Browser API.
+
 ### Canon TS3400 Printer
 - **Network:** Wi-Fi on `IchWill` (`ipp://c0B307500000.local:631/ipp/print`).
 - **CUPS Queue:** `Canon_TS3400` / `Canon_TS3400_series`. (Ensure laptop is reachable on `IchWill` / mDNS when printing.)
@@ -80,3 +84,4 @@ Consolidated from all active Habernthal / home-IoT threads as of **2026-12-01**.
 | HomeOS / Family Command Center technical blueprint | <t3-thread://v2/0f530df5-c77d-4301-afc6-0bffe28ba35a/c737ff43-a667-4e6d-83ca-5c9193eb15fe> | Blueprint copied to `docs/HOMEOS_TECHNICAL_BLUEPRINT.md` |
 | 3D Wi-Fi wave mesh reconstruction (`IchWill`) | <t3-thread://v2/0f530df5-c77d-4301-afc6-0bffe28ba35a/a197b001-1887-4613-a8a3-34d584c3555b> | RF/channel survey of Wohnung 4 |
 | Canon TS3400 printer setup | <t3-thread://v2/0f530df5-c77d-4301-afc6-0bffe28ba35a/563307dd-018d-4e30-977c-4d5bba7766a9> | CUPS IPP configuration |
+| Retro Cassette Player for Kerala FM (origin) | <t3-thread://v2/0f530df5-c77d-4301-afc6-0bffe28ba35a/6bfb007d-f39b-461d-9f85-42a34dadc964> | Migrated into `Habernthal` (`cassette_radio/`) |
