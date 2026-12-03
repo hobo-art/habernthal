@@ -64,8 +64,8 @@ Consolidated from all active Habernthal / home-IoT threads as of **2026-12-01**.
 - **Account / Figurine:** Household `Amrita Das’ household`; Wizard `Creative Tonie` ID `CFFA0028500304E0` (has *Thalamattum Kulam - Mayavi and Luttappi* uploaded, ~80m free).
 
 ### Retro Cassette Radio (Kerala FM / Global Streams — Active DIY)
-- **Status:** In progress (`cassette_radio/README.md`) — **Muse M-152 RC** (black, AC 230V~50Hz 10W / DC 9V 6×C-cell bay), 3.5 mm AUX cable, & soldering iron arrived; awaiting ESP32-S3 + PCM5102A DAC.
-- **Target:** Standalone **ESP32-S3 N16R8 + PCM5102A I2S DAC** (`ehRadio`/`yoRadio`) on `IchWill` 2.4 GHz Wi-Fi feeding the Muse M-152 RC via 3.5 mm AUX-IN; **48 ESP32-ready streams** (Kerala terrestrial community FM, Akashvani HLS, Malayali diaspora, global & Heidelberg) deep-verified live.
+- **Status:** In progress (`cassette_radio/README.md`, interactive LEGO/IKEA living manual at `cassette_radio/manual/index.html`) — **Muse M-152 RC** (black, AC 230V~50Hz 10W / DC 9V 6×C-cell bay), 3.5 mm AUX cable, & 60W soldering iron arrived; **2× Zylotec ESP32-S3-DevKitC-1 N16R8** (`B0H1CSYN8N`) arriving Saturday Dec 5, 2026 (1 for radio, 1 reserved for Fastrack smartwatch BLE range-extender bridge); remaining parts (PCM5102A DAC, KY-040, 0.96" White OLED, breadboard/wires) en route.
+- **Target:** Standalone **ESP32-S3 N16R8 + PCM5102A I2S DAC** (`ehRadio`/`yoRadio`) on `IchWill` 2.4 GHz Wi-Fi feeding the Muse M-152 RC via 3.5 mm AUX-IN (stealth 6×C battery-bay fit + zero-drill "Smart Cassette" OLED); **48 ESP32-ready streams** (Kerala terrestrial community FM, Akashvani HLS, Malayali diaspora, global & Heidelberg) deep-verified live.
 
 ### Canon TS3400 Printer
 - **Network:** Wi-Fi on `IchWill` (`ipp://c0B307500000.local:631/ipp/print`).

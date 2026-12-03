@@ -46,10 +46,11 @@ Pick **one** (double-check that the product listing explicitly says **AUX-IN**, 
 
 | Path | Purpose |
 | :--- | :--- |
+| `manual/index.html` | Interactive LEGO/IKEA living assembly canvas (draggable hardware objects, live `myoptions.h`, skip/ASAP reconfiguration, stealth 6×C bay & Smart Cassette guides) |
 | `firmware/myoptions.h` | Drop-in pin configuration for `ehRadio` / `yoRadio` on ESP32-S3 N16R8 (safe GPIOs, avoiding Octal PSRAM pins 35–37) |
 | `scripts/build_playlists.py` | Zero-dependency Python 3 script to query Radio Browser live, health-check streams, and regenerate both playlists |
-| `playlists/kerala_global.m3u` | **40 live-verified stations** ready to audition today in VLC or `mpv` |
-| `playlists/playlist.csv` | Same 40 stations in `ehRadio` / `yoRadio` 3-column tab-separated format (`Name\tURL\t0`) ready for web UI upload |
+| `playlists/kerala_global.m3u` | **49 live-verified stations** ready to audition today in VLC or `mpv` |
+| `playlists/playlist.csv` | **48 ESP32-S3-ready stations** in `ehRadio` / `yoRadio` 3-column tab-separated format (`Name\tURL\t0`) ready for web UI upload |
 
 ### Included Station Mix (40 Verified Live)
 - **24 Direct Kerala / Malayalam MP3 & AAC streams** (most reliable on ESP32-S3): *Radio Digital Malayali, Ahalia FM, Radio Keral, Radio Onattukara, Radio Palakkad, Radio Suno 87.6 FM, London Malayalam Radio, 986 FM Malayalam, Kaathoram Live, Kancheeravam Radio, Aural Radio Kerala*, and more.

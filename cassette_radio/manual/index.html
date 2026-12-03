@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Muse M-152 RC — Living Assembly Manual</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .app {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Header & Controls */
+  .topbar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .top-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .badge-manual {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  .title-block h1 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .title-block p {
+    margin: 1px 0 0;
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+  }
+
+  .stats-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .pill {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .pill strong { color: var(--foreground); }
+
+  /* Mode Switcher */
+  .mode-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .mode-btn {
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .mode-btn:hover { border-color: var(--primary); }
+
+  .mode-btn.active {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--primary);
+  }
+
+  /* Ask the Manual bar */
+  .ask-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .ask-input {
+    flex: 1 1 240px;
+    background: var(--code-background);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-family: var(--font-sans);
+    outline: none;
+  }
+
+  .ask-input:focus { border-color: var(--accent); }
+
+  .ask-btn {
+    background: var(--accent);
+    color: var(--accent-foreground);
+    border: none;
+    border-radius: 7px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .chip {
+    background: transparent;
+    color: var(--muted-foreground);
+    border: 1px dashed var(--border);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .chip:hover {
+    color: var(--foreground);
+    border-color: var(--accent);
+    background: var(--accent-surface);
+  }
+
+  .feedback-banner {
+    display: none;
+    padding: 7px 10px;
+    border-radius: 7px;
+    background: var(--accent-surface);
+    border: 1px solid var(--accent);
+    font-size: 12px;
+    color: var(--foreground);
+  }
+  .feedback-banner.show { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+  /* Progress bar */
+  .progress-wrap {
+    height: 6px;
+    background: var(--secondary);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--success);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+
+  /* Interactive Workbench Canvas */
+  .canvas-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .section-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted-foreground);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .canvas-hint {
+    font-size: 11px;
+    color: var(--muted-foreground);
+  }
+
+  .svg-stage {
+    width: 100%;
+    height: 310px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--code-background);
+    overflow: hidden;
+    position: relative;
+    user-select: none;
+    touch-action: none;
+  }
+
+  .svg-stage svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .obj-node { cursor: grab; transition: opacity 0.2s ease; }
+  .obj-node:active { cursor: grabbing; }
+  .obj-node.disabled { opacity: 0.28; }
+  .obj-node.selected .obj-frame { stroke: var(--accent); stroke-width: 2.2; }
+
+  @keyframes dashFlow {
+    to { stroke-dashoffset: -24; }
+  }
+  .wire-live {
+    stroke-dasharray: 6 6;
+    animation: dashFlow 1.2s linear infinite;
+  }
+
+  /* Object Inspector Bar */
+  .inspector {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .inspector-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1 1 320px;
+  }
+
+  .inspector-title {
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .status-dot {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+  .status-arrived { background: rgba(34, 197, 94, 0.18); color: var(--success); }
+  .status-shipping { background: var(--warning-surface); color: var(--warning); }
+  .status-optional { background: var(--accent-surface); color: var(--accent); }
+
+  .inspector-desc {
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+  }
+
+  .inspector-pins {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--foreground);
+    margin-top: 3px;
+  }
+
+  .toggle-obj-btn {
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 11px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--card);
+    color: var(--foreground);
+    white-space: nowrap;
+  }
+  .toggle-obj-btn:hover { border-color: var(--primary); }
+  .toggle-obj-btn.is-off {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--primary);
+  }
+
+  /* Playbook Step Area */
+  .playbook-grid {
+    display: grid;
+    grid-template-columns: 235px 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+
+  @media (max-width: 640px) {
+    .playbook-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .step-rail {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .step-item {
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    border-radius: 7px;
+    padding: 8px 9px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    transition: all 0.14s ease;
+    text-align: left;
+    width: 100%;
+    color: var(--foreground);
+  }
+
+  .step-item:hover { border-color: var(--accent); }
+  .step-item.active {
+    border-color: var(--primary);
+    background: var(--code-background);
+    box-shadow: inset 3px 0 0 var(--primary);
+  }
+  .step-item.done { opacity: 0.72; }
+  .step-item.skipped {
+    opacity: 0.45;
+    border-style: dashed;
+  }
+
+  .step-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-item.active .step-num {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--primary);
+  }
+  .step-item.done .step-num {
+    background: var(--success);
+    color: #07190d;
+    border-color: var(--success);
+  }
+
+  .step-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .step-name {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .step-item.skipped .step-name { text-decoration: line-through; }
+
+  .step-sub {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted-foreground);
+  }
+
+  /* Active IKEA Step Card */
+  .step-viewer {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .step-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .step-big-num {
+    font-family: var(--font-mono);
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--primary);
+  }
+
+  .step-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .step-title-wrap h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .step-title-wrap .step-tags {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+  }
+
+  .step-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    color: var(--foreground);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn-primary {
+    background: var(--success);
+    color: #061b0e;
+    border-color: var(--success);
+  }
+  .btn-warn {
+    background: var(--warning-surface);
+    color: var(--warning);
+    border-color: var(--warning);
+  }
+
+  .ikea-frame {
+    width: 100%;
+    height: 225px;
+    background: var(--code-background);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .ikea-frame svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .parts-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .part-chip {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--secondary);
+    border: 1px solid var(--border);
+  }
+
+  .checklist {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12.5px;
+  }
+
+  .callout {
+    border-radius: 7px;
+    padding: 9px 11px;
+    font-size: 12px;
+    border: 1px solid var(--border);
+    background: var(--warning-surface);
+    border-color: var(--warning);
+  }
+  .callout.info {
+    background: var(--accent-surface);
+    border-color: var(--accent);
+  }
+  .callout.danger {
+    background: var(--destructive-surface);
+    border-color: var(--destructive);
+  }
+
+  .code-box {
+    background: var(--code-background);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 10px 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.5;
+    overflow-x: auto;
+    white-space: pre;
+    color: var(--foreground);
+  }
+
+  .nav-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOP CONTROL DECK -->
+  <div class="topbar">
+    <div class="top-row">
+      <div class="brand">
+        <span class="badge-manual">HABERNTHAL LAB</span>
+        <div class="title-block">
+          <h1>Muse M-152 RC &rarr; Kerala Wi-Fi Radio — Living Assembly Canvas</h1>
+          <p>Object-based IKEA/LEGO playbook &bull; Drag parts, skip steps, or ask to reconfigure live</p>
+        </div>
+      </div>
+      <div class="stats-strip" id="statsStrip"></div>
+    </div>
+
+    <div class="mode-bar">
+      <button class="mode-btn" data-mode="asap" onclick="applyMode('asap')">⚡ ASAP Sound (Fastest)</button>
+      <button class="mode-btn" data-mode="desk" onclick="applyMode('desk')">🎛️ Full Desk Build</button>
+      <button class="mode-btn active" data-mode="stealth" onclick="applyMode('stealth')">✨ Polished Stealth (Pro)</button>
+      <button class="mode-btn" onclick="resetAll()" style="margin-left:auto;font-weight:500;">↺ Reset</button>
+    </div>
+
+    <div class="ask-row">
+      <input class="ask-input" id="askInput" type="text" placeholder='Ask the manual... e.g. "skip oled and knob", "already soldered", "i hear hum"' />
+      <button class="ask-btn" onclick="handleAsk()">Reconfigure</button>
+    </div>
+    <div class="chip-row">
+      <button class="chip" onclick="runPrompt('skip oled and knob')">“Skip OLED &amp; Knob — play ASAP”</button>
+      <button class="chip" onclick="runPrompt('keep knob skip oled')">“Keep Knob, skip OLED”</button>
+      <button class="chip" onclick="runPrompt('already soldered')">“Already soldered headers”</button>
+      <button class="chip" onclick="runPrompt('i hear hum')">“I hear mains hum!”</button>
+      <button class="chip" onclick="runPrompt('stealth cassette oled')">“Smart Cassette OLED finish”</button>
+    </div>
+    <div class="feedback-banner" id="feedbackBanner">
+      <span id="feedbackText"></span>
+      <button class="chip" onclick="hideFeedback()">✕</button>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <!-- INTERACTIVE WORKBENCH CANVAS -->
+  <div class="canvas-card">
+    <div class="section-head">
+      <div class="section-title">Interactive Component Canvas (Live Wiring &amp; Dependency Map)</div>
+      <div class="canvas-hint">Drag any module &bull; Click to inspect or toggle ON/OFF</div>
+    </div>
+    <div class="svg-stage" id="stageWrap">
+      <svg id="workbenchSvg" viewBox="0 0 700 310" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div class="inspector" id="inspector"></div>
+  </div>
+
+  <!-- LIVE REARRANGING IKEA/LEGO PLAYBOOK -->
+  <div class="playbook-grid">
+    <div class="step-rail">
+      <div class="section-title" style="margin-bottom:4px;">Active Sequence</div>
+      <div id="stepRail"></div>
+    </div>
+    <div class="step-viewer" id="stepViewer"></div>
+  </div>
+
+</div>
+
+<script>
+// Standalone browser fallback only when opened outside T3 Code (never overrides T3 theme vars)
+(function ensureStandaloneTheme() {
+  const cs = getComputedStyle(document.documentElement);
+  if (!cs.getPropertyValue('--card').trim()) {
+    const dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const vars = dark ? {
+      '--background': '#141416', '--foreground': '#f2f2f4', '--muted': '#222328', '--muted-foreground': '#9b9da6',
+      '--card': '#1b1c20', '--secondary': '#262830', '--secondary-foreground': '#e5e6eb', '--border': '#2f313b',
+      '--primary': '#e09f3e', '--primary-foreground': '#141416', '--accent': '#38bdf8', '--accent-foreground': '#0b1620',
+      '--accent-surface': 'rgba(56,189,248,0.12)', '--destructive': '#ef4444', '--destructive-surface': 'rgba(239,68,68,0.13)',
+      '--warning': '#f59e0b', '--warning-surface': 'rgba(245,158,11,0.14)', '--success': '#22c55e',
+      '--code-background': '#101114', '--chart-1': '#e09f3e', '--chart-2': '#38bdf8', '--chart-3': '#22c55e', '--chart-4': '#c084fc',
+      '--radius': '10px', '--font-sans': 'ui-sans-serif,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif',
+      '--font-mono': 'ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace'
+    } : {
+      '--background': '#f8f9fb', '--foreground': '#18181b', '--muted': '#f1f2f5', '--muted-foreground': '#52525b',
+      '--card': '#ffffff', '--secondary': '#f4f4f6', '--secondary-foreground': '#27272a', '--border': '#e4e4e7',
+      '--primary': '#b45309', '--primary-foreground': '#ffffff', '--accent': '#0284c7', '--accent-foreground': '#ffffff',
+      '--accent-surface': 'rgba(2,132,199,0.10)', '--destructive': '#dc2626', '--destructive-surface': 'rgba(220,38,38,0.10)',
+      '--warning': '#d97706', '--warning-surface': 'rgba(217,119,6,0.12)', '--success': '#16a34a',
+      '--code-background': '#f4f4f5', '--chart-1': '#d97706', '--chart-2': '#0284c7', '--chart-3': '#16a34a', '--chart-4': '#9333ea',
+      '--radius': '10px', '--font-sans': 'ui-sans-serif,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif',
+      '--font-mono': 'ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace'
+    };
+    Object.entries(vars).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
+    document.body.style.background = vars['--background'];
+    document.body.style.padding = '16px';
+  }
+})();
+
+const STORAGE_KEY = 'habernthal_muse_living_manual_v2';
+
+const DEFAULT_STATE = {
+  mode: 'stealth',
+  selectedObj: 'muse',
+  activeStepId: 'solder',
+  objects: {
+    muse:     { enabled: true,  locked: true,  x: 476, y: 34  },
+    esp32:    { enabled: true,  locked: true,  x: 178, y: 108 },
+    dac:      { enabled: true,  locked: true,  x: 342, y: 204 },
+    knob:     { enabled: true,  locked: false, x: 24,  y: 40  },
+    oled:     { enabled: true,  locked: false, x: 24,  y: 196 },
+    cassette: { enabled: true,  locked: false, x: 492, y: 214 },
+    iron:     { enabled: true,  locked: false, x: 190, y: 26  },
+    hum:      { enabled: false, locked: false, x: 468, y: 158 }
+  },
+  doneSteps: {},
+  skippedSteps: {}
+};
+
+const OBJ_META = {
+  muse: {
+    code: '01', name: 'Muse M-152 RC Boombox', status: 'arrived', statusLabel: 'ARRIVED',
+    desc: 'Black AC 230V / 6×C battery-bay unit. Front AUX toggle activates Kerala Wi-Fi radio. Keep main 230V rear casing sealed!',
+    pins: 'Input: 3.5 mm AUX-IN • Storage: Empty 6×C (R14) battery bay • Deck: Tape window for Smart Cassette OLED'
+  },
+  esp32: {
+    code: '02', name: 'Zylotec ESP32-S3 N16R8', status: 'shipping', statusLabel: 'ARRIVING SAT',
+    desc: '16MB Flash + 8MB OPI PSRAM brain on IchWill 2.4 GHz Wi-Fi. Runs ehRadio firmware; boots in 2s, draws <0.5W.',
+    pins: 'I2S: GPIO 4 (DIN), 5 (BCK), 6 (LCK) • I2C: GPIO 8 (SDA), 9 (SCL) • Knob: GPIO 10/11/12 • Avoid GPIO 35–37!'
+  },
+  dac: {
+    code: '03', name: 'PCM5102A I2S Stereo DAC', status: 'shipping', statusLabel: 'SHIPPING',
+    desc: 'Turns digital I2S audio into clean line-level 3.5 mm stereo output for the Muse AUX-IN.',
+    pins: 'VIN→5V • GND→GND • SCK→GND (CRITICAL!) • DIN→GPIO4 • BCK→GPIO5 • LCK→GPIO6'
+  },
+  knob: {
+    code: '04', name: 'KY-040 Rotary Tuning Knob', status: 'shipping', statusLabel: 'OPTIONAL',
+    desc: 'Tactile station dial + push-button mute/play. Skip if you want ASAP web-UI control first!',
+    pins: '+→3V3 • GND→GND • CLK→GPIO10 • DT→GPIO11 • SW→GPIO12'
+  },
+  oled: {
+    code: '05', name: '0.96" White SSD1306 OLED', status: 'shipping', statusLabel: 'OPTIONAL',
+    desc: 'Crisp white station & song display. Watch APKLVSR pin order: GND-VCC-SCL-SDA! Skip for fastest audio.',
+    pins: 'GND→GND • VCC→3V3 • SCL→GPIO9 • SDA→GPIO8 (Set DSP_DUMMY in myoptions.h if skipped)'
+  },
+  cassette: {
+    code: '06', name: 'Stealth Bay + Smart Cassette', status: 'optional', statusLabel: 'STAGE 2 POLISH',
+    desc: 'Zero-drill pro finish: ESP32+DAC tucked in the empty 6×C battery bay + White OLED mounted inside a hollow cassette shell!',
+    pins: 'No drilling • Tape over battery springs • 4-wire flat ribbon through tape door gap'
+  },
+  iron: {
+    code: '07', name: '60W Soldering Kit + Jig', status: 'arrived', statusLabel: 'ARRIVED',
+    desc: 'Used once for PCM5102A + OLED pin headers and bridging SCK→GND. Toggle OFF once soldering is complete.',
+    pins: 'Temp: 340°C (lead-free) • Tip: conical/chisel • Breadboard holds pins straight while soldering'
+  },
+  hum: {
+    code: '08', name: '3.5mm Ground-Loop Isolator', status: 'optional', statusLabel: 'IF HUM HEARD',
+    desc: 'Only needed if wall AC + USB charger create a 50 Hz buzz through AUX-IN. Plugs inline between DAC and Muse.',
+    pins: 'PCM5102A 3.5mm OUT → Isolator → Muse AUX-IN (zero soldering)'
+  }
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        ...structuredClone(DEFAULT_STATE),
+        ...parsed,
+        objects: { ...structuredClone(DEFAULT_STATE.objects), ...(parsed.objects || {}) }
+      };
+    }
+  } catch {}
+  return structuredClone(DEFAULT_STATE);
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+function getSteps() {
+  const o = state.objects;
+  const all = [
+    {
+      id: 'solder',
+      title: 'Solder Headers & SCK→GND Bridge',
+      mins: 12,
+      skippable: true,
+      activeByObj: o.iron.enabled,
+      parts: ['60W Iron @ 340°C', 'Breadboard Jig', 'PCM5102A DAC', ...(o.oled.enabled ? ['0.96" OLED'] : [])],
+      bullets: [
+        'Press the black 6-pin header straight into the breadboard (long pins down) so it acts as a LEGO alignment jig.',
+        'Drop the purple PCM5102A board on top of the short pins. Touch iron (340°C) to pad + pin for 2 seconds, feed 0.8 mm solder to form a shiny little volcano.',
+        'CRITICAL: Bridge the SCK pin to GND (either a jumper wire or a tiny solder bridge between SCK and GND pads) — without SCK→GND the DAC outputs pure silence!',
+        ...(o.oled.enabled ? ['Repeat on the 4-pin header of the 0.96" White OLED (note its pin order: GND, VCC, SCL, SDA).'] : ['OLED is currently skipped — no OLED soldering needed!'])
+      ],
+      callout: { type: 'warn', text: 'Pro Finish Tip: Keep iron tip shiny with damp sponge between every 3 pins. Check backside H1L–H4L pads on PCM5102A only if silent later (FLT=L, DEMP=L, XSMT=H, FMT=L).' }
+    },
+    {
+      id: 'audio_bus',
+      title: 'Wire Core 6-Wire Audio Bus (MVP)',
+      mins: 8,
+      skippable: false,
+      activeByObj: true,
+      parts: ['ESP32-S3 N16R8', 'PCM5102A DAC', '6× Dupont Wires', '3.5mm AUX Cable'],
+      bullets: [
+        'Seat the Zylotec ESP32-S3 across the center trench of the breadboard (USB-C ports facing outward).',
+        'Connect power: ESP32 5V → DAC VIN, ESP32 GND → breadboard negative (−) rail → DAC GND and DAC SCK.',
+        'Connect I2S digital audio: GPIO 4 → DIN, GPIO 5 → BCK, GPIO 6 → LCK. (Avoid GPIO 35–37 — reserved for Octal PSRAM!)',
+        'Plug your 0.5 m 3.5 mm stereo AUX cable from the DAC jack into the Muse M-152 RC AUX-IN.'
+      ],
+      callout: { type: 'info', text: 'Milestone: With just these 6 wires + flashing next step, you already have a working standalone Kerala FM streamer controlled via web UI!' }
+    },
+    {
+      id: 'knob',
+      title: 'Add Physical Tuning Knob (KY-040)',
+      mins: 7,
+      skippable: true,
+      activeByObj: o.knob.enabled,
+      parts: ['KY-040 Encoder', '5× F-M Dupont Wires'],
+      bullets: [
+        'Wire KY-040 power: + → ESP32 3V3 rail, GND → common GND rail.',
+        'Wire signals: CLK → GPIO 10, DT → GPIO 11, SW (push-button) → GPIO 12.',
+        'Rotate = scroll 48 Kerala/Global stations; single press = Mute/Play; hold = Mode menu.'
+      ],
+      callout: { type: 'info', text: 'If each click skips 2 stations after flashing, flip ENC_HALFQUARD to true in myoptions.h.' }
+    },
+    {
+      id: 'oled',
+      title: 'Add 0.96" White Station Display',
+      mins: 6,
+      skippable: true,
+      activeByObj: o.oled.enabled,
+      parts: ['APKLVSR 0.96" White OLED', '4× Dupont Wires'],
+      bullets: [
+        'DOUBLE-CHECK PIN ORDER on the blue APKLVSR PCB: left-to-right is GND – VCC – SCL – SDA!',
+        'Wire GND → common GND rail, VCC → 3V3 rail (never 5V on bare OLED if unsure).',
+        'Wire I2C data: SCL → GPIO 9, SDA → GPIO 8.'
+      ],
+      callout: { type: 'danger', text: 'Polarity Guard: Reversing GND and VCC can cook an SSD1306 OLED instantly. Verify silkscreen labels before plugging in USB-C!' }
+    },
+    {
+      id: 'flash',
+      title: 'Flash ehRadio & Load 48 Kerala Stations',
+      mins: 10,
+      skippable: false,
+      activeByObj: true,
+      parts: ['USB-C Data Cable', 'Linux Laptop', 'cassette_radio/playlists/playlist.csv'],
+      bullets: [
+        'Plug USB-C into the ESP32-S3 UART/COM port on your Linux laptop and clone github.com/trip5/ehRadio.',
+        'Copy the auto-adapted myoptions.h below into the sketch root. In Arduino IDE / PlatformIO select Board: ESP32S3 Dev Module, Flash: 16MB, PSRAM: OPI PSRAM (mandatory for Akashvani HLS!).',
+        'Boot ESP32-S3 → join its setup Wi-Fi portal → enter IchWill credentials → open http://<esp-ip> → Playlist → upload cassette_radio/playlists/playlist.csv (48 verified live stations).',
+        'Flip the Muse front toggle UP to AUX, set silver Volume to 40%, and tune AIR Kochi Main or Radio Mattoli 90.4 FM!'
+      ],
+      code: generateMyOptions(),
+      callout: { type: 'info', text: 'Living Config: myoptions.h above automatically updates whenever you toggle OLED or Knob ON/OFF on the canvas!' }
+    },
+    {
+      id: 'stealth_bay',
+      title: 'Pro Finish A: Stealth 6×C Battery-Bay Fit',
+      mins: 20,
+      skippable: true,
+      activeByObj: o.cassette.enabled,
+      parts: ['Muse 6×C Battery Bay', 'Electrical Tape', 'Double-sided Foam Pads', 'USB-C Power Brick'],
+      bullets: [
+        'Pop open ONLY the rear 6×C (R14) battery cover. Keep the 230V CAUTION rear chassis screws untouched.',
+        'Cover the metal battery contact springs with electrical/Kapton tape so no board pin can ever touch bare metal.',
+        'Mount the ESP32-S3 + PCM5102A on thin foam tape inside the battery bay (or on a small cut perfboard).',
+        'Route the thin USB-C power cord and short 3.5 mm AUX cable neatly out one corner of the battery lid (file a tiny 4 mm U-notch in the removable battery door—zero damage to the radio body!).'
+      ],
+      callout: { type: 'danger', text: 'Safety Rule: Never tap into the Muse’s internal 230V AC supply. Run the ESP32-S3 strictly from a certified 5V USB-C wall adapter.' }
+    },
+    {
+      id: 'smart_cassette',
+      title: 'Pro Finish B: Zero-Drill "Smart Cassette" OLED',
+      mins: 18,
+      skippable: true,
+      activeByObj: o.cassette.enabled && o.oled.enabled,
+      parts: ['Empty Cassette Shell', 'Small Screwdriver', '0.96" White OLED', 'Thin 4-wire Ribbon'],
+      bullets: [
+        'Unscrew any old/blank cassette shell (4–5 corner screws) and lift out the magnetic tape reels so the center window is crystal clear.',
+        'Center the 0.96" White OLED directly behind the clear cassette window and secure it cleanly with black electrical tape or two dabs of hot glue.',
+        'Route a flat 4-wire ribbon (GND, VCC, SCL, SDA) out the rear top edge of the cassette shell and around to the battery bay.',
+        'Snap the Smart Cassette into the Muse tape door: when AUX is flipped ON, crisp white Kerala FM station names glow right through the vintage tape window — zero drilling!'
+      ],
+      callout: { type: 'info', text: 'Future HomeOS Upgrade: Tuck a €0.30 NTAG215 NFC sticker inside extra cassette shells to swap entire station packs (Kerala Classics / Jazz / Kids Stories) by swapping tapes!' }
+    },
+    {
+      id: 'hum_fix',
+      title: 'Optional Fix: Eliminate 50 Hz Mains Hum',
+      mins: 3,
+      skippable: true,
+      activeByObj: o.hum.enabled,
+      parts: ['3.5mm Ground-Loop Isolator (€7)'],
+      bullets: [
+        'If you hear a soft 50 Hz buzz when both the Muse AC cord and the ESP32 USB charger share a power strip, plug the 3.5 mm Ground-Loop Isolator inline between the PCM5102A jack and the Muse AUX-IN.',
+        'Alternative quick test before buying: try powering the ESP32 from a battery power bank — if the hum vanishes immediately, a €7 isolator fixes it permanently.'
+      ],
+      callout: { type: 'warn', text: 'Only needed if you actually hear hum on wall power. Most double-insulated (Class II) USB bricks + Muse AC cords are dead quiet.' }
+    }
+  ];
+
+  return all.filter(s => s.activeByObj);
+}
+
+function generateMyOptions() {
+  const oledOn = state.objects.oled.enabled && !state.skippedSteps['oled'];
+  const knobOn = state.objects.knob.enabled && !state.skippedSteps['knob'];
+  return `// Auto-generated myoptions.h for your current canvas
+#define L10N_LANGUAGE  EN
+#define DSP_MODEL      ${oledOn ? 'DSP_SSD1306  // 0.96" White OLED' : 'DSP_DUMMY    // Headless Web-UI mode'}
+${oledOn ? '#define I2C_SDA        8\n#define I2C_SCL        9\n#define I2C_RST        -1' : '// OLED pins skipped'}
+#define I2S_DOUT       4  // PCM5102A DIN
+#define I2S_BCLK       5  // PCM5102A BCK
+#define I2S_LRC        6  // PCM5102A LCK (tie SCK->GND!)
+${knobOn ? '#define ENC_BTNL       10 // KY-040 CLK\n#define ENC_BTNR       11 // KY-040 DT\n#define ENC_BTNB       12 // KY-040 SW' : '// Rotary encoder skipped — switch stations at http://<esp-ip>'}`;
+}
+
+function applyMode(mode) {
+  state.mode = mode;
+  state.skippedSteps = {};
+  if (mode === 'asap') {
+    state.objects.knob.enabled = false;
+    state.objects.oled.enabled = false;
+    state.objects.cassette.enabled = false;
+    state.objects.iron.enabled = true;
+    showFeedback('⚡ Rearranged for ASAP Sound: Skipped Knob, OLED & Stealth bay. Only 6 wires + flash → Kerala FM in ~30 min!');
+  } else if (mode === 'desk') {
+    state.objects.knob.enabled = true;
+    state.objects.oled.enabled = true;
+    state.objects.cassette.enabled = false;
+    state.objects.iron.enabled = true;
+    showFeedback('🎛️ Full Desk Build active: ESP32-S3 + PCM5102A + KY-040 Knob + White OLED on breadboard.');
+  } else {
+    state.objects.knob.enabled = true;
+    state.objects.oled.enabled = true;
+    state.objects.cassette.enabled = true;
+    state.objects.iron.enabled = true;
+    showFeedback('✨ Polished Stealth mode: Full build + 6×C battery-bay hideaway + zero-drill Smart Cassette OLED.');
+  }
+  ensureValidActiveStep();
+  saveState();
+  renderAll();
+}
+
+function resetAll() {
+  state = structuredClone(DEFAULT_STATE);
+  saveState();
+  showFeedback('↺ Canvas and checklist reset to full Polished Stealth plan.');
+  renderAll();
+}
+
+function handleAsk() {
+  const inp = document.getElementById('askInput');
+  const txt = (inp.value || '').trim();
+  if (!txt) return;
+  runPrompt(txt);
+  inp.value = '';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.activeElement?.id === 'askInput') handleAsk();
+});
+
+function runPrompt(raw) {
+  const q = raw.toLowerCase();
+  let msg = '';
+  if (q.includes('asap') || q.includes('fastest') || (q.includes('skip') && q.includes('oled') && q.includes('knob'))) {
+    applyMode('asap');
+    return;
+  } else if (q.includes('keep knob') || (q.includes('skip') && q.includes('oled'))) {
+    state.objects.oled.enabled = false;
+    state.objects.knob.enabled = true;
+    state.mode = 'custom';
+    msg = '🎛️ Disabled OLED & updated myoptions.h to DSP_DUMMY. Keeping KY-040 physical tuning knob!';
+  } else if (q.includes('skip') && q.includes('knob')) {
+    state.objects.knob.enabled = false;
+    state.mode = 'custom';
+    msg = '🖥️ Skipped KY-040 Knob — control stations via http://<esp-ip> web UI or Wrist Hub.';
+  } else if (q.includes('already solder') || (q.includes('skip') && q.includes('solder'))) {
+    state.objects.iron.enabled = false;
+    state.doneSteps['solder'] = true;
+    msg = '✅ Marked soldering complete and collapsed the soldering step. Jumping straight to wiring!';
+  } else if (q.includes('hum') || q.includes('buzz') || q.includes('noise') || q.includes('isolator')) {
+    state.objects.hum.enabled = true;
+    state.selectedObj = 'hum';
+    state.activeStepId = 'hum_fix';
+    msg = '🔇 Injected 3.5 mm Ground-Loop Isolator onto the AUX path and opened the 50 Hz hum troubleshooting step.';
+  } else if (q.includes('stealth') || q.includes('cassette') || q.includes('polish') || q.includes('battery')) {
+    state.objects.cassette.enabled = true;
+    state.objects.oled.enabled = true;
+    state.mode = 'stealth';
+    state.activeStepId = 'smart_cassette';
+    msg = '✨ Enabled Stage 2 Stealth Battery Bay + Zero-Drill Smart Cassette OLED.';
+  } else if (q.includes('reset')) {
+    resetAll();
+    return;
+  } else {
+    msg = '💡 Try: "skip oled and knob", "already soldered", "i hear hum", or click any module on the canvas to toggle it!';
+  }
+  ensureValidActiveStep();
+  saveState();
+  showFeedback(msg);
+  renderAll();
+}
+
+function showFeedback(text) {
+  const b = document.getElementById('feedbackBanner');
+  document.getElementById('feedbackText').textContent = text;
+  b.classList.add('show');
+}
+function hideFeedback() {
+  document.getElementById('feedbackBanner').classList.remove('show');
+}
+
+function ensureValidActiveStep() {
+  const steps = getSteps();
+  if (!steps.some(s => s.id === state.activeStepId)) {
+    state.activeStepId = steps[0]?.id || 'audio_bus';
+  }
+}
+
+function toggleObject(id) {
+  const obj = state.objects[id];
+  if (!obj || obj.locked) return;
+  obj.enabled = !obj.enabled;
+  state.mode = 'custom';
+  ensureValidActiveStep();
+  saveState();
+  showFeedback(`${obj.enabled ? '✅ Enabled' : '⏭️ Skipped'} ${OBJ_META[id].name} — playbook and myoptions.h updated live.`);
+  renderAll();
+}
+
+function toggleStepDone(id) {
+  state.doneSteps[id] = !state.doneSteps[id];
+  if (state.doneSteps[id]) {
+    delete state.skippedSteps[id];
+    const steps = getSteps();
+    const idx = steps.findIndex(s => s.id === id);
+    if (idx >= 0 && idx + 1 < steps.length) state.activeStepId = steps[idx + 1].id;
+  }
+  saveState();
+  renderAll();
+}
+
+function skipCurrentStep(id) {
+  if (id === 'knob') { toggleObject('knob'); return; }
+  if (id === 'oled') { toggleObject('oled'); return; }
+  if (id === 'solder') { toggleObject('iron'); return; }
+  if (id === 'stealth_bay' || id === 'smart_cassette') { toggleObject('cassette'); return; }
+  if (id === 'hum_fix') { toggleObject('hum'); return; }
+  state.skippedSteps[id] = !state.skippedSteps[id];
+  saveState();
+  renderAll();
+}
+
+/* ====== WORKBENCH CANVAS RENDERER + DRAG ====== */
+function renderCanvas() {
+  const svg = document.getElementById('workbenchSvg');
+  const o = state.objects;
+
+  const wirePath = (x1, y1, x2, y2) => {
+    const mx = (x1 + x2) / 2;
+    return `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+  };
+
+  // Compute anchor ports from dynamic x/y
+  const p = {
+    espL:   [o.esp32.x,       o.esp32.y + 42],
+    espR:   [o.esp32.x + 124, o.esp32.y + 42],
+    espB:   [o.esp32.x + 62,  o.esp32.y + 84],
+    dacL:   [o.dac.x,         o.dac.y + 34],
+    dacR:   [o.dac.x + 104,   o.dac.y + 34],
+    knobR:  [o.knob.x + 108,  o.knob.y + 34],
+    oledR:  [o.oled.x + 110,  o.oled.y + 38],
+    museL:  [o.muse.x,        o.muse.y + 62],
+    humL:   [o.hum.x,         o.hum.y + 20],
+    humR:   [o.hum.x + 96,    o.hum.y + 20],
+    casL:   [o.cassette.x,    o.cassette.y + 28]
+  };
+
+  let wires = '';
+  let wireBadges = '';
+  const wireBadge = (cx, cy, label, color) => {
+    const w = Math.max(46, label.length * 6.2 + 12);
+    return `<g>
+      <rect x="${cx - w/2}" y="${cy - 8}" width="${w}" height="15" rx="4" fill="var(--card)" stroke="${color}" stroke-width="1" opacity="0.96"/>
+      <text x="${cx}" y="${cy + 2.5}" fill="${color}" font-size="8.5" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">${label}</text>
+    </g>`;
+  };
+
+  // ESP32 -> DAC (Core I2S Bus)
+  wires += `<path d="${wirePath(p.espR[0], p.espR[1]+10, p.dacL[0], p.dacL[1])}" fill="none" stroke="var(--chart-1)" stroke-width="2.6" class="wire-live"/>`;
+  wireBadges += wireBadge((p.espR[0]+p.dacL[0])/2 + 12, (p.espR[1]+10+p.dacL[1])/2 - 16, 'I2S 4/5/6', 'var(--chart-1)');
+
+  // DAC -> (Hum Isolator) -> Muse AUX-IN
+  if (o.hum.enabled) {
+    wires += `<path d="${wirePath(p.dacR[0], p.dacR[1], p.humL[0], p.humL[1])}" fill="none" stroke="var(--chart-3)" stroke-width="2.4" class="wire-live"/>`;
+    wires += `<path d="${wirePath(p.humR[0], p.humR[1], p.museL[0], p.museL[1])}" fill="none" stroke="var(--chart-3)" stroke-width="2.4" class="wire-live"/>`;
+  } else {
+    wires += `<path d="${wirePath(p.dacR[0], p.dacR[1], p.museL[0], p.museL[1])}" fill="none" stroke="var(--chart-3)" stroke-width="2.6" class="wire-live"/>`;
+    wireBadges += wireBadge((p.dacR[0]+p.museL[0])/2 - 14, (p.dacR[1]+p.museL[1])/2 - 10, '3.5mm AUX', 'var(--chart-3)');
+  }
+
+  // Knob -> ESP32
+  if (o.knob.enabled) {
+    wires += `<path d="${wirePath(p.knobR[0], p.knobR[1], p.espL[0], p.espL[1]-10)}" fill="none" stroke="var(--chart-4)" stroke-width="2.2" class="wire-live"/>`;
+    wireBadges += wireBadge((p.knobR[0]+p.espL[0])/2 + 6, (p.knobR[1]+p.espL[1]-10)/2 - 16, 'GPIO 10-12', 'var(--chart-4)');
+  }
+
+  // OLED -> ESP32
+  if (o.oled.enabled) {
+    wires += `<path d="${wirePath(p.oledR[0], p.oledR[1], p.espL[0], p.espL[1]+14)}" fill="none" stroke="var(--chart-2)" stroke-width="2.2" class="wire-live"/>`;
+    wireBadges += wireBadge((p.oledR[0]+p.espL[0])/2 + 4, (p.oledR[1]+p.espL[1]+14)/2 + 16, 'I2C 8/9', 'var(--chart-2)');
+  }
+
+  // Stealth cassette dotted link
+  if (o.cassette.enabled) {
+    wires += `<path d="${wirePath(o.muse.x + 100, o.muse.y + 114, o.cassette.x + 75, o.cassette.y)}" fill="none" stroke="var(--muted-foreground)" stroke-width="1.4" stroke-dasharray="3 3"/>`;
+  }
+
+  const sel = id => state.selectedObj === id ? 'selected' : '';
+  const dis = id => !o[id].enabled ? 'disabled' : '';
+
+  svg.innerHTML = `
+    <defs>
+      <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <path d="M 20 0 L 0 0 0 20" fill="none" stroke="var(--border)" stroke-width="0.6" opacity="0.45"/>
+      </pattern>
+    </defs>
+    <rect width="700" height="310" fill="url(#grid)" />
+
+    <!-- Stage zone labels -->
+    <text x="14" y="18" fill="var(--muted-foreground)" font-size="9.5" font-family="var(--font-mono)" opacity="0.85">INPUTS / UI</text>
+    <text x="190" y="18" fill="var(--muted-foreground)" font-size="9.5" font-family="var(--font-mono)" opacity="0.85">WI-FI TUNER CORE</text>
+    <text x="478" y="18" fill="var(--muted-foreground)" font-size="9.5" font-family="var(--font-mono)" opacity="0.85">MUSE M-152 RC HOST</text>
+
+    ${wires}
+
+    <!-- 07 SOLDERING IRON -->
+    <g class="obj-node ${sel('iron')} ${dis('iron')}" data-id="iron" transform="translate(${o.iron.x}, ${o.iron.y})">
+      <rect class="obj-frame" width="142" height="52" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.3"/>
+      <rect x="7" y="7" width="20" height="16" rx="4" fill="var(--warning-surface)"/><text x="17" y="18" fill="var(--warning)" font-size="9.5" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">07</text>
+      <text x="33" y="19" fill="var(--foreground)" font-size="10.5" font-weight="700">60W Iron + Jig</text>
+      <text x="10" y="38" fill="var(--muted-foreground)" font-size="9" font-family="var(--font-mono)">340°C • ${o.iron.enabled ? 'Needed once' : 'Done ✓'}</text>
+    </g>
+
+    <!-- 04 KY-040 KNOB -->
+    <g class="obj-node ${sel('knob')} ${dis('knob')}" data-id="knob" transform="translate(${o.knob.x}, ${o.knob.y})">
+      <rect class="obj-frame" width="108" height="72" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.4"/>
+      <circle cx="30" cy="40" r="16" fill="var(--secondary)" stroke="var(--chart-4)" stroke-width="2"/>
+      <line x1="30" y1="40" x2="39" y2="28" stroke="var(--foreground)" stroke-width="2" stroke-linecap="round"/>
+      <rect x="6" y="6" width="20" height="14" rx="3" fill="var(--secondary)"/><text x="16" y="16" fill="var(--chart-4)" font-size="9" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">04</text>
+      <text x="53" y="32" fill="var(--foreground)" font-size="10.5" font-weight="700">KY-040</text>
+      <text x="53" y="45" fill="var(--muted-foreground)" font-size="9">Dial Knob</text>
+      <text x="53" y="59" fill="var(--chart-4)" font-size="8.5" font-family="var(--font-mono)">${o.knob.enabled ? 'ACTIVE' : 'SKIPPED'}</text>
+    </g>
+
+    <!-- 05 0.96 OLED -->
+    <g class="obj-node ${sel('oled')} ${dis('oled')}" data-id="oled" transform="translate(${o.oled.x}, ${o.oled.y})">
+      <rect class="obj-frame" width="110" height="78" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.4"/>
+      <rect x="10" y="24" width="90" height="36" rx="4" fill="#090c10" stroke="var(--chart-2)" stroke-width="1.3"/>
+      <text x="55" y="39" fill="#ffffff" font-size="8.5" font-family="var(--font-mono)" text-anchor="middle">AIR KOCHI FM</text>
+      <text x="55" y="51" fill="#38bdf8" font-size="7.5" font-family="var(--font-mono)" text-anchor="middle">● LIVE 128k</text>
+      <rect x="6" y="6" width="20" height="14" rx="3" fill="var(--secondary)"/><text x="16" y="16" fill="var(--chart-2)" font-size="9" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">05</text>
+      <text x="31" y="16" fill="var(--foreground)" font-size="9.5" font-weight="700">White OLED</text>
+      <text x="55" y="72" fill="var(--muted-foreground)" font-size="8" font-family="var(--font-mono)" text-anchor="middle">GND·VCC·SCL·SDA</text>
+    </g>
+
+    <!-- 02 ESP32-S3 -->
+    <g class="obj-node ${sel('esp32')}" data-id="esp32" transform="translate(${o.esp32.x}, ${o.esp32.y})">
+      <rect class="obj-frame" width="124" height="84" rx="8" fill="var(--card)" stroke="var(--primary)" stroke-width="1.8"/>
+      <rect x="10" y="25" width="38" height="34" rx="3" fill="var(--secondary)" stroke="var(--muted-foreground)" stroke-width="1"/>
+      <text x="29" y="45" fill="var(--foreground)" font-size="7.5" font-family="var(--font-mono)" text-anchor="middle">N16R8</text>
+      <rect x="108" y="28" width="12" height="10" rx="2" fill="var(--muted-foreground)"/>
+      <rect x="108" y="46" width="12" height="10" rx="2" fill="var(--muted-foreground)"/>
+      <rect x="6" y="6" width="20" height="14" rx="3" fill="var(--primary)"/><text x="16" y="16" fill="var(--primary-foreground)" font-size="9" font-weight="800" font-family="var(--font-mono)" text-anchor="middle">02</text>
+      <text x="31" y="16" fill="var(--foreground)" font-size="10.5" font-weight="700">ESP32-S3</text>
+      <text x="54" y="38" fill="var(--success)" font-size="8.5" font-family="var(--font-mono)">● IchWill</text>
+      <text x="54" y="50" fill="var(--muted-foreground)" font-size="8" font-family="var(--font-mono)">ehRadio</text>
+      <text x="10" y="74" fill="var(--primary)" font-size="8.5" font-family="var(--font-mono)">8MB OPI PSRAM</text>
+    </g>
+
+    <!-- 03 PCM5102A DAC -->
+    <g class="obj-node ${sel('dac')}" data-id="dac" transform="translate(${o.dac.x}, ${o.dac.y})">
+      <rect class="obj-frame" width="104" height="72" rx="8" fill="#2a1a38" stroke="var(--chart-4)" stroke-width="1.6"/>
+      <rect x="6" y="6" width="20" height="14" rx="3" fill="#c084fc"/><text x="16" y="16" fill="#12081a" font-size="9" font-weight="800" font-family="var(--font-mono)" text-anchor="middle">03</text>
+      <text x="30" y="16" fill="#f3e8ff" font-size="10" font-weight="700">PCM5102A</text>
+      <text x="10" y="34" fill="#d8b4fe" font-size="8.5" font-family="var(--font-mono)">I2S Stereo DAC</text>
+      <rect x="8" y="42" width="88" height="20" rx="4" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="0.9"/>
+      <text x="52" y="55" fill="#fbbf24" font-size="8.5" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">TIE SCK → GND!</text>
+    </g>
+
+    <!-- 08 OPTIONAL HUM ISOLATOR -->
+    ${o.hum.enabled ? `
+    <g class="obj-node ${sel('hum')}" data-id="hum" transform="translate(${o.hum.x}, ${o.hum.y})">
+      <rect class="obj-frame" width="96" height="40" rx="18" fill="var(--card)" stroke="var(--warning)" stroke-width="1.6"/>
+      <text x="48" y="18" fill="var(--warning)" font-size="9" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">08 ISOLATOR</text>
+      <text x="48" y="31" fill="var(--muted-foreground)" font-size="8" font-family="var(--font-mono)" text-anchor="middle">50Hz Hum Fix</text>
+    </g>` : ''}
+
+    <!-- 01 MUSE M-152 RC -->
+    <g class="obj-node ${sel('muse')}" data-id="muse" transform="translate(${o.muse.x}, ${o.muse.y})">
+      <!-- Handle -->
+      <path d="M 18 14 L 18 2 L 188 2 L 188 14" fill="none" stroke="#6b7280" stroke-width="5" stroke-linejoin="round"/>
+      <rect class="obj-frame" y="12" width="206" height="106" rx="8" fill="#18191d" stroke="#3f424e" stroke-width="1.8"/>
+      <!-- Top faceplate -->
+      <rect x="6" y="18" width="194" height="32" rx="4" fill="#23252c"/>
+      <circle cx="22" cy="34" r="9" fill="#c8cbd2" stroke="#666"/>
+      <rect x="42" y="27" width="8" height="14" rx="2" fill="#22c55e"/>
+      <text x="46" y="25" fill="#4ade80" font-size="6.5" font-family="var(--font-mono)" text-anchor="middle">AUX</text>
+      <rect x="60" y="28" width="102" height="12" rx="2" fill="#0d0e11" stroke="#3c3f4a"/>
+      <line x1="78" y1="30" x2="78" y2="38" stroke="#f59e0b" stroke-width="2"/>
+      <circle cx="182" cy="34" r="9" fill="#c8cbd2" stroke="#666"/>
+      <!-- Speaker grille -->
+      <rect x="10" y="56" width="82" height="54" rx="4" fill="#111216" stroke="#2c2e38"/>
+      <text x="51" y="86" fill="#a1a1aa" font-size="8.5" font-family="var(--font-mono)" text-anchor="middle">SPEAKER</text>
+      <!-- Cassette Door with live Smart Cassette OLED preview -->
+      <rect x="100" y="56" width="96" height="54" rx="5" fill="#101216" stroke="#8a8f9c" stroke-width="1.4"/>
+      ${o.cassette.enabled && o.oled.enabled
+        ? `<rect x="112" y="67" width="72" height="28" rx="3" fill="#05080c" stroke="#38bdf8" stroke-width="1.2"/>
+           <text x="148" y="79" fill="#ffffff" font-size="7.5" font-family="var(--font-mono)" text-anchor="middle">AIR KOCHI</text>
+           <text x="148" y="89" fill="#38bdf8" font-size="6.5" font-family="var(--font-mono)" text-anchor="middle">SMART TAPE</text>`
+        : `<rect x="114" y="70" width="68" height="20" rx="2" fill="#1c1e24" stroke="#3c3f4a"/>
+           <circle cx="132" cy="80" r="5" fill="#0f1014" stroke="#555"/><circle cx="164" cy="80" r="5" fill="#0f1014" stroke="#555"/>`
+      }
+      <text x="148" y="105" fill="#a1a1aa" font-size="7" font-family="var(--font-mono)" text-anchor="middle">MUSE M-152 RC</text>
+    </g>
+
+    <!-- 06 STEALTH BATTERY BAY + SMART CASSETTE -->
+    <g class="obj-node ${sel('cassette')} ${dis('cassette')}" data-id="cassette" transform="translate(${o.cassette.x}, ${o.cassette.y})">
+      <rect class="obj-frame" width="176" height="62" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.4" stroke-dasharray="4 2"/>
+      <rect x="7" y="7" width="20" height="14" rx="3" fill="var(--accent-surface)"/><text x="17" y="17" fill="var(--accent)" font-size="9" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">06</text>
+      <text x="33" y="17" fill="var(--foreground)" font-size="10" font-weight="700">Stealth Polish</text>
+      <text x="10" y="35" fill="var(--muted-foreground)" font-size="8.5" font-family="var(--font-mono)">• 6×C Battery Bay hideaway</text>
+      <text x="10" y="49" fill="var(--muted-foreground)" font-size="8.5" font-family="var(--font-mono)">• ${o.oled.enabled ? 'Smart Cassette OLED' : 'Zero-drill AUX/USB tail'}</text>
+    </g>
+
+    <!-- Wire badges rendered on top so they are never clipped -->
+    <g pointer-events="none">${wireBadges}</g>
+  `;
+
+  attachCanvasEvents();
+}
+
+function attachCanvasEvents() {
+  const svg = document.getElementById('workbenchSvg');
+  let drag = null;
+
+  svg.querySelectorAll('.obj-node').forEach(node => {
+    node.addEventListener('pointerdown', e => {
+      const id = node.getAttribute('data-id');
+      state.selectedObj = id;
+      const pt = svg.createSVGPoint();
+      pt.x = e.clientX; pt.y = e.clientY;
+      const ctm = svg.getScreenCTM().inverse();
+      const start = pt.matrixTransform(ctm);
+      drag = { id, startX: start.x, startY: start.y, origX: state.objects[id].x, origY: state.objects[id].y, moved: false };
+      node.setPointerCapture(e.pointerId);
+      renderInspector();
+      svg.querySelectorAll('.obj-node').forEach(n => n.classList.toggle('selected', n.getAttribute('data-id') === id));
+    });
+
+    node.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const pt = svg.createSVGPoint();
+      pt.x = e.clientX; pt.y = e.clientY;
+      const cur = pt.matrixTransform(svg.getScreenCTM().inverse());
+      const dx = cur.x - drag.startX;
+      const dy = cur.y - drag.startY;
+      if (Math.hypot(dx, dy) > 3) drag.moved = true;
+      state.objects[drag.id].x = Math.max(8, Math.min(540, Math.round(drag.origX + dx)));
+      state.objects[drag.id].y = Math.max(22, Math.min(240, Math.round(drag.origY + dy)));
+      renderCanvas();
+    });
+
+    node.addEventListener('pointerup', () => {
+      if (drag) {
+        if (drag.moved) saveState();
+        drag = null;
+      }
+    });
+  });
+}
+
+function renderInspector() {
+  const id = state.selectedObj;
+  const meta = OBJ_META[id];
+  const obj = state.objects[id];
+  const statusClass = meta.status === 'arrived' ? 'status-arrived' : meta.status === 'shipping' ? 'status-shipping' : 'status-optional';
+
+  const btnHtml = obj.locked
+    ? `<span class="pill">Core Required</span>`
+    : `<button class="toggle-obj-btn ${obj.enabled ? '' : 'is-off'}" onclick="toggleObject('${id}')">${obj.enabled ? '⏭️ Skip This Object' : '➕ Re-Enable Object'}</button>`;
+
+  document.getElementById('inspector').innerHTML = `
+    <div class="inspector-main">
+      <div class="inspector-title">
+        <span>[${meta.code}] ${meta.name}</span>
+        <span class="status-dot ${statusClass}">${meta.statusLabel}</span>
+      </div>
+      <div class="inspector-desc">${meta.desc}</div>
+      <div class="inspector-pins">${meta.pins}</div>
+    </div>
+    <div>${btnHtml}</div>
+  `;
+}
+
+/* ====== IKEA / LEGO VECTOR STEP ILLUSTRATIONS ====== */
+function getIkeaSvg(stepId) {
+  const o = state.objects;
+  if (stepId === 'solder') {
+    return `<svg viewBox="0 0 640 225" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+        </marker>
+      </defs>
+      <!-- Panel 1: Breadboard Jig -->
+      <text x="16" y="22" fill="var(--primary)" font-size="11" font-weight="800" font-family="var(--font-mono)">① BREADBOARD ALIGNMENT JIG</text>
+      <rect x="16" y="138" width="185" height="58" rx="6" fill="var(--secondary)" stroke="var(--border)" stroke-width="1.6"/>
+      <text x="108" y="175" fill="var(--muted-foreground)" font-size="10" font-family="var(--font-mono)" text-anchor="middle">BREADBOARD</text>
+      <!-- Header pins -->
+      ${[0,1,2,3,4,5].map(i => `<line x1="${52+i*22}" y1="108" x2="${52+i*22}" y2="152" stroke="#9ca3af" stroke-width="3"/><rect x="${46+i*22}" y="128" width="12" height="10" rx="1" fill="#18181b"/>`).join('')}
+      <!-- PCM5102A dropping on top -->
+      <rect x="38" y="80" width="142" height="28" rx="4" fill="#3b1d5a" stroke="var(--chart-4)" stroke-width="1.6"/>
+      <text x="109" y="98" fill="#f3e8ff" font-size="10" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">PCM5102A DAC</text>
+      <path d="M 109 42 L 109 70" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#arr)"/>
+      <text x="109" y="36" fill="var(--accent)" font-size="9.5" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">DROP STRAIGHT ON</text>
+
+      <!-- Panel 2: Good vs Bad Joint Loupe -->
+      <line x1="222" y1="16" x2="222" y2="210" stroke="var(--border)" stroke-dasharray="4 4"/>
+      <text x="240" y="22" fill="var(--primary)" font-size="11" font-weight="800" font-family="var(--font-mono)">② 340°C VOLCANO JOINT</text>
+      <!-- Good -->
+      <rect x="240" y="124" width="84" height="12" rx="2" fill="#3b1d5a"/>
+      <rect x="278" y="72" width="8" height="52" fill="#9ca3af"/>
+      <path d="M 264 124 Q 278 122 278 96 L 286 96 Q 286 122 300 124 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="0.8"/>
+      <circle cx="282" cy="176" r="14" fill="rgba(34,197,94,0.18)" stroke="var(--success)" stroke-width="2"/>
+      <text x="282" y="181" fill="var(--success)" font-size="14" font-weight="800" text-anchor="middle">✓</text>
+      <text x="282" y="205" fill="var(--success)" font-size="9.5" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">SHINY VOLCANO</text>
+      <!-- Bad -->
+      <rect x="342" y="124" width="84" height="12" rx="2" fill="#3b1d5a"/>
+      <rect x="380" y="72" width="8" height="52" fill="#9ca3af"/>
+      <circle cx="384" cy="108" r="15" fill="#94a3b8" stroke="#64748b" stroke-width="0.8"/>
+      <circle cx="384" cy="176" r="14" fill="var(--destructive-surface)" stroke="var(--destructive)" stroke-width="2"/>
+      <text x="384" y="181" fill="var(--destructive)" font-size="13" font-weight="800" text-anchor="middle">✕</text>
+      <text x="384" y="205" fill="var(--destructive)" font-size="9.5" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">COLD BALL</text>
+
+      <!-- Panel 3: Critical SCK -> GND -->
+      <line x1="444" y1="16" x2="444" y2="210" stroke="var(--border)" stroke-dasharray="4 4"/>
+      <text x="460" y="22" fill="var(--warning)" font-size="11" font-weight="800" font-family="var(--font-mono)">③ CRITICAL BRIDGE</text>
+      <rect x="460" y="48" width="164" height="114" rx="8" fill="#2a1a38" stroke="#f59e0b" stroke-width="1.8"/>
+      ${['VIN','GND','SCK','DIN','BCK','LCK'].map((lbl,i) => `
+        <circle cx="${480+i*25}" cy="84" r="6" fill="#0d0e11" stroke="${(lbl==='GND'||lbl==='SCK')?'#fbbf24':'#d8b4fe'}" stroke-width="2"/>
+        <text x="${480+i*25}" y="106" fill="${(lbl==='GND'||lbl==='SCK')?'#fbbf24':'#e9d5ff'}" font-size="8.5" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">${lbl}</text>
+      `).join('')}
+      <!-- Bridge arc -->
+      <path d="M 505 76 Q 517.5 55 530 76" fill="none" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round"/>
+      <text x="542" y="142" fill="#fbbf24" font-size="10" font-weight="800" font-family="var(--font-mono)" text-anchor="middle">TIE SCK ↔ GND!</text>
+      <text x="542" y="186" fill="var(--muted-foreground)" font-size="9.5" text-anchor="middle">Without this bridge,</text>
+      <text x="542" y="200" fill="var(--muted-foreground)" font-size="9.5" text-anchor="middle">DAC outputs silence.</text>
+    </svg>`;
+  }
+
+  if (stepId === 'audio_bus') {
+    const rows = [
+      ['5V', 'VIN', '#ef4444'],
+      ['GND', 'GND + SCK', '#94a3b8'],
+      ['GPIO 4', 'DIN', '#f59e0b'],
+      ['GPIO 5', 'BCK', '#38bdf8'],
+      ['GPIO 6', 'LCK', '#22c55e']
+    ];
+    return `<svg viewBox="0 0 640 225" xmlns="http://www.w3.org/2000/svg">
+      <text x="18" y="22" fill="var(--primary)" font-size="11" font-weight="800" font-family="var(--font-mono)">6-WIRE MINIMUM VIABLE AUDIO BUS</text>
+      <!-- ESP32 -->
+      <rect x="20" y="38" width="165" height="168" rx="8" fill="var(--card)" stroke="var(--primary)" stroke-width="1.8"/>
+      <text x="102" y="58" fill="var(--foreground)" font-size="11" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">ESP32-S3 N16R8</text>
+      <!-- DAC -->
+      <rect x="285" y="38" width="150" height="168" rx="8" fill="#2a1a38" stroke="var(--chart-4)" stroke-width="1.8"/>
+      <text x="360" y="58" fill="#f3e8ff" font-size="11" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">PCM5102A DAC</text>
+      <!-- Wires -->
+      ${rows.map(([a,b,c], i) => {
+        const y = 84 + i*25;
+        return `
+          <text x="172" y="${y+3}" fill="${c}" font-size="10" font-weight="700" font-family="var(--font-mono)" text-anchor="end">${a}</text>
+          <circle cx="185" cy="${y}" r="4.5" fill="${c}"/>
+          <line x1="189" y1="${y}" x2="281" y2="${y}" stroke="${c}" stroke-width="2.8"/>
+          <circle cx="285" cy="${y}" r="4.5" fill="${c}"/>
+          <text x="296" y="${y+3}" fill="${c}" font-size="10" font-weight="700" font-family="var(--font-mono)">${b}</text>
+        `;
+      }).join('')}
+      <!-- AUX to Muse -->
+      <path d="M 435 122 L 505 122" stroke="var(--success)" stroke-width="4" stroke-dasharray="6 4"/>
+      <text x="470" y="112" fill="var(--success)" font-size="9.5" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">3.5mm</text>
+      <rect x="505" y="64" width="118" height="114" rx="8" fill="#18191d" stroke="#22c55e" stroke-width="1.8"/>
+      <text x="564" y="92" fill="#f4f4f5" font-size="11" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">MUSE M-152</text>
+      <rect x="526" y="106" width="76" height="24" rx="4" fill="rgba(34,197,94,0.18)" stroke="#22c55e"/>
+      <text x="564" y="122" fill="#4ade80" font-size="10" font-weight="800" font-family="var(--font-mono)" text-anchor="middle">AUX-IN ↑</text>
+      <text x="564" y="156" fill="#a1a1aa" font-size="9" font-family="var(--font-mono)" text-anchor="middle">Flip switch UP</text>
+    </svg>`;
+  }
+
+  if (stepId === 'knob') {
+    const rows = [
+      ['+', '3V3', '#ef4444'],
+      ['GND', 'GND', '#94a3b8'],
+      ['CLK', 'GPIO 10', '#c084fc'],
+      ['DT', 'GPIO 11', '#38bdf8'],
+      ['SW', 'GPIO 12', '#22c55e']
+    ];
+    return `<svg viewBox="0 0 640 225" xmlns="http://www.w3.org/2000/svg">
+      <text x="18" y="22" fill="var(--chart-4)" font-size="11" font-weight="800" font-family="var(--font-mono)">KY-040 PHYSICAL STATION DIAL (5 WIRES)</text>
+      <rect x="26" y="44" width="170" height="156" rx="8" fill="var(--card)" stroke="var(--chart-4)" stroke-width="1.8"/>
+      <circle cx="92" cy="116" r="36" fill="var(--secondary)" stroke="var(--foreground)" stroke-width="2.5"/>
+      <line x1="92" y1="116" x2="112" y2="90" stroke="var(--primary)" stroke-width="3.5" stroke-linecap="round"/>
+      <text x="92" y="176" fill="var(--muted-foreground)" font-size="9.5" font-family="var(--font-mono)" text-anchor="middle">TURN=TUNE • PUSH=MUTE</text>
+      <rect x="330" y="44" width="160" height="156" rx="8" fill="var(--card)" stroke="var(--primary)" stroke-width="1.8"/>
+      <text x="410" y="64" fill="var(--foreground)" font-size="11" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">ESP32-S3</text>
+      ${rows.map(([a,b,c], i) => {
+        const y = 84 + i*24;
+        return `
+          <text x="186" y="${y+3}" fill="${c}" font-size="10" font-weight="700" font-family="var(--font-mono)" text-anchor="end">${a}</text>
+          <line x1="196" y1="${y}" x2="330" y2="${y}" stroke="${c}" stroke-width="2.6"/>
+          <text x="342" y="${y+3}" fill="${c}" font-size="10" font-weight="700" font-family="var(--font-mono)">${b}</text>
+        `;
+      }).join('')}
+      <rect x="512" y="62" width="112" height="118" rx="8" fill="var(--secondary)" stroke="var(--border)"/>
+      <text x="568" y="88" fill="var(--foreground)" font-size="10" font-weight="700" text-anchor="middle">Controls</text>
+      <text x="568" y="112" fill="var(--muted-foreground)" font-size="9.5" text-anchor="middle">↻ Next station</text>
+      <text x="568" y="132" fill="var(--muted-foreground)" font-size="9.5" text-anchor="middle">↺ Prev station</text>
+      <text x="568" y="152" fill="var(--muted-foreground)" font-size="9.5" text-anchor="middle">⬇ Press: Mute</text>
+    </svg>`;
+  }
+
+  if (stepId === 'oled') {
+    const rows = [
+      ['1. GND', 'GND', '#94a3b8'],
+      ['2. VCC', '3V3', '#ef4444'],
+      ['3. SCL', 'GPIO 9', '#f59e0b'],
+      ['4. SDA', 'GPIO 8', '#38bdf8']
+    ];
+    return `<svg viewBox="0 0 640 225" xmlns="http://www.w3.org/2000/svg">
+      <text x="18" y="22" fill="var(--chart-2)" font-size="11" font-weight="800" font-family="var(--font-mono)">0.96" WHITE OLED — CHECK PIN ORDER FIRST!</text>
+      <rect x="24" y="44" width="176" height="156" rx="8" fill="#0d2137" stroke="#38bdf8" stroke-width="1.8"/>
+      <rect x="42" y="88" width="140" height="84" rx="4" fill="#05070a" stroke="#fff" stroke-width="1.2"/>
+      <text x="112" y="118" fill="#ffffff" font-size="12" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">RADIO MATTOLI</text>
+      <text x="112" y="138" fill="#ffffff" font-size="10" font-family="var(--font-mono)" text-anchor="middle">90.4 FM WAYANAD</text>
+      <text x="112" y="158" fill="#38bdf8" font-size="9" font-family="var(--font-mono)" text-anchor="middle">███ 320k MP3</text>
+      <rect x="44" y="54" width="136" height="22" rx="4" fill="rgba(239,68,68,0.2)" stroke="#f87171"/>
+      <text x="112" y="69" fill="#fca5a5" font-size="9.5" font-weight="800" font-family="var(--font-mono)" text-anchor="middle">GND · VCC · SCL · SDA</text>
+      <rect x="380" y="44" width="230" height="156" rx="8" fill="var(--card)" stroke="var(--primary)" stroke-width="1.8"/>
+      <text x="495" y="66" fill="var(--foreground)" font-size="11" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">ESP32-S3 N16R8</text>
+      ${rows.map(([a,b,c], i) => {
+        const y = 92 + i*26;
+        return `
+          <text x="215" y="${y+3}" fill="${c}" font-size="10" font-weight="700" font-family="var(--font-mono)">${a}</text>
+          <line x1="274" y1="${y}" x2="380" y2="${y}" stroke="${c}" stroke-width="2.8"/>
+          <text x="394" y="${y+3}" fill="${c}" font-size="10.5" font-weight="700" font-family="var(--font-mono)">${b}</text>
+        `;
+      }).join('')}
+    </svg>`;
+  }
+
+  if (stepId === 'flash') {
+    return `<svg viewBox="0 0 640 225" xmlns="http://www.w3.org/2000/svg">
+      <text x="18" y="22" fill="var(--primary)" font-size="11" font-weight="800" font-family="var(--font-mono)">ONE-TIME FLASH → STANDALONE FOREVER ON ICHWILL</text>
+      <!-- Box 1 -->
+      <rect x="18" y="44" width="182" height="152" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+      <text x="109" y="66" fill="var(--accent)" font-size="10.5" font-weight="800" font-family="var(--font-mono)" text-anchor="middle">① ARDUINO / PIO</text>
+      <text x="30" y="92" fill="var(--foreground)" font-size="10" font-family="var(--font-mono)">Board: ESP32S3 Dev</text>
+      <text x="30" y="112" fill="var(--foreground)" font-size="10" font-family="var(--font-mono)">Flash: 16MB (128Mb)</text>
+      <rect x="26" y="122" width="166" height="24" rx="4" fill="var(--warning-surface)" stroke="var(--warning)"/>
+      <text x="109" y="138" fill="var(--warning)" font-size="10" font-weight="800" font-family="var(--font-mono)" text-anchor="middle">PSRAM: OPI PSRAM ✓</text>
+      <text x="30" y="170" fill="var(--muted-foreground)" font-size="9.5" font-family="var(--font-mono)">Drop in myoptions.h</text>
+      <!-- Arrow -->
+      <text x="215" y="125" fill="var(--primary)" font-size="18" font-weight="800">→</text>
+      <!-- Box 2 -->
+      <rect x="234" y="44" width="182" height="152" rx="8" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+      <text x="325" y="66" fill="var(--success)" font-size="10.5" font-weight="800" font-family="var(--font-mono)" text-anchor="middle">② CAPTIVE PORTAL</text>
+      <text x="325" y="102" fill="var(--foreground)" font-size="10.5" font-weight="700" text-anchor="middle">Join ESP32 Wi-Fi AP</text>
+      <text x="325" y="124" fill="var(--muted-foreground)" font-size="10" text-anchor="middle">Enter IchWill password</text>
+      <text x="325" y="146" fill="var(--muted-foreground)" font-size="10" text-anchor="middle">Reboot (2 sec boot!)</text>
+      <text x="325" y="176" fill="var(--success)" font-size="9.5" font-family="var(--font-mono)" text-anchor="middle">Unplug laptop forever</text>
+      <!-- Arrow -->
+      <text x="431" y="125" fill="var(--primary)" font-size="18" font-weight="800">→</text>
+      <!-- Box 3 -->
+      <rect x="450" y="44" width="172" height="152" rx="8" fill="var(--card)" stroke="var(--primary)" stroke-width="1.8"/>
+      <text x="536" y="66" fill="var(--primary)" font-size="10.5" font-weight="800" font-family="var(--font-mono)" text-anchor="middle">③ UPLOAD 48 STATIONS</text>
+      <text x="536" y="100" fill="var(--foreground)" font-size="10" font-family="var(--font-mono)" text-anchor="middle">http://&lt;esp-ip&gt;</text>
+      <rect x="466" y="114" width="140" height="24" rx="4" fill="var(--accent-surface)" stroke="var(--accent)"/>
+      <text x="536" y="130" fill="var(--accent)" font-size="9.5" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">playlist.csv (48)</text>
+      <text x="536" y="164" fill="var(--muted-foreground)" font-size="9.5" text-anchor="middle">AIR Kochi • Mattoli 90.4</text>
+      <text x="536" y="179" fill="var(--muted-foreground)" font-size="9.5" text-anchor="middle">Benziger • Radio Paradise</text>
+    </svg>`;
+  }
+
+  if (stepId === 'stealth_bay') {
+    return `<svg viewBox="0 0 640 225" xmlns="http://www.w3.org/2000/svg">
+      <text x="18" y="22" fill="var(--primary)" font-size="11" font-weight="800" font-family="var(--font-mono)">REAR VIEW — STEALTH 6×C BATTERY COMPARTMENT FIT</text>
+      <!-- Rear Radio Outline -->
+      <rect x="20" y="36" width="380" height="170" rx="10" fill="#18191d" stroke="#3f424e" stroke-width="1.8"/>
+      <!-- Sealed 230V Zone -->
+      <rect x="34" y="48" width="352" height="54" rx="5" fill="rgba(239,68,68,0.16)" stroke="#f87171" stroke-dasharray="5 3"/>
+      <text x="210" y="72" fill="#fca5a5" font-size="10.5" font-weight="800" font-family="var(--font-mono)" text-anchor="middle">⚠ 230V AC SEALED ZONE — DO NOT OPEN</text>
+      <text x="210" y="89" fill="#d4d4d8" font-size="9" text-anchor="middle">Keep rear chassis screws untouched; use only the clip-off battery door below</text>
+      <!-- Open Battery Bay -->
+      <rect x="34" y="114" width="352" height="80" rx="6" fill="#0e1014" stroke="#22c55e" stroke-width="2"/>
+      <text x="44" y="129" fill="#4ade80" font-size="9" font-weight="700" font-family="var(--font-mono)">EMPTY 6×C BATTERY BAY (SAFE ISOLATED PLASTIC)</text>
+      <!-- Electrical tape over springs -->
+      <rect x="40" y="138" width="16" height="46" rx="2" fill="#eab308"/><text x="48" y="164" fill="#111" font-size="7" font-weight="800" transform="rotate(-90 48 164)" text-anchor="middle">TAPE</text>
+      <rect x="364" y="138" width="16" height="46" rx="2" fill="#eab308"/><text x="372" y="164" fill="#111" font-size="7" font-weight="800" transform="rotate(-90 372 164)" text-anchor="middle">TAPE</text>
+      <!-- ESP32 + DAC tucked inside -->
+      <rect x="74" y="140" width="126" height="42" rx="5" fill="#1f2128" stroke="#f59e0b" stroke-width="1.6"/>
+      <text x="137" y="165" fill="#f4f4f5" font-size="9.5" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">ESP32-S3 (Foam Tape)</text>
+      <rect x="220" y="142" width="122" height="38" rx="5" fill="#2a1a38" stroke="#c084fc" stroke-width="1.6"/>
+      <text x="281" y="165" fill="#f3e8ff" font-size="9.5" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">PCM5102A DAC</text>
+      <!-- Notch callout -->
+      <rect x="422" y="48" width="198" height="146" rx="8" fill="var(--card)" stroke="var(--border)"/>
+      <text x="521" y="72" fill="var(--accent)" font-size="10.5" font-weight="800" font-family="var(--font-mono)" text-anchor="middle">CLEAN CABLE EXIT</text>
+      <text x="436" y="98" fill="var(--foreground)" font-size="10">① Tape metal battery springs</text>
+      <text x="436" y="118" fill="var(--foreground)" font-size="10">② Mount boards on foam pads</text>
+      <text x="436" y="138" fill="var(--foreground)" font-size="10">③ 4 mm notch in clip-on lid</text>
+      <text x="436" y="158" fill="var(--foreground)" font-size="10">④ Short AUX → side AUX-IN</text>
+      <text x="436" y="178" fill="var(--success)" font-size="10" font-weight="700">✓ Looks 100% factory stock!</text>
+    </svg>`;
+  }
+
+  if (stepId === 'smart_cassette') {
+    return `<svg viewBox="0 0 640 225" xmlns="http://www.w3.org/2000/svg">
+      <text x="18" y="22" fill="var(--accent)" font-size="11" font-weight="800" font-family="var(--font-mono)">ZERO-DRILL "SMART CASSETTE" OLED MOD (IKEA EXPLODED VIEW)</text>
+      <!-- Cassette shell -->
+      <rect x="24" y="48" width="210" height="132" rx="9" fill="#1e2028" stroke="#6b7280" stroke-width="2"/>
+      <circle cx="36" cy="60" r="3" fill="#9ca3af"/><circle cx="222" cy="60" r="3" fill="#9ca3af"/>
+      <circle cx="36" cy="168" r="3" fill="#9ca3af"/><circle cx="222" cy="168" r="3" fill="#9ca3af"/>
+      <rect x="46" y="74" width="166" height="68" rx="5" fill="#090c10" stroke="#38bdf8" stroke-width="1.8"/>
+      <text x="129" y="102" fill="#ffffff" font-size="12" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">AIR KOCHI MAIN</text>
+      <text x="129" y="122" fill="#38bdf8" font-size="9.5" font-family="var(--font-mono)" text-anchor="middle">0.96" WHITE OLED INSIDE</text>
+      <text x="129" y="164" fill="#d4d4d8" font-size="9" font-family="var(--font-mono)" text-anchor="middle">HOLLOW CASSETTE SHELL</text>
+      <!-- Thin ribbon out top -->
+      <path d="M 129 48 C 129 30, 290 30, 290 78" fill="none" stroke="var(--chart-2)" stroke-width="2.6" stroke-dasharray="4 2"/>
+      <text x="244" y="34" fill="var(--chart-2)" font-size="9" font-weight="700" font-family="var(--font-mono)">4-wire flat ribbon</text>
+      <!-- Arrow into Muse Tape Window -->
+      <text x="255" y="120" fill="var(--primary)" font-size="22" font-weight="800">→</text>
+      <rect x="300" y="48" width="316" height="148" rx="9" fill="#16181d" stroke="#3f424e" stroke-width="1.8"/>
+      <text x="458" y="72" fill="#f4f4f5" font-size="11" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">MUSE M-152 RC FRONT TAPE DOOR</text>
+      <rect x="342" y="88" width="232" height="78" rx="6" fill="#0c0e12" stroke="#8a8f9c" stroke-width="1.8"/>
+      <rect x="380" y="102" width="156" height="46" rx="4" fill="#04070b" stroke="#38bdf8" stroke-width="1.4"/>
+      <text x="458" y="122" fill="#ffffff" font-size="11" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">AIR KOCHI MAIN</text>
+      <text x="458" y="138" fill="#38bdf8" font-size="8.5" font-family="var(--font-mono)" text-anchor="middle">LIVE STREAM • KERALA</text>
+      <text x="458" y="184" fill="#4ade80" font-size="9.5" font-family="var(--font-mono)" text-anchor="middle">✓ Pop out anytime to play real tapes!</text>
+    </svg>`;
+  }
+
+  // hum_fix
+  return `<svg viewBox="0 0 640 225" xmlns="http://www.w3.org/2000/svg">
+    <text x="18" y="22" fill="var(--warning)" font-size="11" font-weight="800" font-family="var(--font-mono)">50 HZ GROUND-LOOP HUM ELIMINATOR</text>
+    <rect x="26" y="76" width="140" height="74" rx="8" fill="#2a1a38" stroke="var(--chart-4)" stroke-width="1.6"/>
+    <text x="96" y="117" fill="#f3e8ff" font-size="11" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">PCM5102A OUT</text>
+    <line x1="166" y1="113" x2="240" y2="113" stroke="var(--warning)" stroke-width="3"/>
+    <rect x="240" y="76" width="160" height="74" rx="28" fill="var(--card)" stroke="var(--warning)" stroke-width="2"/>
+    <text x="320" y="108" fill="var(--warning)" font-size="10.5" font-weight="800" font-family="var(--font-mono)" text-anchor="middle">ISOLATOR (€7)</text>
+    <text x="320" y="126" fill="var(--muted-foreground)" font-size="9" font-family="var(--font-mono)" text-anchor="middle">1:1 Audio Transformer</text>
+    <line x1="400" y1="113" x2="474" y2="113" stroke="var(--success)" stroke-width="3"/>
+    <rect x="474" y="76" width="140" height="74" rx="8" fill="#18191d" stroke="var(--success)" stroke-width="1.6"/>
+    <text x="544" y="117" fill="var(--success)" font-size="11" font-weight="700" font-family="var(--font-mono)" text-anchor="middle">MUSE AUX-IN</text>
+  </svg>`;
+}
+
+function renderPlaybook() {
+  const steps = getSteps();
+  ensureValidActiveStep();
+
+  const rail = document.getElementById('stepRail');
+  rail.innerHTML = steps.map((s, idx) => {
+    const isDone = !!state.doneSteps[s.id];
+    const isSkip = !!state.skippedSteps[s.id];
+    const isAct = state.activeStepId === s.id;
+    return `
+      <button class="step-item ${isAct ? 'active' : ''} ${isDone ? 'done' : ''} ${isSkip ? 'skipped' : ''}" onclick="selectStep('${s.id}')">
+        <span class="step-num">${isDone ? '✓' : idx + 1}</span>
+        <span class="step-meta">
+          <span class="step-name">${s.title}</span>
+          <span class="step-sub">${s.mins} min ${s.skippable ? '• skippable' : '• required'}</span>
+        </span>
+      </button>
+    `;
+  }).join('');
+
+  const curIdx = steps.findIndex(s => s.id === state.activeStepId);
+  const step = steps[curIdx];
+  const isDone = !!state.doneSteps[step.id];
+
+  document.getElementById('stepViewer').innerHTML = `
+    <div class="step-header">
+      <div class="step-title-wrap">
+        <span class="step-big-num">${String(curIdx + 1).padStart(2, '0')}</span>
+        <div>
+          <h2>${step.title}</h2>
+          <div class="step-tags">Est. ${step.mins} min &bull; ${step.skippable ? 'Optional / Skippable' : 'Core Required Step'}</div>
+        </div>
+      </div>
+      <div class="step-actions">
+        ${step.skippable ? `<button class="btn btn-warn" onclick="skipCurrentStep('${step.id}')">⏭️ Skip This Step</button>` : ''}
+        <button class="btn ${isDone ? '' : 'btn-primary'}" onclick="toggleStepDone('${step.id}')">${isDone ? '↺ Mark Undone' : '✓ Mark Step Done'}</button>
+      </div>
+    </div>
+
+    <div class="ikea-frame">${getIkeaSvg(step.id)}</div>
+
+    <div class="parts-strip">
+      ${step.parts.map(p => `<span class="part-chip">⬡ ${p}</span>`).join('')}
+    </div>
+
+    <ol class="checklist">
+      ${step.bullets.map(b => `<li>${b}</li>`).join('')}
+    </ol>
+
+    ${step.code ? `<div class="code-box">${step.code.replace(/</g, '&lt;')}</div>` : ''}
+
+    <div class="callout ${step.callout.type === 'info' ? 'info' : step.callout.type === 'danger' ? 'danger' : ''}">
+      ${step.callout.text}
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn" ${curIdx === 0 ? 'disabled style="opacity:0.4;cursor:default"' : `onclick="selectStep('${steps[curIdx-1]?.id}')"`}>← Previous</button>
+      <span style="font-family:var(--font-mono);font-size:11px;color:var(--muted-foreground);">Step ${curIdx + 1} of ${steps.length}</span>
+      <button class="btn" ${curIdx >= steps.length - 1 ? 'disabled style="opacity:0.4;cursor:default"' : `onclick="selectStep('${steps[curIdx+1]?.id}')"`}>Next Step →</button>
+    </div>
+  `;
+}
+
+function selectStep(id) {
+  state.activeStepId = id;
+  saveState();
+  renderPlaybook();
+}
+
+function renderStats() {
+  const steps = getSteps();
+  const totalMins = steps.reduce((a, s) => a + (state.doneSteps[s.id] ? 0 : s.mins), 0);
+  const doneCount = steps.filter(s => state.doneSteps[s.id]).length;
+  const wires = 6 + (state.objects.knob.enabled ? 5 : 0) + (state.objects.oled.enabled ? 4 : 0);
+
+  document.getElementById('statsStrip').innerHTML = `
+    <span class="pill">Steps: <strong>${doneCount}/${steps.length}</strong></span>
+    <span class="pill">Wires: <strong>${wires}</strong></span>
+    <span class="pill">Remaining: <strong>~${totalMins} min</strong></span>
+  `;
+
+  document.getElementById('progressFill').style.width = `${steps.length ? Math.round((doneCount / steps.length) * 100) : 0}%`;
+
+  document.querySelectorAll('.mode-btn[data-mode]').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-mode') === state.mode);
+  });
+}
+
+function renderAll() {
+  renderStats();
+  renderCanvas();
+  renderInspector();
+  renderPlaybook();
+}
+
+renderAll();
+</script>
+</body>
+</html>
