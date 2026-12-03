@@ -12,6 +12,7 @@
 | `wrist_hub/` | Always-on Linux user daemon (`wrist-hub.service`) bridging Watch BLE/AVRCP ↔ TCL 55T8A TV, GNOME/Wayland laptop, T3 Code, Zulip, and local Whisper voice notes |
 | `watch_mods/` | Safe `466×466` watchface builders (`build_hhgg_bin.py`, `render_hhgg_art.py`), firmware recon (`fw_recon.py`, `ats3085_firmware_map.html`), and BLE sniffers |
 | `biometrics/` | Sleep & 24h watch telemetry datasets (`data/`) and interactive HTML trend charts (`reports/`) |
+| `front_room/` | Phase 1 HomeOS 15.6" front-room display (Calendar, Shopping List, live Dossenheim Nord RNV Line 5 trams; Brain = Acer Aspire 7 `LAPTOP-AUJ7GHQJ`) |
 | `cassette_radio/` | Retro radio/cassette player DIY for Kerala FM & global community internet radio (€100 budget, standalone Wi-Fi streamer) |
 | `tv/` | TCL 55T8A viewing rules & watchlist (`watchlist.md`) and ADB screen/input helper (`tv_adb.py`) |
 | `docs/` | Apartment layout (`wohnung4-plan.jpg`) and long-term HomeOS architecture (`HOMEOS_TECHNICAL_BLUEPRINT.md`) |
@@ -22,7 +23,8 @@
 2. **Never scrape private cloud backends or bypass DRM / unauthorized streams:** Do not scrape Titan/Fastrack private servers, and never open or automate unauthorized third-party streaming sites on the TV.
 3. **Never copy secrets into Git:** Keep TLS keys, ADB keys, VPN credentials, and Zulip tokens strictly in `~/.local/share/tcl-tv-control/`, `~/.config/wrist-hub/`, or `~/.zuliprc`.
 4. **Leave WirePlumber guard intact:** Do **not** alter `~/.config/wireplumber/wireplumber.conf.d/51-ft-watch-priority.lua` (prevents the watch's BT speaker from stealing laptop audio).
-5. **Respect viewing rules:** For cricket/sports on TV, live official match video only — **never** scoreboard + commentary streams (`tv/watchlist.md`).
+5. **Keep work & personal machines separate:** `govind-ThinkPad-T14-Gen-4` is Govind's **work laptop** — never store personal backups there, and target permanent HomeOS server workloads at **`LAPTOP-AUJ7GHQJ`** (Acer Aspire 7, once on Linux).
+6. **Respect viewing rules:** For cricket/sports on TV, live official match video only — **never** scoreboard + commentary streams (`tv/watchlist.md`).
 
 ## 3. Live Services & Common Operations
 

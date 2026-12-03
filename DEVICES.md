@@ -1,6 +1,6 @@
 # DEVICES.md — Habernthal Apartment & Hardware Registry
 
-Consolidated from all active Habernthal / home-IoT threads as of **2026-12-01**. Keep this file updated whenever an IP, MAC, service, or device changes.
+Consolidated from all active Habernthal / home-IoT threads (updated **2026-12-03**). Keep this file updated whenever an IP, MAC, service, or device changes.
 
 ---
 
@@ -23,8 +23,8 @@ Consolidated from all active Habernthal / home-IoT threads as of **2026-12-01**.
 
 | Device | Network / ID | Key Details & Control Path |
 | :--- | :--- | :--- |
-| **Linux Workstation (this host)** | Wired `192.168.0.x` + Wi-Fi `wlp0s20f3` (`IchWill`) | Ubuntu + GNOME/Wayland, Intel Raptor Lake PCH CNVi. Displays: `eDP-1`, `DP-1` (`LG 23MB35`), `HDMI-1` (`Acer RS242Y`). Auto-suspend disabled. Hosts `wrist-hub.service`, `tvctl`, and T3 Code. |
-| **Windows Laptop (`LAPTOP-AUJ7GHQJ`)** | IP `192.168.0.31`, MAC `b0:7d:64:f1:80:47` | Linked T3 environment `122f01eb-345e-4730-bd0e-ac576b8dc4da` (port `3773`, `approval-required`). Note: Wi-Fi Wake-on-LAN does **not** wake it from full shutdown. |
+| **ThinkPad T14 Gen 4 (`govind-ThinkPad-T14-Gen-4`, WORK LAPTOP)** | Wired `192.168.0.x` + Wi-Fi `wlp0s20f3` (`IchWill`) | **Work laptop** (Ubuntu + GNOME/Wayland, Intel Raptor Lake PCH CNVi). Displays: `eDP-1`, `DP-1` (`LG 23MB35`), `HDMI-1` (`Acer RS242Y`). Temporarily hosts `wrist-hub.service` and `tvctl`. **Do NOT store personal backups or permanent HomeOS server workloads here.** |
+| **Acer Aspire 7 (`LAPTOP-AUJ7GHQJ`, PERSONAL — CHOSEN HOMEOS BRAIN)** | IP `192.168.0.31`, MAC `b0:7d:64:f1:80:47` | **Personal laptop & designated 24/7 HomeOS Core Brain** (replaces €195 N100 / Pi 5). Model `A715-42G-R0DS` (Feb 2021): **AMD Ryzen 5 5500U** (6c/12t), **NVIDIA GTX 1650 (4 GB CUDA)**, **512 GB NVMe SSD**, **8 GB DDR4** (2 slots, upgradable to 32 GB), **Intel AX200NGW** (Wi-Fi 6 + BT 5.1), **Gigabit Ethernet**, **HDMI 2.0**, 3× USB-A + USB-C. Linked T3 env `122f01eb-345e-4730-bd0e-ac576b8dc4da` (port `3773`, `approval-required`, expires Dec 24, 2026). **Pending migration:** back up personal files to a temporary `exFAT` `ASPIRE_BACKUP` partition on its own 512 GB NVMe → wipe Windows → install minimal Linux (Ubuntu 24.04 LTS / Debian) → restore & reclaim partition. *(Note: Wi-Fi WoL won't wake it from full shutdown; use Ethernet + always-on Linux once migrated.)* |
 | **Pixel 10a** | IP `192.168.0.226` | Primary Android phone on `IchWill` (plus an iPhone and second Pixel on LAN). |
 
 ---
@@ -66,6 +66,12 @@ Consolidated from all active Habernthal / home-IoT threads as of **2026-12-01**.
 ### Retro Cassette Radio (Kerala FM / Global Streams — Active DIY)
 - **Status:** In progress (`cassette_radio/README.md`, interactive LEGO/IKEA living manual at `cassette_radio/manual/index.html`) — **Muse M-152 RC** (black, AC 230V~50Hz 10W / DC 9V 6×C-cell bay), 3.5 mm AUX cable, & 60W soldering iron arrived; **2× Zylotec ESP32-S3-DevKitC-1 N16R8** (`B0H1CSYN8N`) arriving Saturday Dec 5, 2026 (1 for radio, 1 reserved for Fastrack smartwatch BLE range-extender bridge); remaining parts (PCM5102A DAC, KY-040, 0.96" White OLED, breadboard/wires) en route.
 - **Target:** Standalone **ESP32-S3 N16R8 + PCM5102A I2S DAC** (`ehRadio`/`yoRadio`) on `IchWill` 2.4 GHz Wi-Fi feeding the Muse M-152 RC via 3.5 mm AUX-IN (stealth 6×C battery-bay fit + zero-drill "Smart Cassette" OLED); **48 ESP32-ready streams** (Kerala terrestrial community FM, Akashvani HLS, Malayali diaspora, global & Heidelberg) deep-verified live.
+
+### Front-Room 15.6" Launchpad & Live Tram Feed (HomeOS Phase 1 — Planned)
+- **Status:** Architecture & data feed verified (`front_room/README.md`).
+- **Brain:** **`LAPTOP-AUJ7GHQJ`** (Acer Aspire 7, once migrated to Linux).
+- **Glass:** Planned 15.6" FHD Matte IPS VESA 75×75 display (UPERFECT touch ~€105–€139 or non-touch ~€70–€95; use short `M4×4 mm` screws).
+- **Live Transit Stop:** **Dossenheim, Nord** (`DHID: de:08226:5742`, RNV Line 5 `G1` → Heidelberg Bismarckplatz/Mannheim, `G2` → Weinheim) via open unauthenticated VRN EFA `RapidJSON` endpoint (`https://trias.vrn.de/vrn/XML_DM_REQUEST`).
 
 ### Canon TS3400 Printer
 - **Network:** Wi-Fi on `IchWill` (`ipp://c0B307500000.local:631/ipp/print`).

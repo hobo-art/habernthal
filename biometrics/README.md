@@ -8,6 +8,8 @@ Dedicated workspace for Fastrack `FT_A2900_6603` overnight sleep analysis, dayti
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Nov 29 → Nov 30, 2026** | `~23:55–06:46` | `6h 51m` | `66.8 bpm` | `34.1 / 100` | — | `22` | `data/sleep_biometrics_7h.json`, `reports/sleep_biometrics_7h.html` |
 | **Nov 30 → Dec 1, 2026** | `22:50–08:01` | `9h 11m` | `63.9 bpm` (`55` @ `06:01`, brief `99` arousal @ `06:31`) | `28.4 / 100` (`12` @ `05:50`, 40% `<25`) | `97.7%` (`96–99%`, zero `<96%`) | `0` | `data/sleep_2026_12_01.json`, `reports/sleep_2026_12_01_chart.html` |
+| **Dec 1 → Dec 2, 2026** | `22:39–00:59` *(partial; unworn `00:51–08:30`)* | `2h 20m` *(native: 32m D · 89m L · 19m REM)* | `70.6 bpm` (`58` @ `22:49`, `85` REM peak @ `23:49`) | `38.6 / 100` (`20` @ `22:50`, peak `72` @ `00:20`, 7% `<25`) | `97.2%` (`96–99%`, zero `<96%`) | `0` | `data/sleep_2026_12_02.json`, `reports/daily_2026_12_02.html` |
+| **Dec 2 → Dec 3, 2026** | `22:39–07:10` *(+`07:11–08:19` quiet rest)* | `8h 31m` *(native: 82m D · 356m L · 73m REM · 0m Aw)* | `63.5 bpm` (`52` @ `06:50`, `53` trough `05:20–05:41`, brief `98` stir @ `23:11`) | `28.4 / 100` (`17` @ `02:50`, peak `43` @ `22:50`, 39% `<25`) | `97.5%` (`96–99%`, zero `<96%`) | `0` | `data/sleep_2026_12_03.json`, `reports/daily_2026_12_03.html` |
 
 ## Safe Pull Workflow (Important!)
 

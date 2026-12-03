@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground, #e5e7eb);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 560px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .card {
+    background: var(--card, rgba(255,255,255,0.04));
+    border: 1px solid var(--border, rgba(255,255,255,0.1));
+    border-radius: var(--radius, 10px);
+    padding: 12px 14px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted-foreground, #9ca3af);
+    margin-bottom: 4px;
+  }
+  .kpi-val {
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--foreground, #f3f4f6);
+  }
+  .kpi-unit {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted-foreground, #9ca3af);
+  }
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--muted-foreground, #9ca3af);
+    margin-top: 3px;
+  }
+  .tag-good { color: var(--success, #22c55e); font-weight: 600; }
+  .tag-warn { color: var(--warning, #f59e0b); font-weight: 600; }
+  .tag-info { color: var(--info, #38bdf8); font-weight: 600; }
+  .chart-card {
+    background: var(--card, rgba(255,255,255,0.04));
+    border: 1px solid var(--border, rgba(255,255,255,0.1));
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+  }
+  .chart-hdr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .chart-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--foreground, #f3f4f6);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--muted-foreground, #9ca3af);
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .swatch {
+    width: 10px;
+    height: 8px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .svg-box {
+    position: relative;
+    width: 100%;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: var(--popover, #111827);
+    color: var(--popover-foreground, #f9fafb);
+    border: 1px solid var(--border, rgba(255,255,255,0.18));
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+    opacity: 0;
+    transition: opacity 0.1s ease;
+    white-space: nowrap;
+    z-index: 10;
+  }
+  .hourly-bars {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 6px;
+    align-items: end;
+    height: 88px;
+    padding-top: 14px;
+    margin-bottom: 12px;
+  }
+  .hbar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .hbar-val {
+    font-size: 9.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted-foreground, #9ca3af);
+  }
+  .hbar {
+    width: 100%;
+    max-width: 44px;
+    border-radius: 4px 4px 2px 2px;
+    min-height: 2px;
+  }
+  .hbar-lbl {
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted-foreground, #9ca3af);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  th {
+    text-align: left;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted-foreground, #9ca3af);
+    border-bottom: 1px solid var(--border, rgba(255,255,255,0.12));
+    padding: 6px 6px 7px 0;
+    font-weight: 600;
+  }
+  td {
+    padding: 7px 6px 7px 0;
+    border-bottom: 1px solid var(--border, rgba(255,255,255,0.07));
+    color: var(--foreground, #e5e7eb);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  .muted { color: var(--muted-foreground, #9ca3af); }
+  .pill {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 99px;
+    font-size: 10px;
+    font-weight: 600;
+    background: var(--secondary, rgba(255,255,255,0.08));
+    color: var(--muted-foreground, #9ca3af);
+    margin-left: 4px;
+  }
+  .foot-note {
+    font-size: 11px;
+    color: var(--muted-foreground, #9ca3af);
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+  code {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 10.5px;
+    background: var(--code-background, rgba(255,255,255,0.06));
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kpi-grid">
+    <div class="card">
+      <div class="kpi-label">Daytime Steps</div>
+      <div class="kpi-val">9,104</div>
+      <div class="kpi-sub">6.38 km · 275 kcal · <span class="tag-good">Active</span></div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Daytime HR</div>
+      <div class="kpi-val">80.8 <span class="kpi-unit">bpm</span></div>
+      <div class="kpi-sub">Min 58 (@08:40) · Max 122</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Stress &amp; SpO₂</div>
+      <div class="kpi-val">36.4 <span class="kpi-unit">/100</span></div>
+      <div class="kpi-sub">Min 16 · SpO₂ <span class="tag-good">97.5%</span></div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Wear Coverage</div>
+      <div class="kpi-val">8h 31m</div>
+      <div class="kpi-sub">08:00–16:31 · <span class="tag-info">Off 16:32+</span></div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-hdr">
+      <div class="chart-title">Dec 1 Daytime Biometrics &amp; Movement Timeline (08:00 → 21:00 CET, Clock-Corrected)</div>
+      <div class="legend">
+        <span class="leg-item"><span class="dot" style="background:var(--chart-1, #f43f5e)"></span>HR (bpm)</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--chart-4, #6366f1);opacity:0.75"></span>Steps / 10m</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--chart-2, #38bdf8)"></span>Stress (0–70)</span>
+        <span class="leg-item"><span class="dot" style="background:var(--success, #22c55e)"></span>SpO₂ (%)</span>
+      </div>
+    </div>
+    <div class="svg-box" id="chartBox">
+      <svg id="timelineSvg" viewBox="0 0 700 374" style="height:374px;"></svg>
+      <div class="tooltip" id="tip"></div>
+    </div>
+    <div class="foot-note">
+      <strong>Data provenance:</strong> <code>08:00–09:51</code> &amp; <code>11:01–11:50</code> from watch flash (CET); <code>10:00–10:59</code> recovered from live <code>wrist-hub</code> BLE telemetry; <code>11:51–16:31</code> shifted <code>+7h</code> to correct the phone-app CST (UTC+8) clock offset after leaving home at <code>11:49</code>. Watch reconnected at <code>16:40:54</code> (clock resynced to CET) and stayed off-wrist through <code>21:50</code> (confirmed by 124 off-wrist sensor probes).
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-hdr">
+      <div class="chart-title">Daytime Phases &amp; Hourly Activity Distribution (08:00 → 21:00 CET)</div>
+      <div class="legend">
+        <span class="leg-item"><span class="swatch" style="background:var(--chart-4, #6366f1)"></span>High-step hour (&gt;1k)</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--chart-2, #38bdf8)"></span>Moderate</span>
+        <span class="leg-item"><span class="swatch" style="background:var(--success, #22c55e)"></span>Calm / seated</span>
+      </div>
+    </div>
+
+    <div class="hourly-bars" id="hourlyBars"></div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Phase (CET)</th>
+          <th>Pattern</th>
+          <th>Steps / Dist</th>
+          <th>HR Avg (range)</th>
+          <th>Stress (peak)</th>
+          <th>SpO₂</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>08:00–10:00</strong><br><span class="muted">Wake &amp; start</span></td>
+          <td>Gentle wake trough (58 bpm @ 08:40), first walk 08:45–09:00 (970 steps)</td>
+          <td>1,241<br><span class="muted">0.86 km · 36 kcal</span></td>
+          <td>74.0 bpm<br><span class="muted">58–99</span></td>
+          <td>34.3<br><span class="muted">min 16 · max 47</span></td>
+          <td>97.1%<br><span class="muted">96–99%</span></td>
+        </tr>
+        <tr>
+          <td><strong>10:00–12:00</strong><br><span class="muted">Peak morning</span></td>
+          <td>Sustained movement: 10:18–11:02 (2,186 steps) &amp; 11:18–11:53 (1,573 steps); left home 11:49</td>
+          <td>3,884<br><span class="muted">2.72 km · 105 kcal</span></td>
+          <td>84.9 bpm<br><span class="muted">69–99</span></td>
+          <td>38.6<br><span class="muted">max 50 (@10:20)</span></td>
+          <td>97.4%<br><span class="muted">96–99%</span></td>
+        </tr>
+        <tr>
+          <td><strong>12:00–14:00</strong><br><span class="muted">Midday outings</span></td>
+          <td>Four crisp walks (12:16, 12:35, 13:13, 13:23) up to ~86 spm &amp; 112 bpm</td>
+          <td>3,051<br><span class="muted">2.15 km · 100 kcal</span></td>
+          <td>86.0 bpm<br><span class="muted">67–112</span></td>
+          <td>38.9<br><span class="muted">max 60 (@13:40)</span></td>
+          <td>97.7%<br><span class="muted">96–99%</span></td>
+        </tr>
+        <tr>
+          <td><strong>14:00–15:57</strong><br><span class="muted">Afternoon calm</span></td>
+          <td>Nearly 2h seated recovery — HR settles (63–87 bpm), Stress dips to 24 @ 15:50</td>
+          <td>122<br><span class="muted">0.09 km · 10 kcal</span></td>
+          <td>76.2 bpm<br><span class="muted">63–87</span></td>
+          <td>34.7<br><span class="muted">min 24 (@15:50)</span></td>
+          <td>97.9%<br><span class="muted">96–99%</span></td>
+        </tr>
+        <tr>
+          <td><strong>15:58–16:31</strong><br><span class="muted">Return walk</span></td>
+          <td>Fastest bout of day: 15:58–16:05 (783 steps @ ~98 spm), HR spikes to 122, recovers to 69 by 16:20</td>
+          <td>806<br><span class="muted">0.57 km · 24 kcal</span></td>
+          <td>91.0 bpm<br><span class="muted">69–122</span></td>
+          <td>34.2<br><span class="muted">34–35</span></td>
+          <td>97.2%<br><span class="muted">96–98%</span></td>
+        </tr>
+        <tr>
+          <td><strong>16:32–21:00</strong><span class="pill">unworn</span></td>
+          <td>Home &amp; connected to laptop (16:40:54); watch resting off-wrist until 22:00</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+          <td class="muted">—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const D = {"total_min": 780.0, "leave_m": 230.0, "gap_start": 511.0, "gap_end": 780.0, "hr": [{"m": 0.0, "t": "08:00", "v": 62, "lo": 61, "hi": 63, "live": false}, {"m": 1.0, "t": "08:01", "v": 63, "lo": 63, "hi": 63, "live": false}, {"m": 10.0, "t": "08:10", "v": 71, "lo": 68, "hi": 74, "live": false}, {"m": 11.0, "t": "08:11", "v": 68, "lo": 68, "hi": 68, "live": false}, {"m": 20.0, "t": "08:20", "v": 72, "lo": 67, "hi": 78, "live": false}, {"m": 21.0, "t": "08:21", "v": 67, "lo": 67, "hi": 67, "live": false}, {"m": 30.0, "t": "08:30", "v": 64, "lo": 62, "hi": 66, "live": false}, {"m": 31.0, "t": "08:31", "v": 62, "lo": 62, "hi": 62, "live": false}, {"m": 39.0, "t": "08:39", "v": 60, "lo": 60, "hi": 60, "live": false}, {"m": 40.0, "t": "08:40", "v": 58, "lo": 58, "hi": 58, "live": false}, {"m": 41.0, "t": "08:41", "v": 58, "lo": 58, "hi": 58, "live": false}, {"m": 50.0, "t": "08:50", "v": 80, "lo": 78, "hi": 83, "live": false}, {"m": 51.0, "t": "08:51", "v": 83, "lo": 83, "hi": 83, "live": false}, {"m": 60.0, "t": "09:00", "v": 89, "lo": 89, "hi": 89, "live": false}, {"m": 61.0, "t": "09:01", "v": 89, "lo": 89, "hi": 89, "live": false}, {"m": 70.0, "t": "09:10", "v": 83, "lo": 81, "hi": 86, "live": false}, {"m": 71.0, "t": "09:11", "v": 86, "lo": 86, "hi": 86, "live": false}, {"m": 80.0, "t": "09:20", "v": 85, "lo": 85, "hi": 86, "live": false}, {"m": 81.0, "t": "09:21", "v": 86, "lo": 86, "hi": 86, "live": false}, {"m": 89.0, "t": "09:29", "v": 99, "lo": 99, "hi": 99, "live": false}, {"m": 90.0, "t": "09:30", "v": 75, "lo": 75, "hi": 75, "live": false}, {"m": 91.0, "t": "09:31", "v": 75, "lo": 75, "hi": 75, "live": false}, {"m": 100.0, "t": "09:40", "v": 73, "lo": 72, "hi": 74, "live": false}, {"m": 101.0, "t": "09:41", "v": 74, "lo": 74, "hi": 74, "live": false}, {"m": 110.0, "t": "09:50", "v": 75, "lo": 73, "hi": 78, "live": false}, {"m": 111.0, "t": "09:51", "v": 73, "lo": 73, "hi": 73, "live": false}, {"m": 120.0, "t": "10:00", "v": 76, "lo": 76, "hi": 76, "live": true}, {"m": 130.0, "t": "10:10", "v": 85, "lo": 85, "hi": 85, "live": true}, {"m": 140.0, "t": "10:20", "v": 89, "lo": 89, "hi": 89, "live": true}, {"m": 160.0, "t": "10:40", "v": 82, "lo": 82, "hi": 82, "live": true}, {"m": 170.0, "t": "10:50", "v": 93, "lo": 93, "hi": 93, "live": true}, {"m": 180.0, "t": "11:00", "v": 94, "lo": 94, "hi": 94, "live": true}, {"m": 181.0, "t": "11:01", "v": 96, "lo": 96, "hi": 96, "live": false}, {"m": 190.0, "t": "11:10", "v": 79, "lo": 79, "hi": 79, "live": false}, {"m": 191.0, "t": "11:11", "v": 79, "lo": 79, "hi": 79, "live": false}, {"m": 200.0, "t": "11:20", "v": 79, "lo": 78, "hi": 80, "live": false}, {"m": 201.0, "t": "11:21", "v": 80, "lo": 80, "hi": 80, "live": false}, {"m": 210.0, "t": "11:30", "v": 77, "lo": 69, "hi": 85, "live": false}, {"m": 211.0, "t": "11:31", "v": 69, "lo": 69, "hi": 69, "live": false}, {"m": 220.0, "t": "11:40", "v": 85, "lo": 81, "hi": 89, "live": false}, {"m": 221.0, "t": "11:41", "v": 89, "lo": 89, "hi": 89, "live": false}, {"m": 230.0, "t": "11:50", "v": 93, "lo": 87, "hi": 99, "live": false}, {"m": 231.0, "t": "11:51", "v": 99, "lo": 99, "hi": 99, "live": false}, {"m": 240.0, "t": "12:00", "v": 75, "lo": 75, "hi": 75, "live": false}, {"m": 241.0, "t": "12:01", "v": 75, "lo": 75, "hi": 75, "live": false}, {"m": 250.0, "t": "12:10", "v": 71, "lo": 67, "hi": 75, "live": false}, {"m": 251.0, "t": "12:11", "v": 67, "lo": 67, "hi": 67, "live": false}, {"m": 260.0, "t": "12:20", "v": 111, "lo": 111, "hi": 112, "live": false}, {"m": 261.0, "t": "12:21", "v": 111, "lo": 111, "hi": 111, "live": false}, {"m": 270.0, "t": "12:30", "v": 74, "lo": 72, "hi": 76, "live": false}, {"m": 271.0, "t": "12:31", "v": 76, "lo": 76, "hi": 76, "live": false}, {"m": 280.0, "t": "12:40", "v": 98, "lo": 92, "hi": 105, "live": false}, {"m": 281.0, "t": "12:41", "v": 105, "lo": 105, "hi": 105, "live": false}, {"m": 290.0, "t": "12:50", "v": 93, "lo": 88, "hi": 98, "live": false}, {"m": 291.0, "t": "12:51", "v": 88, "lo": 88, "hi": 88, "live": false}, {"m": 300.0, "t": "13:00", "v": 82, "lo": 81, "hi": 83, "live": false}, {"m": 301.0, "t": "13:01", "v": 83, "lo": 83, "hi": 83, "live": false}, {"m": 310.0, "t": "13:10", "v": 81, "lo": 79, "hi": 83, "live": false}, {"m": 311.0, "t": "13:11", "v": 83, "lo": 83, "hi": 83, "live": false}, {"m": 320.0, "t": "13:20", "v": 81, "lo": 80, "hi": 83, "live": false}, {"m": 321.0, "t": "13:21", "v": 80, "lo": 80, "hi": 80, "live": false}, {"m": 330.0, "t": "13:30", "v": 93, "lo": 86, "hi": 101, "live": false}, {"m": 331.0, "t": "13:31", "v": 101, "lo": 101, "hi": 101, "live": false}, {"m": 340.0, "t": "13:40", "v": 89, "lo": 89, "hi": 89, "live": false}, {"m": 341.0, "t": "13:41", "v": 89, "lo": 89, "hi": 89, "live": false}, {"m": 350.0, "t": "13:50", "v": 73, "lo": 72, "hi": 75, "live": false}, {"m": 360.0, "t": "14:00", "v": 69, "lo": 63, "hi": 75, "live": false}, {"m": 361.0, "t": "14:01", "v": 75, "lo": 75, "hi": 75, "live": false}, {"m": 370.0, "t": "14:10", "v": 76, "lo": 69, "hi": 83, "live": false}, {"m": 371.0, "t": "14:11", "v": 69, "lo": 69, "hi": 69, "live": false}, {"m": 380.0, "t": "14:20", "v": 79, "lo": 75, "hi": 84, "live": false}, {"m": 381.0, "t": "14:21", "v": 84, "lo": 84, "hi": 84, "live": false}, {"m": 390.0, "t": "14:30", "v": 80, "lo": 74, "hi": 87, "live": false}, {"m": 391.0, "t": "14:31", "v": 74, "lo": 74, "hi": 74, "live": false}, {"m": 400.0, "t": "14:40", "v": 72, "lo": 72, "hi": 73, "live": false}, {"m": 401.0, "t": "14:41", "v": 73, "lo": 73, "hi": 73, "live": false}, {"m": 410.0, "t": "14:50", "v": 77, "lo": 71, "hi": 83, "live": false}, {"m": 411.0, "t": "14:51", "v": 83, "lo": 83, "hi": 83, "live": false}, {"m": 420.0, "t": "15:00", "v": 79, "lo": 77, "hi": 82, "live": false}, {"m": 421.0, "t": "15:01", "v": 82, "lo": 82, "hi": 82, "live": false}, {"m": 430.0, "t": "15:10", "v": 76, "lo": 68, "hi": 85, "live": false}, {"m": 440.0, "t": "15:20", "v": 76, "lo": 73, "hi": 79, "live": false}, {"m": 441.0, "t": "15:21", "v": 73, "lo": 73, "hi": 73, "live": false}, {"m": 450.0, "t": "15:30", "v": 71, "lo": 69, "hi": 73, "live": false}, {"m": 451.0, "t": "15:31", "v": 73, "lo": 73, "hi": 73, "live": false}, {"m": 460.0, "t": "15:40", "v": 76, "lo": 68, "hi": 85, "live": false}, {"m": 461.0, "t": "15:41", "v": 85, "lo": 85, "hi": 85, "live": false}, {"m": 470.0, "t": "15:50", "v": 77, "lo": 74, "hi": 80, "live": false}, {"m": 471.0, "t": "15:51", "v": 74, "lo": 74, "hi": 74, "live": false}, {"m": 480.0, "t": "16:00", "v": 105, "lo": 89, "hi": 122, "live": false}, {"m": 481.0, "t": "16:01", "v": 122, "lo": 122, "hi": 122, "live": false}, {"m": 490.0, "t": "16:10", "v": 91, "lo": 85, "hi": 98, "live": false}, {"m": 491.0, "t": "16:11", "v": 98, "lo": 98, "hi": 98, "live": false}, {"m": 500.0, "t": "16:20", "v": 70, "lo": 69, "hi": 72, "live": false}, {"m": 501.0, "t": "16:21", "v": 69, "lo": 69, "hi": 69, "live": false}, {"m": 510.0, "t": "16:30", "v": 90, "lo": 83, "hi": 98, "live": false}, {"m": 511.0, "t": "16:31", "v": 83, "lo": 83, "hi": 83, "live": false}], "stress": [{"m": 0.0, "t": "08:00", "v": 38}, {"m": 10.0, "t": "08:10", "v": 34}, {"m": 20.0, "t": "08:20", "v": 25}, {"m": 30.0, "t": "08:30", "v": 16}, {"m": 40.0, "t": "08:40", "v": 36}, {"m": 50.0, "t": "08:50", "v": 34}, {"m": 60.0, "t": "09:00", "v": 33}, {"m": 70.0, "t": "09:10", "v": 36}, {"m": 80.0, "t": "09:20", "v": 41}, {"m": 90.0, "t": "09:30", "v": 38}, {"m": 100.0, "t": "09:40", "v": 34}, {"m": 110.0, "t": "09:50", "v": 47}, {"m": 120.0, "t": "10:00", "v": 35}, {"m": 130.0, "t": "10:10", "v": 37}, {"m": 140.0, "t": "10:20", "v": 50}, {"m": 150.0, "t": "10:30", "v": 39}, {"m": 160.0, "t": "10:40", "v": 41}, {"m": 170.0, "t": "10:50", "v": 39}, {"m": 180.0, "t": "11:00", "v": 36}, {"m": 200.0, "t": "11:20", "v": 33}, {"m": 210.0, "t": "11:30", "v": 44}, {"m": 220.0, "t": "11:40", "v": 36}, {"m": 230.0, "t": "11:50", "v": 35}, {"m": 240.0, "t": "12:00", "v": 38}, {"m": 250.0, "t": "12:10", "v": 38}, {"m": 260.0, "t": "12:20", "v": 34}, {"m": 270.0, "t": "12:30", "v": 34}, {"m": 280.0, "t": "12:40", "v": 34}, {"m": 290.0, "t": "12:50", "v": 39}, {"m": 300.0, "t": "13:00", "v": 50}, {"m": 310.0, "t": "13:10", "v": 37}, {"m": 320.0, "t": "13:20", "v": 32}, {"m": 330.0, "t": "13:30", "v": 36}, {"m": 340.0, "t": "13:40", "v": 60}, {"m": 350.0, "t": "13:50", "v": 35}, {"m": 360.0, "t": "14:00", "v": 33}, {"m": 370.0, "t": "14:10", "v": 37}, {"m": 380.0, "t": "14:20", "v": 43}, {"m": 390.0, "t": "14:30", "v": 37}, {"m": 400.0, "t": "14:40", "v": 36}, {"m": 410.0, "t": "14:50", "v": 29}, {"m": 420.0, "t": "15:00", "v": 39}, {"m": 430.0, "t": "15:10", "v": 36}, {"m": 440.0, "t": "15:20", "v": 34}, {"m": 450.0, "t": "15:30", "v": 35}, {"m": 460.0, "t": "15:40", "v": 33}, {"m": 470.0, "t": "15:50", "v": 24}, {"m": 480.0, "t": "16:00", "v": 34}, {"m": 490.0, "t": "16:10", "v": 34}, {"m": 500.0, "t": "16:20", "v": 35}, {"m": 510.0, "t": "16:30", "v": 34}], "spo2": [{"m": 1.0, "t": "08:01", "v": 96}, {"m": 11.0, "t": "08:11", "v": 97}, {"m": 21.0, "t": "08:21", "v": 96}, {"m": 31.0, "t": "08:31", "v": 97}, {"m": 41.0, "t": "08:41", "v": 98}, {"m": 51.0, "t": "08:51", "v": 97}, {"m": 61.0, "t": "09:01", "v": 99}, {"m": 71.0, "t": "09:11", "v": 96}, {"m": 81.0, "t": "09:21", "v": 98}, {"m": 91.0, "t": "09:31", "v": 97}, {"m": 101.0, "t": "09:41", "v": 96}, {"m": 111.0, "t": "09:51", "v": 98}, {"m": 121.0, "t": "10:01", "v": 99}, {"m": 131.0, "t": "10:11", "v": 99}, {"m": 141.0, "t": "10:21", "v": 96}, {"m": 151.0, "t": "10:31", "v": 98}, {"m": 161.0, "t": "10:41", "v": 98}, {"m": 171.0, "t": "10:51", "v": 97}, {"m": 181.0, "t": "11:01", "v": 96}, {"m": 191.0, "t": "11:11", "v": 97}, {"m": 201.0, "t": "11:21", "v": 98}, {"m": 211.0, "t": "11:31", "v": 96}, {"m": 221.0, "t": "11:41", "v": 96}, {"m": 231.0, "t": "11:51", "v": 99}, {"m": 241.0, "t": "12:01", "v": 98}, {"m": 251.0, "t": "12:11", "v": 98}, {"m": 261.0, "t": "12:21", "v": 98}, {"m": 271.0, "t": "12:31", "v": 97}, {"m": 281.0, "t": "12:41", "v": 99}, {"m": 291.0, "t": "12:51", "v": 97}, {"m": 301.0, "t": "13:01", "v": 99}, {"m": 311.0, "t": "13:11", "v": 99}, {"m": 321.0, "t": "13:21", "v": 97}, {"m": 331.0, "t": "13:31", "v": 97}, {"m": 341.0, "t": "13:41", "v": 96}, {"m": 361.0, "t": "14:01", "v": 99}, {"m": 371.0, "t": "14:11", "v": 96}, {"m": 381.0, "t": "14:21", "v": 99}, {"m": 391.0, "t": "14:31", "v": 99}, {"m": 401.0, "t": "14:41", "v": 98}, {"m": 411.0, "t": "14:51", "v": 98}, {"m": 421.0, "t": "15:01", "v": 97}, {"m": 441.0, "t": "15:21", "v": 96}, {"m": 451.0, "t": "15:31", "v": 99}, {"m": 461.0, "t": "15:41", "v": 98}, {"m": 471.0, "t": "15:51", "v": 98}, {"m": 481.0, "t": "16:01", "v": 96}, {"m": 491.0, "t": "16:11", "v": 97}, {"m": 501.0, "t": "16:21", "v": 98}, {"m": 511.0, "t": "16:31", "v": 98}], "step_bins": [{"m": 45, "t": "08:40", "t_end": "08:50", "steps": 230, "dist": 157}, {"m": 55, "t": "08:50", "t_end": "09:00", "steps": 677, "dist": 471}, {"m": 65, "t": "09:00", "t_end": "09:10", "steps": 63, "dist": 44}, {"m": 75, "t": "09:10", "t_end": "09:20", "steps": 73, "dist": 48}, {"m": 85, "t": "09:20", "t_end": "09:30", "steps": 127, "dist": 87}, {"m": 95, "t": "09:30", "t_end": "09:40", "steps": 71, "dist": 49}, {"m": 135, "t": "10:10", "t_end": "10:20", "steps": 178, "dist": 119}, {"m": 145, "t": "10:20", "t_end": "10:30", "steps": 537, "dist": 375}, {"m": 155, "t": "10:30", "t_end": "10:40", "steps": 505, "dist": 354}, {"m": 165, "t": "10:40", "t_end": "10:50", "steps": 419, "dist": 295}, {"m": 175, "t": "10:50", "t_end": "11:00", "steps": 600, "dist": 420}, {"m": 185, "t": "11:00", "t_end": "11:10", "steps": 42, "dist": 30}, {"m": 195, "t": "11:10", "t_end": "11:20", "steps": 97, "dist": 68}, {"m": 205, "t": "11:20", "t_end": "11:30", "steps": 751, "dist": 529}, {"m": 215, "t": "11:30", "t_end": "11:40", "steps": 238, "dist": 166}, {"m": 225, "t": "11:40", "t_end": "11:50", "steps": 239, "dist": 165}, {"m": 235, "t": "11:50", "t_end": "12:00", "steps": 278, "dist": 196}, {"m": 245, "t": "12:00", "t_end": "12:10", "steps": 35, "dist": 21}, {"m": 255, "t": "12:10", "t_end": "12:20", "steps": 337, "dist": 238}, {"m": 265, "t": "12:20", "t_end": "12:30", "steps": 422, "dist": 297}, {"m": 275, "t": "12:30", "t_end": "12:40", "steps": 32, "dist": 23}, {"m": 285, "t": "12:40", "t_end": "12:50", "steps": 928, "dist": 654}, {"m": 295, "t": "12:50", "t_end": "13:00", "steps": 14, "dist": 10}, {"m": 315, "t": "13:10", "t_end": "13:20", "steps": 342, "dist": 241}, {"m": 325, "t": "13:20", "t_end": "13:30", "steps": 277, "dist": 195}, {"m": 335, "t": "13:30", "t_end": "13:40", "steps": 589, "dist": 416}, {"m": 345, "t": "13:40", "t_end": "13:50", "steps": 75, "dist": 52}, {"m": 475, "t": "15:50", "t_end": "16:00", "steps": 122, "dist": 87}, {"m": 485, "t": "16:00", "t_end": "16:10", "steps": 661, "dist": 468}, {"m": 495, "t": "16:10", "t_end": "16:20", "steps": 48, "dist": 34}, {"m": 505, "t": "16:20", "t_end": "16:30", "steps": 8, "dist": 5}, {"m": 515, "t": "16:30", "t_end": "16:40", "steps": 89, "dist": 63}]};
+
+(function() {
+  // 1. Render hourly step mini-bars (08:00..16:00 worn hours)
+  const hourly = [
+    { h: '08h', s: 907 },
+    { h: '09h', s: 334 },
+    { h: '10h', s: 2239 },
+    { h: '11h', s: 1645 },
+    { h: '12h', s: 1768 },
+    { h: '13h', s: 1283 },
+    { h: '14h', s: 0 },
+    { h: '15h', s: 122 },
+    { h: '16h', s: 806 }
+  ];
+  const maxS = 2239;
+  const hbBox = document.getElementById('hourlyBars');
+  hourly.forEach(item => {
+    const col = document.createElement('div');
+    col.className = 'hbar-col';
+    const pct = Math.max(3, Math.round((item.s / maxS) * 54));
+    const fill = item.s >= 1000 ? 'var(--chart-4, #6366f1)' : (item.s >= 250 ? 'var(--chart-2, #38bdf8)' : 'var(--success, #22c55e)');
+    col.innerHTML = `<div class="hbar-val">${item.s ? item.s.toLocaleString() : '0'}</div>` +
+                    `<div class="hbar" style="height:${item.s ? pct : 3}px;background:${fill};opacity:${item.s ? 0.88 : 0.45}"></div>` +
+                    `<div class="hbar-lbl">${item.h}</div>`;
+    hbBox.appendChild(col);
+  });
+
+  // 2. Render main timeline SVG
+  const svg = document.getElementById('timelineSvg');
+  const tip = document.getElementById('tip');
+  const ns = 'http://www.w3.org/2000/svg';
+
+  const W = 700, H = 374;
+  const padL = 42, padR = 16;
+  const plotW = W - padL - padR;
+
+  // Top context bar: y 6..20
+  const ctxTop = 6, ctxH = 11;
+  // Panel 1: HR (y 38..176) + 10-min steps shaded bars along bottom of HR panel
+  const hrTop = 38, hrBot = 176, hrMin = 50, hrMax = 130;
+  // Panel 2: Stress (y 204..274)
+  const stTop = 204, stBot = 274, stMin = 0, stMax = 70;
+  // Panel 3: SpO2 (y 296..346)
+  const spTop = 296, spBot = 346, spMin = 95, spMax = 100;
+
+  const xOf = m => padL + (m / D.total_min) * plotW;
+  const yHr = v => hrBot - ((v - hrMin) / (hrMax - hrMin)) * (hrBot - hrTop);
+  const ySt = v => stBot - ((v - stMin) / (stMax - stMin)) * (stBot - stTop);
+  const ySp = v => spBot - ((v - spMin) / (spMax - spMin)) * (spBot - spTop);
+
+  function el(tag, attrs, parent = svg) {
+    const e = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
+    parent.appendChild(e);
+    return e;
+  }
+
+  const defs = el('defs');
+  const grad = el('linearGradient', { id: 'hrGrad', x1: '0', y1: '0', x2: '0', y2: '1' }, defs);
+  el('stop', { offset: '0%', 'stop-color': 'var(--chart-1, #f43f5e)', 'stop-opacity': '0.28' }, grad);
+  el('stop', { offset: '100%', 'stop-color': 'var(--chart-1, #f43f5e)', 'stop-opacity': '0.02' }, grad);
+
+  const pat = el('pattern', { id: 'unwornHatch', width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+  el('line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: 'var(--muted-foreground, #9ca3af)', 'stroke-width': '1', opacity: '0.16' }, pat);
+
+  // Context ribbon: Home (08:00-11:50), Away/Out (11:50-16:31), Unworn at Home (16:32-21:00)
+  const xLeave = xOf(D.leave_m);
+  const gx1 = xOf(D.gap_start), gx2 = xOf(D.gap_end);
+  el('rect', { x: padL, y: ctxTop, width: xLeave - padL, height: ctxH, rx: 3, fill: 'var(--chart-2, #38bdf8)', opacity: '0.35' });
+  el('rect', { x: xLeave + 1, y: ctxTop, width: gx1 - xLeave - 1, height: ctxH, rx: 3, fill: 'var(--chart-4, #6366f1)', opacity: '0.45' });
+  el('rect', { x: gx1 + 1, y: ctxTop, width: gx2 - gx1 - 1, height: ctxH, rx: 3, fill: 'var(--secondary, rgba(255,255,255,0.08))' });
+
+  const c1 = el('text', { x: (padL + xLeave) / 2, y: ctxTop + 21, 'text-anchor': 'middle', fill: 'var(--muted-foreground, #9ca3af)', 'font-size': '9.5' });
+  c1.textContent = 'At Home (08:00–11:50)';
+  const c2 = el('text', { x: (xLeave + gx1) / 2, y: ctxTop + 21, 'text-anchor': 'middle', fill: 'var(--muted-foreground, #9ca3af)', 'font-size': '9.5' });
+  c2.textContent = 'Out & About (11:51–16:31 · +7h corrected)';
+  const c3 = el('text', { x: (gx1 + gx2) / 2, y: ctxTop + 21, 'text-anchor': 'middle', fill: 'var(--muted-foreground, #9ca3af)', 'font-size': '9.5' });
+  c3.textContent = 'Off-Wrist at Home (16:32–21:00)';
+
+  // Subtle calm-afternoon shade (14:00..15:55 = 360..475m)
+  el('rect', {
+    x: xOf(360), y: hrTop, width: xOf(475) - xOf(360), height: hrBot - hrTop,
+    fill: 'var(--success, #22c55e)', opacity: '0.07', rx: 3
+  });
+  const calmLbl = el('text', {
+    x: (xOf(360) + xOf(475)) / 2, y: hrTop + 34, 'text-anchor': 'middle',
+    fill: 'var(--success, #22c55e)', 'font-size': '9', 'font-weight': '600', opacity: '0.9'
+  });
+  calmLbl.textContent = 'Seated Calm (14:00–15:57)';
+
+  // Unworn gap background (16:31 -> 21:00)
+  el('rect', { x: gx1, y: hrTop, width: gx2 - gx1, height: spBot - hrTop, fill: 'url(#unwornHatch)', rx: 3 });
+  el('rect', { x: gx1, y: hrTop, width: gx2 - gx1, height: spBot - hrTop, fill: 'var(--secondary, rgba(255,255,255,0.03))', opacity: '0.45', rx: 3 });
+
+  // Vertical boundary lines at 11:50 (left home) and 16:31 (off wrist)
+  el('line', { x1: xLeave, y1: ctxTop, x2: xLeave, y2: spBot, stroke: 'var(--chart-4, #6366f1)', 'stroke-width': '1', 'stroke-dasharray': '3 3', opacity: '0.45' });
+  el('line', { x1: gx1, y1: ctxTop, x2: gx1, y2: spBot, stroke: 'var(--muted-foreground, #9ca3af)', 'stroke-width': '1', 'stroke-dasharray': '3 3', opacity: '0.5' });
+
+  const gapMidX = (gx1 + gx2) / 2;
+  const g1 = el('text', { x: gapMidX, y: (hrTop + hrBot) / 2 - 4, 'text-anchor': 'middle', fill: 'var(--muted-foreground, #9ca3af)', 'font-size': '10.5', 'font-weight': '600' });
+  g1.textContent = 'Watch Unworn (16:32–21:00)';
+  const g2 = el('text', { x: gapMidX, y: (hrTop + hrBot) / 2 + 11, 'text-anchor': 'middle', fill: 'var(--muted-foreground, #9ca3af)', 'font-size': '9', opacity: '0.8' });
+  g2.textContent = '124 off-wrist probes · not interpolated';
+
+  // Vertical hour gridlines (08:00..21:00)
+  for (let h = 0; h <= 13; h++) {
+    const m = h * 60;
+    const x = xOf(m);
+    const lbl = String(8 + h).padStart(2, '0') + ':00';
+    el('line', {
+      x1: x, y1: hrTop, x2: x, y2: spBot,
+      stroke: 'var(--border, rgba(255,255,255,0.08))', 'stroke-width': '1', 'stroke-dasharray': '2 3'
+    });
+    if (h % 1 === 0) {
+      const t = el('text', { x, y: H - 6, 'text-anchor': 'middle', fill: 'var(--muted-foreground, #9ca3af)', 'font-size': '9.5' });
+      t.textContent = lbl;
+    }
+  }
+
+  // HR horizontal gridlines
+  [60, 80, 100, 120].forEach(v => {
+    const y = yHr(v);
+    el('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: 'var(--border, rgba(255,255,255,0.08))', 'stroke-width': '1' });
+    const t = el('text', { x: padL - 6, y: y + 3, 'text-anchor': 'end', fill: 'var(--muted-foreground, #9ca3af)', 'font-size': '9.5' });
+    t.textContent = v;
+  });
+
+  // 10-min step activity bars along bottom of HR panel (max bin ~800 steps -> 48px tall)
+  const maxBinSteps = Math.max(...D.step_bins.map(b => b.steps), 600);
+  const stepBarW = Math.max(4, (10 / D.total_min) * plotW * 0.78);
+  D.step_bins.forEach(b => {
+    const bh = Math.max(2, (b.steps / maxBinSteps) * 44);
+    el('rect', {
+      x: xOf(b.m) - stepBarW / 2,
+      y: hrBot - bh,
+      width: stepBarW,
+      height: bh,
+      rx: 1.5,
+      fill: 'var(--chart-4, #6366f1)',
+      opacity: '0.38'
+    });
+  });
+
+  // HR line + area (continuous across worn 08:00-16:31; never bridge gaps > 25m)
+  function splitSegments(arr) {
+    const segs = [];
+    let cur = [];
+    for (const p of arr) {
+      if (cur.length && (p.m - cur[cur.length - 1].m) > 25) {
+        segs.push(cur);
+        cur = [];
+      }
+      cur.push(p);
+    }
+    if (cur.length) segs.push(cur);
+    return segs;
+  }
+
+  splitSegments(D.hr).forEach(seg => {
+    let dLine = '';
+    seg.forEach((p, i) => {
+      dLine += (i === 0 ? 'M' : 'L') + xOf(p.m).toFixed(1) + ',' + yHr(p.v).toFixed(1) + ' ';
+    });
+    const dArea = dLine + `L${xOf(seg[seg.length - 1].m).toFixed(1)},${hrBot} L${xOf(seg[0].m).toFixed(1)},${hrBot} Z`;
+    el('path', { d: dArea, fill: 'url(#hrGrad)' });
+    el('path', {
+      d: dLine, fill: 'none', stroke: 'var(--chart-1, #f43f5e)',
+      'stroke-width': '1.9', 'stroke-linejoin': 'round', 'stroke-linecap': 'round'
+    });
+  });
+
+  // Key HR annotations
+  function annotate(m, val, text, dx, dy, color, anchor) {
+    const x = xOf(m), y = yHr(val);
+    el('circle', { cx: x, cy: y, r: 3.2, fill: color });
+    const t = el('text', {
+      x: x + dx, y: y + dy, fill: color,
+      'font-size': '9.5', 'font-weight': '600',
+      'text-anchor': anchor || 'middle'
+    });
+    t.textContent = text;
+  }
+  annotate(40, 58, 'Min 58 (08:40)', 6, 12, 'var(--success, #22c55e)', 'start');
+  annotate(260, 112, '112 bpm (12:20)', 0, -9, 'var(--warning, #f59e0b)', 'middle');
+  annotate(481, 122, 'Peak 122 (16:01)', -6, -7, 'var(--chart-1, #f43f5e)', 'end');
+
+  // Panel 2: Stress bars (0..70)
+  [70, 25, 0].forEach(v => {
+    const y = ySt(v);
+    if (v === 25) {
+      el('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: 'var(--success, #22c55e)', 'stroke-dasharray': '3 3', opacity: '0.4' });
+    } else if (v === 0) {
+      el('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: 'var(--border, rgba(255,255,255,0.14))' });
+    }
+    const t = el('text', { x: padL - 6, y: y + 3, 'text-anchor': 'end', fill: 'var(--muted-foreground, #9ca3af)', 'font-size': '9' });
+    t.textContent = v;
+  });
+  const stTitle = el('text', { x: padL + 2, y: stTop - 6, fill: 'var(--muted-foreground, #9ca3af)', 'font-size': '10', 'font-weight': '600' });
+  stTitle.textContent = 'HRV-Stress (10-min · min 16 @ 08:30 · calm 24 @ 15:50 · peak 60 @ 13:40)';
+
+  const barW = 4.6;
+  D.stress.forEach(p => {
+    const x = xOf(p.m) - barW / 2;
+    const y = ySt(p.v);
+    const col = p.v < 25 ? 'var(--success, #22c55e)' : (p.v >= 45 ? 'var(--warning, #f59e0b)' : 'var(--chart-2, #38bdf8)');
+    el('rect', { x, y, width: barW, height: Math.max(2, stBot - y), rx: 1.8, fill: col, opacity: '0.86' });
+  });
+
+  // Panel 3: SpO2 (95..100%)
+  el('line', { x1: padL, y1: ySp(96), x2: W - padR, y2: ySp(96), stroke: 'var(--border, rgba(255,255,255,0.1))', 'stroke-dasharray': '2 3' });
+  [[99, '99%'], [96, '96%']].forEach(([v, lbl]) => {
+    const t = el('text', { x: padL - 6, y: ySp(v) + 3, 'text-anchor': 'end', fill: 'var(--muted-foreground, #9ca3af)', 'font-size': '9' });
+    t.textContent = lbl;
+  });
+  const spTitle = el('text', { x: padL + 2, y: spTop - 5, fill: 'var(--muted-foreground, #9ca3af)', 'font-size': '10', 'font-weight': '600' });
+  spTitle.textContent = 'SpO₂ (all 50 daytime readings 96–99% · avg 97.5% · zero dips <96%)';
+
+  splitSegments(D.spo2).forEach(seg => {
+    let dSp = '';
+    seg.forEach((p, i) => {
+      dSp += (i === 0 ? 'M' : 'L') + xOf(p.m).toFixed(1) + ',' + ySp(p.v).toFixed(1) + ' ';
+    });
+    if (dSp) el('path', { d: dSp, fill: 'none', stroke: 'var(--success, #22c55e)', 'stroke-width': '1.4', opacity: '0.75' });
+    seg.forEach(p => {
+      el('circle', { cx: xOf(p.m), cy: ySp(p.v), r: 2.2, fill: 'var(--success, #22c55e)' });
+    });
+  });
+
+  // Interactive hover crosshair
+  const cross = el('line', {
+    x1: 0, y1: ctxTop, x2: 0, y2: spBot,
+    stroke: 'var(--foreground, #fff)', 'stroke-width': '1', opacity: '0', 'stroke-dasharray': '2 2'
+  });
+  const overlay = el('rect', {
+    x: padL, y: ctxTop, width: plotW, height: spBot - ctxTop,
+    fill: 'transparent', style: 'cursor:crosshair'
+  });
+
+  function nearest(arr, m, tol = 11) {
+    let best = null, bd = 1e9;
+    for (const p of arr) {
+      const d = Math.abs(p.m - m);
+      if (d < bd) { bd = d; best = p; }
+    }
+    return bd <= tol ? best : null;
+  }
+
+  overlay.addEventListener('mousemove', ev => {
+    const r = svg.getBoundingClientRect();
+    const sx = ((ev.clientX - r.left) / r.width) * W;
+    const m = Math.max(0, Math.min(D.total_min, ((sx - padL) / plotW) * D.total_min));
+    cross.setAttribute('x1', xOf(m));
+    cross.setAttribute('x2', xOf(m));
+    cross.setAttribute('opacity', '0.45');
+
+    const hh = String(8 + Math.floor(m / 60)).padStart(2, '0');
+    const mm = String(Math.floor(m % 60)).padStart(2, '0');
+    let lines = [];
+
+    if (m > D.gap_start + 4) {
+      lines = [
+        `<strong>${hh}:${mm} CET</strong>`,
+        `<span style="opacity:0.8">Watch off-wrist (16:32–21:00)</span>`
+      ];
+    } else {
+      const hr = nearest(D.hr, m, 11);
+      const st = nearest(D.stress, m, 11);
+      const sp = nearest(D.spo2, m, 11);
+      const sb = nearest(D.step_bins, m, 6);
+      lines = [`<strong>${hr ? hr.t : hh + ':' + mm} CET</strong>`];
+      if (hr) lines.push(`HR: <b>${hr.v} bpm</b> (${hr.lo}–${hr.hi})${hr.live ? ' · live' : ''}`);
+      if (st) lines.push(`Stress: <b>${st.v}</b>/100`);
+      if (sp) lines.push(`SpO₂: <b>${sp.v}%</b>`);
+      if (sb) lines.push(`10m Steps: <b>${sb.steps}</b> (${sb.dist} m)`);
+    }
+
+    tip.innerHTML = lines.join('<br>');
+    tip.style.opacity = '1';
+
+    const px = ev.clientX - r.left;
+    const flip = px > r.width * 0.65;
+    tip.style.left = flip ? (px - tip.offsetWidth - 12) + 'px' : (px + 12) + 'px';
+    tip.style.top = '22px';
+  });
+
+  overlay.addEventListener('mouseleave', () => {
+    cross.setAttribute('opacity', '0');
+    tip.style.opacity = '0';
+  });
+})();
+</script>
+</body>
+</html>

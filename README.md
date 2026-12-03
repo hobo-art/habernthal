@@ -7,6 +7,7 @@ Start here:
 - [`DEVICES.md`](DEVICES.md) — Complete registry of apartment hardware, LAN devices, credentials locations (no secrets), and linked origin threads.
 - [`biometrics/README.md`](biometrics/README.md) — Watch sleep & biometric analysis pipelines, baselines, and safe BLE pull flow.
 - [`watch_mods/README.md`](watch_mods/README.md) — Sub-Etha Wrist Hub daemon, watchface/cosmetic builder, firmware recon, and v2 roadmap.
+- [`front_room/README.md`](front_room/README.md) — Phase 1 HomeOS 15.6" front-room screen (Calendar, Shopping List, live Dossenheim Nord Line 5 trams; Brain = `LAPTOP-AUJ7GHQJ`).
 - [`cassette_radio/README.md`](cassette_radio/README.md) — Retro Kerala FM & global community internet radio cassette player DIY (€100 budget).
 - [`tv/watchlist.md`](tv/watchlist.md) — TCL 55T8A streaming setup, preferences, and watchlist.
 - [`docs/HOMEOS_TECHNICAL_BLUEPRINT.md`](docs/HOMEOS_TECHNICAL_BLUEPRINT.md) — Long-term HomeOS / Family Command Center architecture.
