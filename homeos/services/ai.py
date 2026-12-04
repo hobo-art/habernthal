@@ -258,11 +258,35 @@ def _normalize_llm_items(data: dict[str, Any] | None) -> list[dict[str, str]]:
     return out
 
 
+def _decode_audio_to_f32(audio_path: Path, sample_rate: int = 16000):
+    """Decode webm/ogg/m4a/wav via PyAV cleanly (av 19+ removed metadata_errors kwarg that faster-whisper 1.2.1 still passes)."""
+    import av
+    import numpy as np
+
+    resampler = av.audio.resampler.AudioResampler(format="s16", layout="mono", rate=sample_rate)
+    chunks: list[Any] = []
+    with av.open(str(audio_path), mode="r") as container:
+        audio_streams = [s for s in container.streams if s.type == "audio"]
+        if not audio_streams:
+            return np.zeros(0, dtype=np.float32)
+        for frame in container.decode(audio_streams[0]):
+            for resampled in resampler.resample(frame):
+                chunks.append(resampled.to_ndarray().reshape(-1))
+        for resampled in resampler.resample(None):
+            chunks.append(resampled.to_ndarray().reshape(-1))
+    if not chunks:
+        return np.zeros(0, dtype=np.float32)
+    return np.concatenate(chunks).astype(np.float32) / 32768.0
+
+
 def transcribe_audio_file(audio_path: Path) -> dict[str, Any]:
     """Transcribe a phone voice clip (webm/ogg/m4a/wav) 100% locally via faster-whisper."""
     model = _get_whisper()
+    audio_f32 = _decode_audio_to_f32(audio_path, sample_rate=16000)
+    if len(audio_f32) == 0:
+        return {"text": "", "language": "en", "duration": 0.0}
     segments, info = model.transcribe(
-        str(audio_path),
+        audio_f32,
         beam_size=3,
         vad_filter=True,
         vad_parameters={"min_silence_duration_ms": 350},
