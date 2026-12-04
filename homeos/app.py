@@ -24,6 +24,7 @@ from services.ai import (
     ai_status,
     extract_photo_notes,
     extract_shared_item,
+    format_due_label,
     parse_note_text,
     parse_voice_smart,
     transcribe_audio_file,
@@ -70,6 +71,7 @@ def init_db() -> None:
                 title TEXT NOT NULL,
                 body TEXT DEFAULT '',
                 category TEXT DEFAULT 'note',
+                due_date TEXT DEFAULT '',
                 due_label TEXT DEFAULT '',
                 source TEXT DEFAULT 'text',
                 author TEXT DEFAULT 'Home',
@@ -121,6 +123,11 @@ def init_db() -> None:
             );
             """
         )
+
+        # Idempotent migration for existing databases created before due_date
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(notes)").fetchall()}
+        if "due_date" not in cols:
+            conn.execute("ALTER TABLE notes ADD COLUMN due_date TEXT DEFAULT ''")
 
         # Seed countdown once so the Frame looks warm on very first open
         cur = conn.execute("SELECT COUNT(*) FROM countdowns")
@@ -192,14 +199,28 @@ def set_setting(key: str, value: str) -> None:
 
 def read_notes() -> list[dict[str, Any]]:
     conn = get_db()
+    today = dt.datetime.now(BERLIN).date()
     try:
         rows = conn.execute(
-            """SELECT id, title, body, category, due_label, source, author, image_url, pinned, done, created_at
+            """SELECT id, title, body, category, due_date, due_label, source, author, image_url, pinned, done, created_at
                FROM notes
                ORDER BY done ASC, pinned DESC, id DESC
                LIMIT 24"""
         ).fetchall()
-        return [dict(r) for r in rows]
+        out: list[dict[str, Any]] = []
+        for r in rows:
+            d = dict(r)
+            if d.get("due_date"):
+                # Preserve any trailing time range like "· 11:00-13:00" when refreshing the relative day label
+                raw_lbl = d.get("due_label") or ""
+                time_part = ""
+                if "·" in raw_lbl:
+                    tail = raw_lbl.rsplit("·", 1)[-1].strip()
+                    if any(ch.isdigit() for ch in tail) and not any(m in tail.lower() for m in ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")):
+                        time_part = tail
+                d["due_label"] = format_due_label(d["due_date"], raw_lbl, time_hint=time_part, today=today)
+            out.append(d)
+        return out
     finally:
         conn.close()
 
@@ -235,6 +256,7 @@ def insert_note(
     title: str,
     body: str = "",
     category: str = "note",
+    due_date: str = "",
     due_label: str = "",
     source: str = "text",
     author: str = "Home",
@@ -245,9 +267,9 @@ def insert_note(
     conn = get_db()
     try:
         cur = conn.execute(
-            """INSERT INTO notes (title, body, category, due_label, source, author, image_url, pinned, done, created_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?)""",
-            (title, body, category, due_label, source, author, image_url, pinned, now_iso),
+            """INSERT INTO notes (title, body, category, due_date, due_label, source, author, image_url, pinned, done, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)""",
+            (title, body, category, due_date, due_label, source, author, image_url, pinned, now_iso),
         )
         note_id = cur.lastrowid
         # Auto-dismiss the initial welcome placeholder once the family adds their first real drop
@@ -571,6 +593,7 @@ async def api_create_note(payload: NoteCreate):
         title=parsed["title"],
         body=parsed["body"],
         category=parsed["category"],
+        due_date=parsed.get("due_date", ""),
         due_label=payload.due_label if payload.due_label is not None else parsed["due_label"],
         source="text",
         author=payload.author or "Home",
@@ -610,6 +633,7 @@ async def api_voice_note(
                 title=it["title"],
                 body=it["body"],
                 category=it["category"],
+                due_date=it.get("due_date", ""),
                 due_label=it["due_label"],
                 source="voice",
                 author=author or "Voice",
@@ -655,6 +679,7 @@ async def api_photo_note(
                 title=it["title"],
                 body=it["body"],
                 category=it["category"],
+                due_date=it.get("due_date", ""),
                 due_label=it["due_label"],
                 source="photo",
                 author=author or "Photo",

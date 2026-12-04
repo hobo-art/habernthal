@@ -231,28 +231,146 @@ def _call_ollama_json(
         gpu_gate.release()
 
 
-def _normalize_llm_items(data: dict[str, Any] | None) -> list[dict[str, str]]:
+_WEEKDAY_MAP = {
+    "monday": 0, "montag": 0,
+    "tuesday": 1, "dienstag": 1,
+    "wednesday": 2, "mittwoch": 2,
+    "thursday": 3, "donnerstag": 3,
+    "friday": 4, "freitag": 4,
+    "saturday": 5, "samstag": 5,
+    "sunday": 6, "sonntag": 6,
+}
+
+_CLEAN_CMD_RE = re.compile(
+    r"^(?:hey\s+habernthal[,.\s!]*|habernthal[,.\s!]*|"
+    r"(?:please\s+)?(?:add|schedule|put|set|book|note|create)\s+(?:an?\s+)?|"
+    r"(?:please\s+)?remind\s+(?:us|me)\s+(?:to\s+)?|"
+    r"(?:don'?t\s+forget\s+(?:to\s+)?)|"
+    r"(?:remember\s+(?:to\s+)?)|"
+    r"(?:erinnere\s+(?:uns|mich)\s+(?:daran\s+)?)|"
+    r"(?:bitte\s+(?:füge\s+hinzu|notiere|plane)\s+)|"
+    r"(?:bitte\s+))\s*",
+    re.I,
+)
+
+
+def resolve_relative_date(text: str, today: dt.date | None = None) -> dt.date | None:
+    """Deterministically resolve English/German relative dates (checking 'day after tomorrow' BEFORE 'tomorrow')."""
+    if not text:
+        return None
+    base = today or dt.datetime.now(BERLIN).date()
+    low = text.lower()
+    if re.search(r"\b(day\s+after\s+tomorrow|übermorgen|uebermorgen)\b", low):
+        return base + dt.timedelta(days=2)
+    if re.search(r"\b(tomorrow|morgen)\b", low):
+        return base + dt.timedelta(days=1)
+    if re.search(r"\b(today|heute|tonight|heute\s*abend)\b", low):
+        return base
+    m_date = re.search(r"\b(\d{1,2})\.(\d{1,2})\.(\d{2,4})?\b", low)
+    if m_date:
+        day, month = int(m_date.group(1)), int(m_date.group(2))
+        yr_raw = m_date.group(3)
+        year = base.year if not yr_raw else (2000 + int(yr_raw) if len(yr_raw) == 2 else int(yr_raw))
+        try:
+            cand = dt.date(year, month, day)
+            if not yr_raw and cand < base - dt.timedelta(days=7):
+                cand = dt.date(year + 1, month, day)
+            return cand
+        except ValueError:
+            pass
+    for name, wd in _WEEKDAY_MAP.items():
+        if re.search(rf"\b{name}\b", low):
+            delta = (wd - base.weekday()) % 7
+            if delta == 0:
+                delta = 7
+            return base + dt.timedelta(days=delta)
+    return None
+
+
+def format_due_label(
+    due_date: str | None,
+    fallback: str = "",
+    *,
+    time_hint: str = "",
+    today: dt.date | None = None,
+) -> str:
+    """Compute a live, self-updating human badge from an ISO due_date (so 'Tomorrow' becomes 'Today' automatically)."""
+    base = today or dt.datetime.now(BERLIN).date()
+    hint = (time_hint or "").strip()
+    if due_date:
+        try:
+            target = dt.date.fromisoformat(due_date.strip())
+            delta = (target - base).days
+            if delta == 0:
+                day_str = "Today"
+            elif delta == 1:
+                day_str = f"Tomorrow · {target.strftime('%a')}"
+            elif 2 <= delta <= 6:
+                day_str = target.strftime("%a, %-d %b")
+            elif delta > 6:
+                day_str = target.strftime("%-d %b")
+            elif delta == -1:
+                day_str = "Yesterday"
+            else:
+                day_str = target.strftime("Past · %-d %b")
+            return f"{day_str} · {hint}" if hint else day_str
+        except ValueError:
+            pass
+    return (fallback or "").strip()
+
+
+def _clean_event_title(title: str) -> str:
+    t = _CLEAN_CMD_RE.sub("", (title or "").strip()).strip()
+    if t:
+        t = t[0].upper() + t[1:]
+    return t[:95]
+
+
+def _normalize_llm_items(data: dict[str, Any] | None, *, today: dt.date | None = None) -> list[dict[str, str]]:
     if not isinstance(data, dict):
         return []
     raw_items = data.get("items")
     if not isinstance(raw_items, list):
         return []
+    base = today or dt.datetime.now(BERLIN).date()
     out: list[dict[str, str]] = []
     for it in raw_items[:5]:
         if not isinstance(it, dict):
             continue
-        title = str(it.get("title") or "").strip()
+        title = _clean_event_title(str(it.get("title") or ""))
         if not title:
             continue
+        body = str(it.get("body") or "").strip()[:200]
         cat = str(it.get("category") or "note").strip().lower()
         if cat not in ("kita", "shopping", "plan", "note"):
             cat = "note"
+
+        due_date = str(it.get("due_date") or "").strip()
+        if due_date:
+            try:
+                dt.date.fromisoformat(due_date)
+            except ValueError:
+                due_date = ""
+
+        # Deterministic guard: if the item's own text explicitly says "day after tomorrow" / "übermorgen"
+        # (or another clear relative phrase), trust exact calendar math over 3B model guesswork.
+        combined_item = f"{title} {body} {it.get('due_label') or ''}"
+        det_date = resolve_relative_date(combined_item, base)
+        if det_date is not None:
+            if not due_date or re.search(r"\b(day\s+after\s+tomorrow|übermorgen|uebermorgen)\b", combined_item, re.I):
+                due_date = det_date.isoformat()
+
+        time_hint = str(it.get("time_hint") or "").strip()[:18]
+        raw_due_label = str(it.get("due_label") or "").strip()[:28]
+        due_label = format_due_label(due_date, raw_due_label, time_hint=time_hint, today=base)
+
         out.append(
             {
-                "title": title[:95],
-                "body": str(it.get("body") or "").strip()[:200],
+                "title": title,
+                "body": body,
                 "category": cat,
-                "due_label": str(it.get("due_label") or "").strip()[:28],
+                "due_date": due_date,
+                "due_label": due_label[:34],
             }
         )
     return out
@@ -302,18 +420,27 @@ def transcribe_audio_file(audio_path: Path) -> dict[str, Any]:
 
 def parse_voice_smart(transcript: str) -> list[dict[str, str]]:
     """Use local Ollama LLM to split/clean spoken notes if available; else instant bilingual parser."""
+    today_date = dt.datetime.now(BERLIN).date()
     model = _has_vision_llm()
     if model and transcript.strip():
-        today = dt.datetime.now(BERLIN).strftime("%A, %Y-%m-%d")
+        d0 = today_date.strftime("%A, %Y-%m-%d")
+        d1 = (today_date + dt.timedelta(days=1)).strftime("%A, %Y-%m-%d")
+        d2 = (today_date + dt.timedelta(days=2)).strftime("%A, %Y-%m-%d")
         prompt = (
-            f"Today is {today}. You organize short family voice notes for a home wall board in Germany "
-            "(English or German). Split distinct tasks/items into separate entries if the speaker mentions multiple things.\n"
+            f"Calendar reference: Today = {d0}. Tomorrow = {d1}. Day after tomorrow (übermorgen) = {d2}.\n"
+            "You organize short family voice notes for a calm home wall display in Germany (English or German).\n"
+            "Rules:\n"
+            "1. Split distinct appointments/tasks into separate items.\n"
+            "2. Strip command words like 'Please add', 'Add', 'Schedule', 'Remind me' — put ONLY the clean event/task name in `title` (e.g. 'Badminton', \"Eric's Birthday\").\n"
+            "3. Put extra details or times in `body` (e.g. '11:00–13:00', '12:00–15:00').\n"
+            "4. Resolve relative dates accurately into `due_date` (YYYY-MM-DD). Never confuse 'day after tomorrow' with 'tomorrow'!\n"
             "Return ONLY valid JSON with shape:\n"
-            '{"items": [{"title": "concise warm title", "body": "optional extra detail", '
-            '"category": "kita|shopping|plan|note", "due_label": "Today|Tomorrow|Saturday|DD.MM. or empty"}]}\n\n'
+            '{"items": [{"title": "Clean short title", "body": "time or detail", '
+            '"category": "kita|shopping|plan|note", "due_date": "YYYY-MM-DD or empty", '
+            '"time_hint": "e.g. 11:00-13:00 or empty"}]}\n\n'
             f"Voice transcript: {transcript}"
         )
-        items = _normalize_llm_items(_call_ollama_json(model, prompt, timeout=25.0))
+        items = _normalize_llm_items(_call_ollama_json(model, prompt, timeout=25.0), today=today_date)
         if items:
             return items
     return [parse_note_text(transcript)]
@@ -385,43 +512,20 @@ _SHOP_RE = re.compile(
 )
 _PLAN_RE = re.compile(
     r"\b(zoo|museum|park|visit|trip|birthday|geburtstag|party|doctor|arzt|dentist|termin|playdate|"
-    r"swim|schwimm|soccer|fußball|train|tram|flight|oma|opa|dinner|lunch|weekend|wochenende|festival)\b",
-    re.I,
-)
-
-_DUE_PATTERNS: list[tuple[re.Pattern[str], str]] = [
-    (re.compile(r"\b(today|heute|tonight|heute\s*abend)\b", re.I), "Today"),
-    (re.compile(r"\b(tomorrow|morgen)\b", re.I), "Tomorrow"),
-    (re.compile(r"\b(this\s+weekend|am\s+wochenende|wochenende)\b", re.I), "This Weekend"),
-    (re.compile(r"\b(monday|montag)\b", re.I), "Monday"),
-    (re.compile(r"\b(tuesday|dienstag)\b", re.I), "Tuesday"),
-    (re.compile(r"\b(wednesday|mittwoch)\b", re.I), "Wednesday"),
-    (re.compile(r"\b(thursday|donnerstag)\b", re.I), "Thursday"),
-    (re.compile(r"\b(friday|freitag)\b", re.I), "Friday"),
-    (re.compile(r"\b(saturday|samstag)\b", re.I), "Saturday"),
-    (re.compile(r"\b(sunday|sonntag)\b", re.I), "Sunday"),
-    (re.compile(r"\b(\d{1,2}\.\d{1,2}\.(?:\d{2,4})?)\b"), "__DATE__"),
-]
-
-_LEAD_IN_RE = re.compile(
-    r"^(?:hey\s+habernthal[,.\s!]*|habernthal[,.\s!]*|"
-    r"(?:please\s+)?remind\s+(?:us|me)\s+(?:to\s+)?|"
-    r"(?:don'?t\s+forget\s+(?:to\s+)?)|"
-    r"(?:remember\s+(?:to\s+)?)|"
-    r"(?:erinnere\s+(?:uns|mich)\s+(?:daran\s+)?)|"
-    r"(?:bitte\s+))\s*",
+    r"badminton|tennis|appointment|meeting|gym|swim|schwimm|soccer|fußball|train|tram|flight|oma|opa|dinner|lunch|weekend|wochenende|festival)\b",
     re.I,
 )
 
 
 def parse_note_text(raw_text: str, explicit_category: str | None = None) -> dict[str, str]:
-    """Turn spoken or OCR'd text into a clean editorial title, body, category, and due badge."""
+    """Turn spoken or OCR'd text into a clean editorial title, body, category, due_date, and due_label."""
     cleaned = re.sub(r"[ \t]+", " ", (raw_text or "").strip())
     if not cleaned:
         return {
             "title": "Pinned Photo Note",
             "body": "",
             "category": explicit_category or "note",
+            "due_date": "",
             "due_label": "",
         }
 
@@ -436,17 +540,14 @@ def parse_note_text(raw_text: str, explicit_category: str | None = None) -> dict
     else:
         category = "note"
 
-    due_label = ""
-    for pat, label in _DUE_PATTERNS:
-        m = pat.search(cleaned)
-        if m:
-            due_label = m.group(1) if label == "__DATE__" else label
-            break
+    today = dt.datetime.now(BERLIN).date()
+    resolved = resolve_relative_date(cleaned, today)
+    due_date = resolved.isoformat() if resolved else ""
+    fallback_due = "This Weekend" if re.search(r"\b(this\s+weekend|am\s+wochenende|wochenende)\b", cleaned, re.I) else ""
+    due_label = format_due_label(due_date, fallback_due, today=today)
 
     lines = [ln.strip() for ln in cleaned.splitlines() if ln.strip()]
-    first = _LEAD_IN_RE.sub("", lines[0]).strip()
-    if first:
-        first = first[0].upper() + first[1:]
+    first = _clean_event_title(lines[0])
     if len(lines) > 1:
         title = first[:90]
         body = " · ".join(lines[1:5])[:220]
@@ -462,6 +563,7 @@ def parse_note_text(raw_text: str, explicit_category: str | None = None) -> dict
         "title": title,
         "body": body,
         "category": category,
+        "due_date": due_date,
         "due_label": due_label,
     }
 
