@@ -1061,6 +1061,17 @@ async def api_livecam_poster(cam_id: str):
         raise HTTPException(status_code=502, detail=str(exc))
 
 
+@app.get("/api/livecam/{cam_id}/live.jpg")
+async def api_livecam_live_frame(cam_id: str):
+    try:
+        data = await livecam.get_live_frame(cam_id)
+        return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Unknown camera")
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+
 @app.get("/api/livecam/{cam_id}/stream.m3u8")
 async def api_livecam_m3u8(cam_id: str):
     try:

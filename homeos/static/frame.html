@@ -289,6 +289,17 @@
       filter: contrast(1.05) saturate(1.12);
     }
 
+    .stream-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: contrast(1.04) saturate(1.1);
+      transition: opacity 0.7s ease;
+    }
+
     /* True 16:9 edge-to-edge cover on YouTube embeds: zero pillarboxes, crops corner logos cleanly */
     .stream-iframe {
       position: absolute;
@@ -1206,10 +1217,15 @@
     // MULTI-STREAM LIVE WORLD WALL ENGINE (3 Simultaneous Live Windows)
     // =====================================================================
     const hlsPlayers = [null, null, null];
+    const slotTimers = [null, null, null];
     const slotSignatures = ["", "", ""];
     let currentLiveActive = [];
 
     function destroySlot(idx) {
+      if (slotTimers[idx]) {
+        clearInterval(slotTimers[idx]);
+        slotTimers[idx] = null;
+      }
       if (hlsPlayers[idx]) {
         try { hlsPlayers[idx].destroy(); } catch (e) {}
         hlsPlayers[idx] = null;
@@ -1237,13 +1253,47 @@
         timeEl.textContent = localClock ? `${localClock}` : "";
       }
 
-      const sig = `${ch.id}:${ch.kind}:${ch.youtube_id || ch.stream_url || ""}`;
+      const sig = `${idx}:${ch.id}:${ch.kind}:${ch.youtube_id || ch.stream_url || ""}`;
       if (slotSignatures[idx] === sig) return;
       slotSignatures[idx] = sig;
       destroySlot(idx);
 
       const media = document.getElementById(`liveMedia${idx}`);
       if (!media) return;
+
+      // Sidekick windows (idx > 0): silky double-buffered live frames decoded by habernthal
+      // so the TCL TV's hardware video decoder stays 100% dedicated to the Hero cinema stream!
+      if (idx > 0 && ch.frame_url) {
+        const imgA = document.createElement("img");
+        const imgB = document.createElement("img");
+        imgA.className = "stream-img";
+        imgB.className = "stream-img";
+        imgA.alt = ch.title;
+        imgB.alt = ch.title;
+        imgA.style.opacity = "0";
+        imgB.style.opacity = "0";
+        media.appendChild(imgA);
+        media.appendChild(imgB);
+
+        let front = imgA;
+        let back = imgB;
+        const loadNext = () => {
+          const url = `${ch.frame_url}?t=${Date.now()}`;
+          back.onload = () => {
+            back.style.zIndex = "2";
+            front.style.zIndex = "1";
+            back.style.opacity = "1";
+            setTimeout(() => { front.style.opacity = "0"; }, 720);
+            const tmp = front;
+            front = back;
+            back = tmp;
+          };
+          back.src = url;
+        };
+        loadNext();
+        slotTimers[idx] = setInterval(loadNext, 4500);
+        return;
+      }
 
       if (ch.kind === "youtube" && ch.embed_url) {
         const iframe = document.createElement("iframe");

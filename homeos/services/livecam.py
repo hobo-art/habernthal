@@ -12,7 +12,9 @@ Provides:
 """
 from __future__ import annotations
 
+import asyncio
 import datetime as dt
+import io
 import json
 import re
 import time
@@ -22,7 +24,9 @@ from typing import Any
 from urllib.parse import urljoin
 from zoneinfo import ZoneInfo
 
+import av
 import httpx
+from PIL import Image
 
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 HEIDELCAM_REFERER = "https://www.heidelcam.com/"
@@ -173,6 +177,9 @@ class _HlsState:
     resolved_at: float = 0.0
     poster_bytes: bytes = b""
     poster_at: float = 0.0
+    live_frame_bytes: bytes = b""
+    live_frame_at: float = 0.0
+    frame_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     segments: OrderedDict[str, str] = field(default_factory=OrderedDict)
 
 
@@ -241,8 +248,10 @@ class LiveCamProxy:
         }
         if ch.kind == "hls":
             out["stream_url"] = f"/api/livecam/{ch.id}/stream.m3u8"
-            if ch.id == "heidelberg":
-                out["poster_url"] = "/api/livecam/heidelberg/poster.jpg"
+            out["frame_url"] = f"/api/livecam/{ch.id}/live.jpg"
+            out["poster_url"] = (
+                "/api/livecam/heidelberg/poster.jpg" if ch.id == "heidelberg" else f"/api/livecam/{ch.id}/live.jpg"
+            )
         else:
             vid = self._yt_ids.get(ch.id, ch.yt_id)
             out["youtube_id"] = vid
@@ -382,6 +391,47 @@ class LiveCamProxy:
         if resp.status_code != 200:
             return None
         return resp.content
+
+    @staticmethod
+    def _decode_ts_to_jpeg(ts_bytes: bytes) -> bytes:
+        with av.open(io.BytesIO(ts_bytes)) as container:
+            frame = next(container.decode(video=0))
+            im = frame.to_image()
+            if im.width > 720:
+                im = im.resize((720, int(im.height * 720 / im.width)), Image.Resampling.BILINEAR)
+            buf = io.BytesIO()
+            im.save(buf, format="JPEG", quality=82)
+            return buf.getvalue()
+
+    async def get_live_frame(self, cam_id: str) -> bytes:
+        """Return a fresh live JPEG frame decoded from the newest HLS segment (cached 3.5s)."""
+        st = await self._ensure_hls_channel(cam_id)
+        now = time.monotonic()
+        if st.live_frame_bytes and (now - st.live_frame_at) < 3.5:
+            return st.live_frame_bytes
+
+        async with st.frame_lock:
+            now = time.monotonic()
+            if st.live_frame_bytes and (now - st.live_frame_at) < 3.5:
+                return st.live_frame_bytes
+            hdrs = self._headers_for(cam_id)
+            resp = await self._client.get(st.media_playlist_url, headers=hdrs)
+            if resp.status_code in (401, 403, 404):
+                st = await self._ensure_hls_channel(cam_id, force=True)
+                resp = await self._client.get(st.media_playlist_url, headers=hdrs)
+            resp.raise_for_status()
+            seg_lines = [ln.strip() for ln in resp.text.splitlines() if ln.strip() and not ln.startswith("#")]
+            if not seg_lines:
+                if st.live_frame_bytes:
+                    return st.live_frame_bytes
+                raise RuntimeError(f"No segments in playlist for {cam_id}")
+            seg_url = urljoin(str(resp.url), seg_lines[-1])
+            sresp = await self._client.get(seg_url, headers=hdrs)
+            sresp.raise_for_status()
+            jpg = await asyncio.to_thread(self._decode_ts_to_jpeg, sresp.content)
+            st.live_frame_bytes = jpg
+            st.live_frame_at = time.monotonic()
+            return jpg
 
     async def get_alte_bruecke(self) -> bytes:
         now = time.monotonic()
