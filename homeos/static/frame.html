@@ -12,20 +12,20 @@
   <style>
     :root {
       --bg: #F5F1E8;
-      --surface: #EDE7DA;
+      --surface: #ECE6D9;
       --surface-elevated: #FAF7F1;
       --hairline: rgba(31, 29, 26, 0.11);
       --ink: #1F1D1A;
       --muted: #70685C;
       --accent: #C85A32;
-      --accent-soft: rgba(200, 90, 50, 0.12);
+      --accent-soft: rgba(200, 90, 50, 0.13);
       --sage: #2F6B4F;
-      --sage-soft: rgba(47, 107, 79, 0.12);
+      --sage-soft: rgba(47, 107, 79, 0.13);
       --ochre: #B97E24;
-      --ochre-soft: rgba(185, 126, 36, 0.13);
+      --ochre-soft: rgba(185, 126, 36, 0.14);
       --plum: #6B4D6E;
-      --plum-soft: rgba(107, 77, 110, 0.12);
-      --shadow: 0 12px 36px rgba(31, 29, 26, 0.05);
+      --plum-soft: rgba(107, 77, 110, 0.13);
+      --shadow: 0 1vh 3vh rgba(31, 29, 26, 0.05);
       --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
       --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
@@ -45,14 +45,14 @@
       --ochre-soft: rgba(226, 174, 85, 0.16);
       --plum: #B894BD;
       --plum-soft: rgba(184, 148, 189, 0.16);
-      --shadow: 0 16px 44px rgba(0, 0, 0, 0.35);
+      --shadow: 0 1.4vh 4vh rgba(0, 0, 0, 0.35);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100vh;
       overflow: hidden;
       background: var(--bg);
       color: var(--ink);
@@ -61,118 +61,126 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Subtle archival linen paper grain */
+    /* Subtle archival paper grain */
     body::before {
       content: "";
       position: fixed;
       inset: 0;
       pointer-events: none;
-      opacity: 0.032;
+      opacity: 0.03;
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
       z-index: 999;
     }
 
+    /* Proportional 100vh single-screen museum layout (works identically at 960x540 TV Bro & 1920x1080 wall frame) */
     .frame {
       display: grid;
-      grid-template-rows: auto 1fr;
+      grid-template-rows: 7.5vh 1fr;
       height: 100vh;
       width: 100vw;
-      padding: clamp(20px, 2.6vw, 44px) clamp(24px, 3.2vw, 56px);
-      gap: clamp(16px, 2vw, 28px);
+      padding: 2.6vh 2.8vw 2.8vh;
+      gap: 2vh;
     }
 
-    /* Top Quiet Masthead */
+    /* Masthead */
     .masthead {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
       border-bottom: 1px solid var(--hairline);
-      padding-bottom: clamp(10px, 1.2vw, 18px);
+      padding-bottom: 1.2vh;
     }
 
     .brand-group {
       display: flex;
       align-items: baseline;
-      gap: 20px;
+      gap: 1.6vw;
     }
 
     .brand {
       font-family: var(--serif);
       font-style: italic;
-      font-size: clamp(30px, 3.1vw, 48px);
-      letter-spacing: -0.01em;
+      font-size: 5.2vh;
       line-height: 1;
-      color: var(--ink);
+      letter-spacing: -0.01em;
     }
 
     .date-meta {
-      font-size: clamp(14px, 1.25vw, 20px);
+      font-size: 2.1vh;
       color: var(--muted);
       font-weight: 500;
-      letter-spacing: 0.01em;
     }
 
     .clock-group {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 1.4vw;
     }
 
     .live-pill {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      font-size: clamp(11px, 0.9vw, 14px);
+      gap: 0.55vw;
+      font-size: 1.45vh;
       color: var(--muted);
-      letter-spacing: 0.06em;
+      letter-spacing: 0.09em;
       text-transform: uppercase;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .live-dot {
-      width: 8px;
-      height: 8px;
+      width: 1vh;
+      height: 1vh;
       border-radius: 50%;
       background: var(--sage);
-      box-shadow: 0 0 0 4px var(--sage-soft);
-      transition: background 0.3s ease;
+      box-shadow: 0 0 0 0.45vh var(--sage-soft);
     }
-    .live-dot.offline { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+    .live-dot.offline { background: var(--accent); box-shadow: 0 0 0 0.45vh var(--accent-soft); }
 
     .clock {
       font-family: var(--serif);
-      font-size: clamp(34px, 3.6vw, 56px);
+      font-size: 5.6vh;
       line-height: 1;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
     }
 
-    /* Main Asymmetric Museum Grid */
+    /* Main Asymmetric Two-Column Canvas */
     .canvas {
       display: grid;
       grid-template-columns: 1.32fr 0.96fr;
-      gap: clamp(18px, 2.2vw, 34px);
+      gap: 2vw;
+      min-height: 0;
+      height: 100%;
+    }
+
+    .col-left {
+      display: grid;
+      grid-template-rows: 1.28fr 0.72fr 1.05fr;
+      gap: 1.8vh;
       min-height: 0;
     }
 
-    .col {
-      display: flex;
-      flex-direction: column;
-      gap: clamp(14px, 1.8vw, 26px);
+    .col-right {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 1.8vh;
       min-height: 0;
     }
 
     .card {
       background: var(--surface-elevated);
       border: 1px solid var(--hairline);
-      border-radius: clamp(18px, 1.8vw, 28px);
-      padding: clamp(18px, 2vw, 30px);
+      border-radius: 2.4vh;
+      padding: 2vh 1.9vw;
       box-shadow: var(--shadow);
-      transition: background 0.8s ease, border-color 0.8s ease, transform 0.4s ease;
+      min-height: 0;
+      overflow: hidden;
+      transition: background 0.8s ease, border-color 0.8s ease;
     }
 
     .eyebrow {
-      font-size: clamp(11px, 0.88vw, 13px);
+      font-size: 1.35vh;
       font-weight: 700;
       letter-spacing: 0.12em;
       text-transform: uppercase;
@@ -180,106 +188,121 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: clamp(10px, 1.1vw, 16px);
+      margin-bottom: 1vh;
     }
 
     /* 1. Living RNV Line 5 Tram Card */
     .tram-card {
       display: flex;
       flex-direction: column;
-      gap: clamp(12px, 1.2vw, 18px);
+      justify-content: space-between;
     }
 
     .tram-hero {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 1.2vw;
     }
 
     .tram-primary {
       display: flex;
-      align-items: baseline;
-      gap: 14px;
+      align-items: center;
+      gap: 1.1vw;
+      min-width: 0;
     }
 
     .line-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: clamp(32px, 2.8vw, 44px);
-      height: clamp(32px, 2.8vw, 44px);
-      border-radius: 12px;
+      width: 4.8vh;
+      height: 4.8vh;
+      border-radius: 1.2vh;
       background: var(--sage);
       color: #FAF7F1;
       font-weight: 700;
-      font-size: clamp(18px, 1.6vw, 24px);
+      font-size: 2.6vh;
+      flex-shrink: 0;
+    }
+
+    .tram-big-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5vw;
       flex-shrink: 0;
     }
 
     .tram-big-min {
       font-family: var(--serif);
-      font-size: clamp(46px, 5vw, 78px);
-      line-height: 0.92;
+      font-size: 7.4vh;
+      line-height: 0.88;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
     }
 
     .tram-unit {
-      font-size: clamp(16px, 1.4vw, 22px);
+      font-size: 2.2vh;
       color: var(--muted);
       font-weight: 500;
     }
 
+    .tram-info {
+      min-width: 0;
+      padding-left: 0.4vw;
+      border-left: 1px solid var(--hairline);
+    }
+
     .tram-dest {
-      font-size: clamp(14px, 1.25vw, 19px);
+      font-size: 2.15vh;
       font-weight: 600;
-      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .tram-sub {
-      font-size: clamp(12px, 1vw, 15px);
+      font-size: 1.65vh;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 0.25vh;
+      white-space: nowrap;
     }
 
     .tram-next-list {
       display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 0.7vw;
+      flex-wrap: nowrap;
       justify-content: flex-end;
+      flex-shrink: 0;
     }
 
     .dep-chip {
       background: var(--surface);
       border: 1px solid var(--hairline);
       border-radius: 999px;
-      padding: 6px 14px;
-      font-size: clamp(12px, 1.05vw, 16px);
+      padding: 0.65vh 1vw;
+      font-size: 1.65vh;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       color: var(--ink);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      white-space: nowrap;
     }
-
-    .dep-chip small { color: var(--muted); font-weight: 500; }
-    .dep-chip.delay { border-color: rgba(200, 90, 50, 0.35); color: var(--accent); }
+    .dep-chip small { color: var(--muted); font-weight: 500; margin-left: 0.3vw; }
+    .dep-chip.delay { border-color: rgba(200, 90, 50, 0.4); color: var(--accent); }
 
     /* Animated Tram Track */
     .track-wrap {
       position: relative;
-      height: clamp(44px, 4.4vw, 62px);
-      margin: 2px 0;
+      height: 5.4vh;
+      margin: 0.3vh 0;
     }
 
     .track-line {
       position: absolute;
-      left: 10px;
-      right: 16px;
-      bottom: 10px;
-      height: 3px;
+      left: 0.6vw;
+      right: 1vw;
+      bottom: 1.1vh;
+      height: 0.4vh;
       background: var(--hairline);
       border-radius: 99px;
     }
@@ -296,25 +319,23 @@
 
     .track-stop {
       position: absolute;
-      right: 8px;
-      bottom: 3px;
-      width: 17px;
-      height: 17px;
+      right: 0.4vw;
+      bottom: 0.35vh;
+      width: 1.9vh;
+      height: 1.9vh;
       border-radius: 50%;
       background: var(--surface-elevated);
-      border: 4px solid var(--accent);
+      border: 0.45vh solid var(--accent);
     }
 
     .tram-mover {
       position: absolute;
-      bottom: 14px;
+      bottom: 1.6vh;
       transform: translateX(-50%);
       transition: left 1.8s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
-    .tram-mover.arriving svg {
-      animation: gentleBob 1.2s ease-in-out infinite;
-    }
+    .tram-mover svg { width: 6.8vh; height: 3.2vh; display: block; }
+    .tram-mover.arriving svg { animation: gentleBob 1.2s ease-in-out infinite; }
 
     @keyframes gentleBob {
       0%, 100% { transform: translateY(0px); }
@@ -325,78 +346,80 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-top: 8px;
+      padding-top: 0.9vh;
       border-top: 1px dashed var(--hairline);
-      font-size: clamp(12px, 1vw, 15px);
+      font-size: 1.65vh;
       color: var(--muted);
     }
 
     .tram-north-times {
       display: flex;
-      gap: 10px;
+      gap: 0.9vw;
       font-weight: 600;
       color: var(--ink);
       font-variant-numeric: tabular-nums;
     }
 
-    /* 2. Weather & Kita Gear Band */
+    /* 2. Weather & Kita Gear */
     .weather-card {
       display: grid;
       grid-template-columns: auto 1fr;
       align-items: center;
-      gap: clamp(18px, 2vw, 30px);
+      gap: 1.8vw;
     }
 
     .weather-left {
       display: flex;
       align-items: center;
-      gap: 14px;
-      padding-right: clamp(14px, 1.8vw, 26px);
+      gap: 1.1vw;
+      padding-right: 1.6vw;
       border-right: 1px solid var(--hairline);
     }
 
+    .weather-glyph { width: 5.8vh; height: 5.8vh; flex-shrink: 0; }
+
     .weather-temp {
       font-family: var(--serif);
-      font-size: clamp(44px, 4.4vw, 68px);
-      line-height: 0.9;
+      font-size: 6.4vh;
+      line-height: 0.88;
       font-variant-numeric: tabular-nums;
     }
 
     .weather-meta {
-      font-size: clamp(12px, 1vw, 15px);
+      font-size: 1.55vh;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: 0.4vh;
+      white-space: nowrap;
     }
 
     .gear-headline {
       font-family: var(--serif);
-      font-size: clamp(22px, 2vw, 30px);
-      line-height: 1.12;
-      margin-bottom: 10px;
+      font-size: 3.1vh;
+      line-height: 1.08;
+      margin-bottom: 1vh;
     }
 
     .gear-pills {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 0.6vw;
     }
 
     .gear-pill {
-      padding: 6px 13px;
+      padding: 0.55vh 1vw;
       border-radius: 999px;
       background: var(--surface);
       border: 1px solid var(--hairline);
-      font-size: clamp(12px, 1vw, 15px);
+      font-size: 1.55vh;
       font-weight: 600;
       color: var(--ink);
     }
 
-    /* 3. Bottom Left Duo: Weekend Explorer + Word & Moon Spark */
+    /* 3. Bottom Duo: Weekend Explorer + Word & Moon */
     .duo {
       display: grid;
       grid-template-columns: 1.18fr 0.88fr;
-      gap: clamp(14px, 1.6vw, 24px);
-      flex: 1;
+      gap: 1.5vw;
       min-height: 0;
     }
 
@@ -404,165 +427,160 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 0;
     }
 
     .explorer-title {
       font-family: var(--serif);
-      font-size: clamp(24px, 2.2vw, 34px);
-      line-height: 1.08;
-      margin-bottom: 8px;
+      font-size: 3.3vh;
+      line-height: 1.06;
+      margin-bottom: 0.7vh;
     }
 
     .explorer-blurb {
-      font-size: clamp(12.5px, 1.05vw, 16px);
-      line-height: 1.48;
+      font-size: 1.65vh;
+      line-height: 1.4;
       color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     .explorer-foot {
-      margin-top: 12px;
-      padding-top: 10px;
+      padding-top: 0.8vh;
       border-top: 1px dashed var(--hairline);
-      font-size: clamp(11.5px, 0.95vw, 14px);
+      font-size: 1.5vh;
       color: var(--sage);
       font-weight: 600;
     }
 
-    .spark-words {
+    .spark-mid {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin: 4px 0 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8vw;
     }
 
     .spark-ml {
       font-family: var(--serif);
       font-style: italic;
-      font-size: clamp(28px, 2.6vw, 40px);
+      font-size: 4.1vh;
       line-height: 1;
       color: var(--accent);
     }
 
     .spark-pair {
-      font-size: clamp(13px, 1.1vw, 16px);
-      color: var(--ink);
+      font-size: 1.75vh;
       font-weight: 600;
+      margin-top: 0.4vh;
     }
 
+    .moon-glyph { width: 5.2vh; height: 5.2vh; flex-shrink: 0; }
+
     .spark-quest {
-      font-size: clamp(12px, 0.98vw, 14.5px);
-      line-height: 1.42;
+      font-size: 1.5vh;
+      line-height: 1.38;
       color: var(--muted);
-      padding-top: 8px;
+      padding-top: 0.8vh;
       border-top: 1px dashed var(--hairline);
     }
 
-    /* Right Column: How Many Sleeps + At The Door Board */
+    /* Right Column: How Many Sleeps + Shared Family Board */
     .sleeps-card {
       background: linear-gradient(135deg, var(--surface-elevated), var(--surface));
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 18px;
-    }
-
-    .sleeps-left {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+      gap: 1.2vw;
     }
 
     .sleeps-title {
       font-family: var(--serif);
-      font-size: clamp(24px, 2.3vw, 36px);
-      line-height: 1.05;
+      font-size: 3.7vh;
+      line-height: 1.04;
     }
 
     .sleeps-sub {
-      font-size: clamp(12px, 1vw, 15px);
+      font-size: 1.65vh;
       color: var(--muted);
+      margin-top: 0.35vh;
     }
 
     .sleeps-dots {
       display: flex;
-      gap: 7px;
-      margin-top: 10px;
+      gap: 0.6vw;
+      margin-top: 1.1vh;
       flex-wrap: wrap;
-      max-width: 260px;
+      max-width: 24vw;
     }
 
     .sleep-dot {
-      width: 11px;
-      height: 11px;
+      width: 1.25vh;
+      height: 1.25vh;
       border-radius: 50%;
       background: var(--ochre);
-      box-shadow: 0 0 10px var(--ochre-soft);
+      box-shadow: 0 0 1vh var(--ochre-soft);
     }
 
-    .sleeps-num-wrap {
-      text-align: right;
-      flex-shrink: 0;
-    }
+    .sleeps-num-wrap { text-align: right; flex-shrink: 0; }
 
     .sleeps-num {
       font-family: var(--serif);
-      font-size: clamp(50px, 5.2vw, 80px);
-      line-height: 0.88;
+      font-size: 8.2vh;
+      line-height: 0.85;
       color: var(--accent);
       font-variant-numeric: tabular-nums;
     }
 
     .sleeps-label {
-      font-size: clamp(12px, 1vw, 15px);
-      font-weight: 600;
+      font-size: 1.45vh;
+      font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
+      margin-top: 0.3vh;
     }
 
-    /* Family Notes Rail */
+    /* Shared Board */
     .board-card {
-      flex: 1;
       display: flex;
       flex-direction: column;
-      min-height: 0;
     }
 
     .notes-list {
       display: flex;
       flex-direction: column;
-      gap: clamp(10px, 1.1vw, 14px);
+      gap: 1.2vh;
       overflow: hidden;
       flex: 1;
     }
 
     .note-item {
       display: grid;
-      grid-template-columns: 5px 1fr auto;
-      gap: 14px;
+      grid-template-columns: 0.45vw 1fr auto;
+      gap: 1vw;
       align-items: center;
-      padding: clamp(12px, 1.25vw, 18px) clamp(14px, 1.4vw, 20px);
-      border-radius: 18px;
+      padding: 1.45vh 1.2vw;
+      border-radius: 1.8vh;
       background: var(--surface);
       border: 1px solid var(--hairline);
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
     }
 
     .note-item.fresh {
       animation: noteGlideIn 0.75s cubic-bezier(0.16, 1, 0.3, 1);
-      box-shadow: 0 0 0 2px var(--accent), 0 12px 28px var(--accent-soft);
+      box-shadow: 0 0 0 2px var(--accent), 0 1.2vh 2.8vh var(--accent-soft);
     }
 
     @keyframes noteGlideIn {
-      0% { opacity: 0; transform: translateY(-16px) scale(0.97); }
+      0% { opacity: 0; transform: translateY(-14px) scale(0.97); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .note-bar {
-      width: 5px;
+      width: 0.4vw;
+      min-width: 4px;
       height: 100%;
-      min-height: 36px;
+      min-height: 4vh;
       border-radius: 99px;
       background: var(--muted);
     }
@@ -572,17 +590,17 @@
     .cat-note .note-bar { background: var(--plum); }
 
     .note-title {
-      font-size: clamp(15px, 1.32vw, 21px);
+      font-size: 2.05vh;
       font-weight: 600;
-      line-height: 1.28;
+      line-height: 1.25;
       color: var(--ink);
     }
 
     .note-body {
-      font-size: clamp(12px, 1vw, 15px);
+      font-size: 1.55vh;
       color: var(--muted);
-      margin-top: 3px;
-      line-height: 1.35;
+      margin-top: 0.3vh;
+      line-height: 1.32;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -592,17 +610,17 @@
     .note-meta {
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin-top: 6px;
-      font-size: clamp(10.5px, 0.85vw, 13px);
-      font-weight: 600;
+      gap: 0.6vw;
+      margin-top: 0.6vh;
+      font-size: 1.25vh;
+      font-weight: 700;
       color: var(--muted);
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
     }
 
     .tag-pill {
-      padding: 2px 9px;
+      padding: 0.25vh 0.75vw;
       border-radius: 999px;
       background: var(--surface-elevated);
       border: 1px solid var(--hairline);
@@ -613,44 +631,32 @@
     .cat-plan .tag-pill { background: var(--ochre-soft); color: var(--ochre); border-color: transparent; }
 
     .note-thumb {
-      width: clamp(50px, 4.6vw, 68px);
-      height: clamp(50px, 4.6vw, 68px);
-      border-radius: 12px;
+      width: 6.4vh;
+      height: 6.4vh;
+      border-radius: 1.1vh;
       object-fit: cover;
       border: 1px solid var(--hairline);
     }
 
-    /* Live incoming toast ribbon */
+    /* Toast */
     .toast {
       position: fixed;
-      bottom: 28px;
+      bottom: 2.8vh;
       left: 50%;
       transform: translateX(-50%) translateY(90px);
       background: var(--ink);
       color: var(--bg);
-      padding: 14px 26px;
+      padding: 1.4vh 2.4vw;
       border-radius: 999px;
-      font-size: 16px;
+      font-size: 2vh;
       font-weight: 600;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 2vh 4vh rgba(0, 0, 0, 0.28);
       opacity: 0;
       transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
       z-index: 1000;
       pointer-events: none;
     }
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* Subtle hover link to companion on laptop/desktop */
-    .corner-hint {
-      font-size: 12px;
-      color: var(--muted);
-      text-decoration: none;
-      opacity: 0.65;
-    }
-    .corner-hint:hover { opacity: 1; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body class="theme-day">
@@ -658,10 +664,9 @@
     <header class="masthead">
       <div class="brand-group">
         <div class="brand" id="familyName">Habernthal</div>
-        <div class="date-meta" id="dateMeta">Friday, 4 December · Dossenheim</div>
+        <div class="date-meta" id="dateMeta">Dossenheim</div>
       </div>
       <div class="clock-group">
-        <a href="/app" class="corner-hint" title="Open Phone Companion">Companion ↗</a>
         <div class="live-pill">
           <span class="live-dot" id="liveDot"></span>
           <span id="liveText">Live</span>
@@ -671,8 +676,8 @@
     </header>
 
     <main class="canvas">
-      <!-- Left Column: Live Tram, Weather/Kita Gear, Explorer & Curiosity -->
-      <section class="col">
+      <!-- Left Column: Live Tram, Weather/Kita Gear, Weekend Explorer + Word & Moon -->
+      <section class="col-left">
         <!-- RNV Line 5 Living Tram -->
         <article class="card tram-card">
           <div class="eyebrow">
@@ -683,11 +688,11 @@
           <div class="tram-hero">
             <div class="tram-primary">
               <div class="line-badge">5</div>
-              <div>
-                <div style="display:flex;align-items:baseline;gap:8px;">
-                  <span class="tram-big-min" id="tramMin">--</span>
-                  <span class="tram-unit" id="tramUnit">min</span>
-                </div>
+              <div class="tram-big-wrap">
+                <span class="tram-big-min" id="tramMin">--</span>
+                <span class="tram-unit" id="tramUnit">min</span>
+              </div>
+              <div class="tram-info">
                 <div class="tram-dest" id="tramDest">→ Heidelberg</div>
                 <div class="tram-sub" id="tramSub">Checking live departures…</div>
               </div>
@@ -701,7 +706,7 @@
             </div>
             <div class="track-stop" title="Dossenheim, Nord"></div>
             <div class="tram-mover" id="tramMover" style="left: 35%;">
-              <svg width="64" height="30" viewBox="0 0 64 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg viewBox="0 0 64 30" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M22 5 L32 1 L42 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
                 <rect x="4" y="6" width="54" height="19" rx="7" fill="var(--sage)"/>
                 <rect x="10" y="10" width="12" height="8" rx="2.5" fill="var(--surface-elevated)" opacity="0.92"/>
@@ -723,14 +728,14 @@
         <!-- Dossenheim Weather & Kita Gear -->
         <article class="card weather-card">
           <div class="weather-left">
-            <div id="weatherGlyph" style="width:54px;height:54px;flex-shrink:0;"></div>
+            <div class="weather-glyph" id="weatherGlyph"></div>
             <div>
               <div class="weather-temp" id="weatherTemp">--°</div>
               <div class="weather-meta" id="weatherMeta">Dossenheim</div>
             </div>
           </div>
           <div>
-            <div class="eyebrow" style="margin-bottom:6px;">
+            <div class="eyebrow" style="margin-bottom:0.5vh;">
               <span>Today's Doorway Gear</span>
               <span id="weatherSun"></span>
             </div>
@@ -739,7 +744,7 @@
           </div>
         </article>
 
-        <!-- Weekend Explorer + Curiosity & Moon Spark -->
+        <!-- Bottom Duo: Weekend Explorer + Word & Moon Spark -->
         <div class="duo">
           <article class="card explorer-card">
             <div>
@@ -759,12 +764,12 @@
                 <span>Word &amp; Moon</span>
                 <span id="moonLabel">Moon</span>
               </div>
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-                <div class="spark-words">
+              <div class="spark-mid">
+                <div>
                   <div class="spark-ml" id="sparkMl">Vandi</div>
                   <div class="spark-pair" id="sparkPair">Straßenbahn · Tram</div>
                 </div>
-                <div id="moonGlyph" style="width:42px;height:42px;flex-shrink:0;"></div>
+                <div class="moon-glyph" id="moonGlyph"></div>
               </div>
             </div>
             <div class="spark-quest" id="sparkQuest"></div>
@@ -773,10 +778,10 @@
       </section>
 
       <!-- Right Column: How Many Sleeps + Live Family Notes -->
-      <section class="col">
+      <section class="col-right">
         <article class="card sleeps-card">
-          <div class="sleeps-left">
-            <div class="eyebrow" style="margin-bottom:4px;"><span>How Many Sleeps?</span></div>
+          <div>
+            <div class="eyebrow" style="margin-bottom:0.4vh;"><span>How Many Sleeps?</span></div>
             <div class="sleeps-title" id="sleepsTitle">Nikolaus Morning</div>
             <div class="sleeps-sub" id="sleepsSub">Polish boots by the door</div>
             <div class="sleeps-dots" id="sleepsDots"></div>
@@ -790,7 +795,7 @@
         <article class="card board-card">
           <div class="eyebrow">
             <span>At the Door · Shared Board</span>
-            <span id="notesCount">0 pinned</span>
+            <span id="notesCount">0 active</span>
           </div>
           <div class="notes-list" id="notesList"></div>
         </article>
@@ -842,24 +847,29 @@
       toastTimer = setTimeout(() => el.classList.remove("show"), 4200);
     }
 
-    function updateClockLocal() {
-      const now = new Date();
-      document.getElementById("clockText").textContent = now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    // Always render exact Dossenheim (Europe/Berlin) time regardless of TV timezone
+    function updateBerlinClock() {
+      try {
+        const now = new Date();
+        document.getElementById("clockText").textContent = now.toLocaleTimeString("de-DE", {
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZone: "Europe/Berlin",
+        });
+      } catch (e) {}
     }
-    setInterval(updateClockLocal, 10000);
-    updateClockLocal();
+    setInterval(updateBerlinClock, 10000);
+    updateBerlinClock();
 
     function render(state, highlightId = null) {
       if (!state) return;
 
-      // Theme
       document.body.classList.toggle("theme-twilight", state.resolved_theme === "twilight");
       document.body.classList.toggle("theme-day", state.resolved_theme !== "twilight");
 
-      // Header
       document.getElementById("familyName").textContent = state.family_name || "Habernthal";
       document.getElementById("dateMeta").textContent = `${state.now.weekday}, ${state.now.date_label} · Dossenheim`;
-      document.getElementById("clockText").textContent = state.now.time;
+      if (state.now?.time) document.getElementById("clockText").textContent = state.now.time;
 
       // Trams
       const south = state.trams?.southbound || [];
@@ -871,7 +881,7 @@
         document.getElementById("tramMin").textContent = first.minutes === 0 ? "Now" : first.minutes;
         document.getElementById("tramUnit").textContent = first.minutes === 0 ? "" : "min";
         document.getElementById("tramDest").textContent = `→ ${first.destination}`;
-        const delayTxt = first.delay_min > 1 ? ` · +${first.delay_min} min delay` : " · On time";
+        const delayTxt = first.delay_min > 1 ? ` · +${first.delay_min}m` : " · On time";
         document.getElementById("tramSub").textContent = `Departs ${first.clock}${delayTxt}`;
 
         const pct = Math.max(8, Math.min(93, Math.round(first.progress * 100)));
@@ -880,7 +890,7 @@
         mover.style.left = `${pct}%`;
         mover.classList.toggle("arriving", first.minutes <= 3);
 
-        document.getElementById("tramNextList").innerHTML = south.slice(1, 4).map(t => `
+        document.getElementById("tramNextList").innerHTML = south.slice(1, 3).map(t => `
           <span class="dep-chip ${t.delay_min > 2 ? 'delay' : ''}">
             ${t.minutes} min <small>${t.clock}</small>
           </span>
@@ -901,7 +911,7 @@
       document.getElementById("weatherGlyph").innerHTML = weatherSvg(w.glyph);
       document.getElementById("weatherTemp").textContent = w.temp_int !== undefined && w.temp_int !== null ? `${w.temp_int}°` : "--°";
       document.getElementById("weatherMeta").textContent = w.ok
-        ? `${w.label} · ${w.low}° / ${w.high}° · ${w.rain_prob}% rain`
+        ? `${w.label} · ${w.low}°/${w.high}° · ${w.rain_prob}% rain`
         : "Dossenheim";
       document.getElementById("weatherSun").textContent = w.sunset ? `Sunset ${w.sunset}` : "";
       document.getElementById("gearHeadline").textContent = w.gear_headline || "";
@@ -918,7 +928,7 @@
       const sp = state.spark || {};
       document.getElementById("sparkMl").textContent = sp.malayalam || "";
       document.getElementById("sparkPair").textContent = `${sp.german || ""} · ${sp.english || ""}`;
-      document.getElementById("sparkQuest").textContent = sp.quest ? `Doorway quest: ${sp.quest}` : "";
+      document.getElementById("sparkQuest").textContent = sp.quest ? `Quest: ${sp.quest}` : "";
       document.getElementById("moonLabel").textContent = sp.moon?.name || "Moon";
       document.getElementById("moonGlyph").innerHTML = moonSvg(sp.moon?.illumination);
 
@@ -929,16 +939,16 @@
       document.getElementById("sleepsSub").textContent = cd.subtitle || cd.target_date || "";
       document.getElementById("sleepsNum").textContent = sleeps === 0 ? "Today" : sleeps;
       document.getElementById("sleepsLabel").textContent = sleeps === 0 ? "it's here!" : (sleeps === 1 ? "sleep" : "sleeps");
-      const dotCount = Math.min(sleeps, 14);
+      const dotCount = Math.min(sleeps, 12);
       document.getElementById("sleepsDots").innerHTML = Array.from({ length: dotCount }, () => `<span class="sleep-dot"></span>`).join("")
-        + (sleeps > 14 ? `<span style="font-size:12px;color:var(--muted);font-weight:600;margin-left:4px;">+${sleeps - 14}</span>` : "");
+        + (sleeps > 12 ? `<span style="font-size:1.4vh;color:var(--muted);font-weight:600;margin-left:0.3vw;">+${sleeps - 12}</span>` : "");
 
       // Shared Family Notes
-      const activeNotes = (state.notes || []).filter(n => !n.done).slice(0, 5);
+      const activeNotes = (state.notes || []).filter(n => !n.done).slice(0, 4);
       document.getElementById("notesCount").textContent = `${activeNotes.length} active`;
       const list = document.getElementById("notesList");
       if (activeNotes.length === 0) {
-        list.innerHTML = `<div style="padding:28px 12px;color:var(--muted);font-size:16px;text-align:center;">All clear at the door — enjoy a calm day.</div>`;
+        list.innerHTML = `<div style="padding:3vh 1vw;color:var(--muted);font-size:1.8vh;text-align:center;">All clear at the door — enjoy a calm day.</div>`;
       } else {
         list.innerHTML = activeNotes.map(n => {
           const fresh = highlightId && n.id === highlightId ? "fresh" : "";
@@ -963,7 +973,6 @@
       }
     }
 
-    // Live WebSocket with automatic reconnect
     let ws = null;
     function connectWs() {
       const proto = location.protocol === "https:" ? "wss:" : "ws:";
