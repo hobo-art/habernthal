@@ -21,7 +21,9 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from services.ai import ai_status, extract_photo_notes, parse_note_text, parse_voice_smart, transcribe_audio_file, warmup_async
+from services.discovery import DiscoveryEngine
 from services.feeds import BERLIN, FeedCache
+from services.sky import SkyEngine
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
@@ -32,6 +34,8 @@ TV_ADB_PY = Path.home() / "habernthal" / "tv" / "tv_adb.py"
 TV_FRAME_URL = os.environ.get("HOMEOS_TV_FRAME_URL", "http://192.168.0.56:8080/frame")
 
 feeds = FeedCache()
+sky_engine = SkyEngine()
+discovery_engine = DiscoveryEngine()
 
 
 def get_db() -> sqlite3.Connection:
@@ -70,6 +74,17 @@ def init_db() -> None:
                 active INTEGER DEFAULT 1
             );
 
+            CREATE TABLE IF NOT EXISTS horizon_radar (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                blurb TEXT NOT NULL,
+                location TEXT DEFAULT '',
+                target_date TEXT NOT NULL,
+                category_label TEXT DEFAULT 'ON THE HORIZON',
+                badge_override TEXT DEFAULT '',
+                active INTEGER DEFAULT 1
+            );
+
             CREATE TABLE IF NOT EXISTS settings (
                 key TEXT PRIMARY KEY,
                 value TEXT NOT NULL
@@ -91,6 +106,40 @@ def init_db() -> None:
             conn.execute(
                 "INSERT INTO countdowns (title, target_date, subtitle, active) VALUES (?, ?, ?, 1)",
                 (title, target, sub),
+            )
+
+        cur = conn.execute("SELECT COUNT(*) FROM horizon_radar")
+        if cur.fetchone()[0] == 0:
+            radar_seeds = [
+                (
+                    "Harry Potter Weihnachtsmarkt · Munich",
+                    "World's first official HBO Max pop-up: Hogwarts Express, Sorting Hat & free LEGO mini-wand. Free entry, cashless.",
+                    "Praterinsel, Munich · Arrive 12:00 via Ludwigsbrücke",
+                    "2026-12-06",
+                    "SPECIAL POP-UP",
+                    "FINAL WEEKEND",
+                ),
+                (
+                    "Dune: Part Three (Denis Villeneuve)",
+                    "Opens in Germany Thu Dec 17 (a day ahead of US!) · Early fan previews Dec 15–16 · FSK 12, 151 min.",
+                    "Heidelberg / Mannheim IMAX · Book seats early",
+                    "2026-12-17",
+                    "CINEMA RADAR",
+                    "",
+                ),
+                (
+                    "Harry Potter HBO Series Premiere",
+                    "Season 1 (Philosopher's Stone) debuts Christmas Day on HBO Max — cozy winter family watch.",
+                    "Living Room 55\" TCL · Dec 25",
+                    "2026-12-25",
+                    "ON THE HORIZON",
+                    "",
+                ),
+            ]
+            conn.executemany(
+                """INSERT INTO horizon_radar (title, blurb, location, target_date, category_label, badge_override, active)
+                   VALUES (?, ?, ?, ?, ?, ?, 1)""",
+                radar_seeds,
             )
 
         cur = conn.execute("SELECT COUNT(*) FROM notes")
@@ -240,11 +289,27 @@ class ConnectionHub:
 hub = ConnectionHub()
 
 
+def read_radar() -> list[dict[str, Any]]:
+    conn = get_db()
+    try:
+        rows = conn.execute(
+            """SELECT id, title, blurb, location, target_date, category_label, badge_override
+               FROM horizon_radar
+               WHERE active = 1
+               ORDER BY target_date ASC, id ASC"""
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()
+
+
 async def build_state(force_feeds: bool = False) -> dict[str, Any]:
-    trams, weather = await asyncio.gather(
+    trams, weather, _ = await asyncio.gather(
         feeds.get_trams(force=force_feeds),
         feeds.get_weather(force=force_feeds),
+        discovery_engine.refresh_if_needed(force=force_feeds),
     )
+    sky = await sky_engine.get_sky(weather)
     settings = read_settings()
     exp_offset = int(settings.get("explorer_offset", "0") or 0)
     spark_offset = int(settings.get("spark_offset", "0") or 0)
@@ -255,6 +320,23 @@ async def build_state(force_feeds: bool = False) -> dict[str, Any]:
     if theme_mode == "auto":
         # Smoothly switch to Twilight Ink after actual Dossenheim sunset or before sunrise
         resolved_theme = "day" if weather.get("is_day", True) and 6 <= now.hour < 19 else "twilight"
+
+    radar_rows = read_radar()
+    discovery_deck = discovery_engine.build_deck(radar_rows)
+    if not discovery_deck:
+        fb = feeds.pick_explorer(weather, exp_offset)
+        discovery_deck = [
+            {
+                "id": fb["id"],
+                "kind": "fallback",
+                "eyebrow": "WEEKEND EXPLORER",
+                "badge": fb["badge"].upper(),
+                "tone": "upcoming",
+                "title": fb["title"],
+                "blurb": fb["blurb"],
+                "footer": f"{fb['area']} · {fb['transit']}",
+            }
+        ]
 
     return {
         "now": {
@@ -273,8 +355,11 @@ async def build_state(force_feeds: bool = False) -> dict[str, Any]:
         "resolved_theme": resolved_theme,
         "trams": trams,
         "weather": weather,
+        "sky": sky,
         "countdown": read_countdown(),
         "explorer": feeds.pick_explorer(weather, exp_offset),
+        "discovery": discovery_deck,
+        "radar": radar_rows,
         "spark": feeds.pick_spark(spark_offset),
         "notes": read_notes(),
         "ai": ai_status(),
@@ -531,6 +616,58 @@ async def api_set_countdown(payload: CountdownUpdate):
         conn.close()
     await broadcast_state(event="state", toast=f"🌙 {title}")
     return {"ok": True, "countdown": read_countdown()}
+
+
+class RadarCreate(BaseModel):
+    title: str
+    blurb: str = ""
+    location: str = ""
+    target_date: str
+    category_label: str = "ON THE HORIZON"
+    badge_override: str = ""
+
+
+@app.post("/api/radar")
+async def api_add_radar(payload: RadarCreate):
+    title = payload.title.strip()
+    if not title:
+        raise HTTPException(status_code=400, detail="Title required")
+    try:
+        dt.date.fromisoformat(payload.target_date)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid date (use YYYY-MM-DD)")
+
+    conn = get_db()
+    try:
+        conn.execute(
+            """INSERT INTO horizon_radar (title, blurb, location, target_date, category_label, badge_override, active)
+               VALUES (?, ?, ?, ?, ?, ?, 1)""",
+            (
+                title,
+                payload.blurb.strip(),
+                payload.location.strip(),
+                payload.target_date,
+                (payload.category_label or "ON THE HORIZON").strip().upper(),
+                payload.badge_override.strip().upper(),
+            ),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    await broadcast_state(event="state", toast=f"✨ On the horizon: {title}")
+    return {"ok": True, "radar": read_radar()}
+
+
+@app.delete("/api/radar/{radar_id}")
+async def api_delete_radar(radar_id: int):
+    conn = get_db()
+    try:
+        conn.execute("DELETE FROM horizon_radar WHERE id = ?", (radar_id,))
+        conn.commit()
+    finally:
+        conn.close()
+    await broadcast_state(event="state")
+    return {"ok": True}
 
 
 @app.post("/api/explorer/next")

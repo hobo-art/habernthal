@@ -360,12 +360,49 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* 2. Weather & Kita Gear */
+    /* 2. Weather, Living Sky Horizon & Kita Gear */
     .weather-card {
+      position: relative;
       display: grid;
       grid-template-columns: auto 1fr;
       align-items: center;
       gap: 1.8vw;
+      overflow: hidden;
+    }
+
+    .sky-backdrop {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.72;
+      z-index: 0;
+    }
+
+    .weather-card > :not(.sky-backdrop) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .sky-drift {
+      animation: skyDrift 26s ease-in-out infinite alternate;
+    }
+
+    .sky-drift-slow {
+      animation: skyDrift 38s ease-in-out infinite alternate-reverse;
+    }
+
+    .sky-twinkle {
+      animation: starTwinkle 4.5s ease-in-out infinite;
+    }
+
+    @keyframes skyDrift {
+      0% { transform: translateX(-14px); }
+      100% { transform: translateX(18px); }
+    }
+
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 0.9; }
     }
 
     .weather-left {
@@ -376,69 +413,122 @@
       border-right: 1px solid var(--hairline);
     }
 
-    .weather-glyph { width: 5.8vh; height: 5.8vh; flex-shrink: 0; }
+    .weather-glyph { width: 5.4vh; height: 5.4vh; flex-shrink: 0; }
 
     .weather-temp {
       font-family: var(--serif);
-      font-size: 6.4vh;
+      font-size: 6.1vh;
       line-height: 0.88;
       font-variant-numeric: tabular-nums;
     }
 
     .weather-meta {
-      font-size: 1.55vh;
+      font-size: 1.48vh;
       color: var(--muted);
-      margin-top: 0.4vh;
+      margin-top: 0.35vh;
       white-space: nowrap;
     }
 
     .gear-headline {
       font-family: var(--serif);
-      font-size: 3.1vh;
-      line-height: 1.08;
-      margin-bottom: 1vh;
+      font-size: 2.95vh;
+      line-height: 1.06;
+      margin-bottom: 0.75vh;
     }
 
     .gear-pills {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.6vw;
+      gap: 0.55vw;
     }
 
     .gear-pill {
-      padding: 0.55vh 1vw;
+      padding: 0.45vh 0.9vw;
       border-radius: 999px;
       background: var(--surface);
       border: 1px solid var(--hairline);
-      font-size: 1.55vh;
+      font-size: 1.45vh;
       font-weight: 600;
       color: var(--ink);
     }
 
-    /* 3. Bottom Duo: Weekend Explorer + Word & Moon */
+    .balcony-sky-line {
+      margin-top: 0.8vh;
+      font-size: 1.42vh;
+      color: var(--ochre);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.45vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 3. Bottom Duo: Live Discovery Carousel + Word & Moon */
     .duo {
       display: grid;
-      grid-template-columns: 1.18fr 0.88fr;
+      grid-template-columns: 1.24fr 0.82fr;
       gap: 1.5vw;
       min-height: 0;
     }
 
     .explorer-card, .spark-card {
+      position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .disc-body {
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .disc-body.fading {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    .disc-badge {
+      padding: 0.25vh 0.65vw;
+      border-radius: 999px;
+      font-size: 1.2vh;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--hairline);
+    }
+
+    .disc-badge.tone-live {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+    }
+
+    .disc-badge.tone-soon {
+      background: var(--sage-soft);
+      color: var(--sage);
+      border-color: transparent;
+    }
+
+    .disc-badge.tone-radar {
+      background: var(--ochre-soft);
+      color: var(--ochre);
+      border-color: transparent;
     }
 
     .explorer-title {
       font-family: var(--serif);
-      font-size: 3.3vh;
+      font-size: 3.1vh;
       line-height: 1.06;
-      margin-bottom: 0.7vh;
+      margin-bottom: 0.55vh;
     }
 
     .explorer-blurb {
-      font-size: 1.65vh;
-      line-height: 1.4;
+      font-size: 1.55vh;
+      line-height: 1.38;
       color: var(--muted);
       display: -webkit-box;
       -webkit-line-clamp: 3;
@@ -446,12 +536,55 @@
       overflow: hidden;
     }
 
-    .explorer-foot {
-      padding-top: 0.8vh;
+    .explorer-foot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8vw;
+      padding-top: 0.75vh;
       border-top: 1px dashed var(--hairline);
-      font-size: 1.5vh;
+    }
+
+    .explorer-foot {
+      font-size: 1.42vh;
       color: var(--sage);
       font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .explorer-foot.is-radar {
+      color: var(--ochre);
+    }
+
+    .disc-dots {
+      display: flex;
+      gap: 0.35vw;
+      flex-shrink: 0;
+    }
+
+    .disc-dot {
+      width: 0.65vh;
+      height: 0.65vh;
+      border-radius: 99px;
+      background: var(--hairline);
+      transition: width 0.35s ease, background 0.35s ease;
+    }
+
+    .disc-dot.active {
+      width: 1.8vh;
+      background: var(--accent);
+    }
+
+    .disc-progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--sage), var(--ochre));
+      opacity: 0.65;
     }
 
     .spark-mid {
@@ -464,25 +597,32 @@
     .spark-ml {
       font-family: var(--serif);
       font-style: italic;
-      font-size: 4.1vh;
+      font-size: 3.8vh;
       line-height: 1;
       color: var(--accent);
     }
 
     .spark-pair {
-      font-size: 1.75vh;
+      font-size: 1.65vh;
       font-weight: 600;
-      margin-top: 0.4vh;
+      margin-top: 0.35vh;
     }
 
-    .moon-glyph { width: 5.2vh; height: 5.2vh; flex-shrink: 0; }
+    .moon-glyph { width: 5vh; height: 5vh; flex-shrink: 0; }
 
     .spark-quest {
-      font-size: 1.5vh;
-      line-height: 1.38;
+      font-size: 1.42vh;
+      line-height: 1.35;
       color: var(--muted);
-      padding-top: 0.8vh;
+      padding-top: 0.75vh;
       border-top: 1px dashed var(--hairline);
+    }
+
+    .spark-sky-sub {
+      margin-top: 0.45vh;
+      font-size: 1.32vh;
+      color: var(--sage);
+      font-weight: 600;
     }
 
     /* Right Column: How Many Sleeps + Shared Family Board */
@@ -725,8 +865,9 @@
           </div>
         </article>
 
-        <!-- Dossenheim Weather & Kita Gear -->
+        <!-- Dossenheim Weather, Living Horizon & Kita Gear -->
         <article class="card weather-card">
+          <div class="sky-backdrop" id="skyBackdrop" aria-hidden="true"></div>
           <div class="weather-left">
             <div class="weather-glyph" id="weatherGlyph"></div>
             <div>
@@ -735,33 +876,38 @@
             </div>
           </div>
           <div>
-            <div class="eyebrow" style="margin-bottom:0.5vh;">
+            <div class="eyebrow" style="margin-bottom:0.45vh;">
               <span>Today's Doorway Gear</span>
               <span id="weatherSun"></span>
             </div>
             <div class="gear-headline" id="gearHeadline">Checking outside air…</div>
             <div class="gear-pills" id="gearPills"></div>
+            <div class="balcony-sky-line" id="balconySkyLine"></div>
           </div>
         </article>
 
-        <!-- Bottom Duo: Weekend Explorer + Word & Moon Spark -->
+        <!-- Bottom Duo: Live Discovery & Horizon Carousel + Word, Moon & Sky -->
         <div class="duo">
           <article class="card explorer-card">
-            <div>
+            <div class="disc-body" id="discBody">
               <div class="eyebrow">
-                <span>Weekend Explorer</span>
-                <span id="explorerFit">Local Pick</span>
+                <span id="explorerEyebrow">Heidelberg Live</span>
+                <span class="disc-badge" id="explorerFit">Local Pick</span>
               </div>
               <div class="explorer-title" id="explorerTitle">Loading…</div>
               <div class="explorer-blurb" id="explorerBlurb"></div>
             </div>
-            <div class="explorer-foot" id="explorerFoot"></div>
+            <div class="explorer-foot-row">
+              <div class="explorer-foot" id="explorerFoot"></div>
+              <div class="disc-dots" id="discDots"></div>
+            </div>
+            <div class="disc-progress" id="discProgress"></div>
           </article>
 
           <article class="card spark-card">
             <div>
               <div class="eyebrow">
-                <span>Word &amp; Moon</span>
+                <span>Word &amp; Sky</span>
                 <span id="moonLabel">Moon</span>
               </div>
               <div class="spark-mid">
@@ -772,7 +918,10 @@
                 <div class="moon-glyph" id="moonGlyph"></div>
               </div>
             </div>
-            <div class="spark-quest" id="sparkQuest"></div>
+            <div class="spark-quest">
+              <div id="sparkQuest"></div>
+              <div class="spark-sky-sub" id="sparkSkySub"></div>
+            </div>
           </article>
         </div>
       </section>
@@ -908,8 +1057,9 @@
         ? north.slice(0, 3).map(t => `<span>${t.minutes === 0 ? 'Now' : t.minutes + ' min'} <small style="color:var(--muted);font-weight:500;">${esc(t.destination.split(' ')[0])}</small></span>`).join(" · ")
         : "—";
 
-      // Weather & Kita Gear
+      // Weather, Living Odenwald/Rhine Sky Horizon & Kita Gear
       const w = state.weather || {};
+      const sky = state.sky || {};
       document.getElementById("weatherGlyph").innerHTML = weatherSvg(w.glyph);
       document.getElementById("weatherTemp").textContent = w.temp_int !== undefined && w.temp_int !== null ? `${w.temp_int}°` : "--°";
       document.getElementById("weatherMeta").textContent = w.ok
@@ -918,21 +1068,53 @@
       document.getElementById("weatherSun").textContent = w.sunset ? `Sunset ${w.sunset}` : "";
       document.getElementById("gearHeadline").textContent = w.gear_headline || "";
       document.getElementById("gearPills").innerHTML = (w.gear || []).map(g => `<span class="gear-pill">${esc(g)}</span>`).join("");
+      document.getElementById("balconySkyLine").textContent = sky.balcony_note ? `✦ ${sky.balcony_note}` : "";
+      document.getElementById("skyBackdrop").innerHTML = skyBackdropSvg(sky, w);
 
-      // Weekend Explorer
-      const exp = state.explorer || {};
-      document.getElementById("explorerFit").textContent = exp.weather_fit || "Local Pick";
-      document.getElementById("explorerTitle").textContent = exp.title || "";
-      document.getElementById("explorerBlurb").textContent = exp.blurb || "";
-      document.getElementById("explorerFoot").textContent = exp.transit ? `${exp.area} · ${exp.transit}` : "";
+      // Live Discovery & Horizon Radar Carousel
+      const deck = Array.isArray(state.discovery) && state.discovery.length
+        ? state.discovery
+        : [{
+            id: "fallback",
+            kind: "local",
+            eyebrow: "WEEKEND EXPLORER",
+            badge: (state.explorer?.weather_fit || "LOCAL PICK").toUpperCase(),
+            tone: "soon",
+            title: state.explorer?.title || "",
+            blurb: state.explorer?.blurb || "",
+            footer: state.explorer?.transit ? `${state.explorer.area} · ${state.explorer.transit}` : "",
+          }];
+      const deckSig = deck.map(d => `${d.id}:${d.title}`).join("|");
+      const deckChanged = deckSig !== lastDeckSig;
+      discoveryDeck = deck;
+      if (deckChanged) {
+        lastDeckSig = deckSig;
+        if (discIndex >= discoveryDeck.length) discIndex = 0;
+        renderDiscoverySlide(false);
+        startDiscoveryTimer();
+      } else if (!discTimer) {
+        renderDiscoverySlide(false);
+        startDiscoveryTimer();
+      }
 
-      // Word & Moon Spark
+      // Word, Moon & Balcony Sky Watch
       const sp = state.spark || {};
       document.getElementById("sparkMl").textContent = sp.malayalam || "";
       document.getElementById("sparkPair").textContent = `${sp.german || ""} · ${sp.english || ""}`;
       document.getElementById("sparkQuest").textContent = sp.quest ? `Quest: ${sp.quest}` : "";
       document.getElementById("moonLabel").textContent = sp.moon?.name || "Moon";
       document.getElementById("moonGlyph").innerHTML = moonSvg(sp.moon?.illumination);
+
+      const iss = sky.next_iss;
+      const topPlanet = (sky.planets || [])[0];
+      let skySub = "";
+      if (iss) {
+        const bal = iss.west_balcony ? "West balcony" : `${iss.from_dir}→${iss.to_dir}`;
+        skySub = `🛰 ISS ${iss.day_label} ${iss.time} · ${bal} (${iss.max_el}°)`;
+      } else if (topPlanet) {
+        skySub = `✦ ${topPlanet.name} · ${topPlanet.spot_hint}`;
+      }
+      document.getElementById("sparkSkySub").textContent = skySub;
 
       // How Many Sleeps
       const cd = state.countdown || {};
@@ -975,6 +1157,112 @@
       }
     }
 
+    function skyBackdropSvg(sky, w) {
+      const p = Math.max(0.03, Math.min(0.97, Number(sky.day_progress ?? 0.72)));
+      const phase = sky.phase || "day";
+      const isNight = phase === "night" || phase === "twilight";
+      // Quadratic Bézier point along the solar arc across the right side of the card
+      const t = p;
+      const x0 = 260, y0 = 132, cx = 430, cy = 12, x1 = 590, y1 = 132;
+      const ox = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1;
+      const oy = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1;
+      const orbColor = phase === "golden" ? "#E27D52" : isNight ? "#E4B254" : "#E8B959";
+
+      const stars = isNight ? `
+        <g fill="var(--ochre)">
+          <circle class="sky-twinkle" cx="310" cy="24" r="1.4"/>
+          <circle class="sky-twinkle" cx="390" cy="18" r="1.1" style="animation-delay:1.2s"/>
+          <circle class="sky-twinkle" cx="475" cy="30" r="1.5" style="animation-delay:2.1s"/>
+          <circle class="sky-twinkle" cx="545" cy="22" r="1.2" style="animation-delay:0.6s"/>
+          <circle class="sky-twinkle" cx="510" cy="54" r="1.0" style="animation-delay:3.0s"/>
+        </g>` : "";
+
+      const clouds = `
+        <g class="sky-drift" opacity="0.14" fill="var(--ink)">
+          <ellipse cx="470" cy="48" rx="46" ry="12"/>
+          <ellipse cx="496" cy="44" rx="28" ry="10"/>
+        </g>
+        <g class="sky-drift-slow" opacity="0.1" fill="var(--ink)">
+          <ellipse cx="345" cy="64" rx="38" ry="9"/>
+        </g>`;
+
+      return `<svg viewBox="0 0 620 150" preserveAspectRatio="none" width="100%" height="100%" fill="none">
+        <defs>
+          <radialGradient id="orbGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="${orbColor}" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="${orbColor}" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        ${stars}
+        ${clouds}
+        <!-- Real daylight arc across Dossenheim / Odenwald sky -->
+        <path d="M ${x0} ${y0} Q ${cx} ${cy} ${x1} ${y1}" stroke="var(--hairline)" stroke-width="1.4" stroke-dasharray="4 5" opacity="0.7"/>
+        ${!isNight ? `
+          <circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="22" fill="url(#orbGlow)"/>
+          <circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="5.5" fill="${orbColor}"/>
+        ` : `
+          <circle cx="540" cy="36" r="18" fill="url(#orbGlow)"/>
+          <circle cx="540" cy="36" r="4.2" fill="var(--ochre)" opacity="0.85"/>
+        `}
+        <!-- Subtle Odenwald ridge & Rhine horizon silhouette -->
+        <path d="M 0 150 L 0 132 Q 110 116 215 128 T 410 120 Q 515 104 620 126 L 620 150 Z" fill="var(--ink)" opacity="0.06"/>
+      </svg>`;
+    }
+
+    let discoveryDeck = [];
+    let lastDeckSig = "";
+    let discIndex = 0;
+    let discTimer = null;
+    const DISC_INTERVAL_MS = 16000;
+
+    function renderDiscoverySlide(animate = true) {
+      if (!discoveryDeck.length) return;
+      const item = discoveryDeck[discIndex % discoveryDeck.length];
+      const body = document.getElementById("discBody");
+      const apply = () => {
+        document.getElementById("explorerEyebrow").textContent = item.eyebrow || "HEIDELBERG LIVE";
+        const badge = document.getElementById("explorerFit");
+        badge.textContent = item.badge || "LOCAL PICK";
+        badge.className = `disc-badge tone-${item.tone || "soon"}`;
+        document.getElementById("explorerTitle").textContent = item.title || "";
+        document.getElementById("explorerBlurb").textContent = item.blurb || "";
+        const foot = document.getElementById("explorerFoot");
+        foot.textContent = item.footer || "";
+        foot.className = `explorer-foot ${item.kind === "radar" ? "is-radar" : ""}`;
+        document.getElementById("discDots").innerHTML = discoveryDeck.map((_, i) =>
+          `<span class="disc-dot ${i === (discIndex % discoveryDeck.length) ? "active" : ""}"></span>`
+        ).join("");
+        const bar = document.getElementById("discProgress");
+        bar.style.transition = "none";
+        bar.style.width = "0%";
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            bar.style.transition = `width ${DISC_INTERVAL_MS}ms linear`;
+            bar.style.width = "100%";
+          });
+        });
+      };
+
+      if (animate) {
+        body.classList.add("fading");
+        setTimeout(() => {
+          apply();
+          body.classList.remove("fading");
+        }, 320);
+      } else {
+        apply();
+      }
+    }
+
+    function startDiscoveryTimer() {
+      if (discTimer) clearInterval(discTimer);
+      if (discoveryDeck.length <= 1) return;
+      discTimer = setInterval(() => {
+        discIndex = (discIndex + 1) % discoveryDeck.length;
+        renderDiscoverySlide(true);
+      }, DISC_INTERVAL_MS);
+    }
+
     let ws = null;
     function connectWs() {
       const proto = location.protocol === "https:" ? "wss:" : "ws:";
@@ -986,6 +1274,11 @@
       ws.onmessage = (ev) => {
         try {
           const msg = JSON.parse(ev.data);
+          if (msg.event === "explorer_changed" && discoveryDeck.length > 1) {
+            discIndex = (discIndex + 1) % discoveryDeck.length;
+            renderDiscoverySlide(true);
+            startDiscoveryTimer();
+          }
           if (msg.state) render(msg.state, msg.highlight_id || null);
           if (msg.toast) showToast(msg.toast);
         } catch (e) {}
