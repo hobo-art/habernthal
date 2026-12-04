@@ -326,7 +326,27 @@ def _clean_event_title(title: str) -> str:
     return t[:95]
 
 
-def _normalize_llm_items(data: dict[str, Any] | None, *, today: dt.date | None = None) -> list[dict[str, str]]:
+def _extract_clause_near(title: str, transcript: str) -> str:
+    """Return the sentence/clause of transcript that contains the item's key word(s)."""
+    if not transcript:
+        return ""
+    clauses = [c.strip() for c in re.split(r"[.!?\n]+|,\s*(?:and|und)\s+|\b(?:and also|und auch)\b", transcript, flags=re.I) if c.strip()]
+    if len(clauses) <= 1:
+        return transcript
+    words = [w.lower() for w in re.findall(r"[A-Za-zÄÖÜäöüß]{3,}", title)]
+    for cl in clauses:
+        low = cl.lower()
+        if any(w in low for w in words):
+            return cl
+    return ""
+
+
+def _normalize_llm_items(
+    data: dict[str, Any] | None,
+    *,
+    today: dt.date | None = None,
+    transcript: str = "",
+) -> list[dict[str, str]]:
     if not isinstance(data, dict):
         return []
     raw_items = data.get("items")
@@ -352,13 +372,17 @@ def _normalize_llm_items(data: dict[str, Any] | None, *, today: dt.date | None =
             except ValueError:
                 due_date = ""
 
-        # Deterministic guard: if the item's own text explicitly says "day after tomorrow" / "übermorgen"
-        # (or another clear relative phrase), trust exact calendar math over 3B model guesswork.
-        combined_item = f"{title} {body} {it.get('due_label') or ''}"
+        # Deterministic guard: check item text + matching clause in original transcript
+        clause = _extract_clause_near(title, transcript)
+        combined_item = f"{title} {body} {it.get('due_label') or ''} {clause}"
         det_date = resolve_relative_date(combined_item, base)
         if det_date is not None:
             if not due_date or re.search(r"\b(day\s+after\s+tomorrow|übermorgen|uebermorgen)\b", combined_item, re.I):
                 due_date = det_date.isoformat()
+
+        # Re-check category against household keywords if 3B model defaulted a dated plan to 'note'
+        if cat == "note" and _PLAN_RE.search(f"{title} {body}"):
+            cat = "plan"
 
         time_hint = str(it.get("time_hint") or "").strip()[:18]
         raw_due_label = str(it.get("due_label") or "").strip()[:28]
@@ -433,14 +457,18 @@ def parse_voice_smart(transcript: str) -> list[dict[str, str]]:
             "1. Split distinct appointments/tasks into separate items.\n"
             "2. Strip command words like 'Please add', 'Add', 'Schedule', 'Remind me' — put ONLY the clean event/task name in `title` (e.g. 'Badminton', \"Eric's Birthday\").\n"
             "3. Put extra details or times in `body` (e.g. '11:00–13:00', '12:00–15:00').\n"
-            "4. Resolve relative dates accurately into `due_date` (YYYY-MM-DD). Never confuse 'day after tomorrow' with 'tomorrow'!\n"
+            f"4. ALWAYS fill `due_date` (YYYY-MM-DD) for every dated item (e.g. tomorrow -> {d1.split(', ')[1]}, day after tomorrow -> {d2.split(', ')[1]}).\n"
             "Return ONLY valid JSON with shape:\n"
             '{"items": [{"title": "Clean short title", "body": "time or detail", '
             '"category": "kita|shopping|plan|note", "due_date": "YYYY-MM-DD or empty", '
             '"time_hint": "e.g. 11:00-13:00 or empty"}]}\n\n'
             f"Voice transcript: {transcript}"
         )
-        items = _normalize_llm_items(_call_ollama_json(model, prompt, timeout=25.0), today=today_date)
+        items = _normalize_llm_items(
+            _call_ollama_json(model, prompt, timeout=25.0),
+            today=today_date,
+            transcript=transcript,
+        )
         if items:
             return items
     return [parse_note_text(transcript)]
