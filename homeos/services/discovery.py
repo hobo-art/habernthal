@@ -225,7 +225,15 @@ class DiscoveryEngine:
                 'Return ONLY valid JSON: {"events": [{"key": "...", "title": "...", "blurb": "..."}]}\n\n'
                 f"Input events:\n{json.dumps(brief, ensure_ascii=False)}"
             )
-            res = await asyncio.to_thread(_call_ollama_json, model, prompt, None, 45.0)
+            res = await asyncio.to_thread(
+                _call_ollama_json,
+                model,
+                prompt,
+                None,
+                45.0,
+                priority=1,
+                label="discovery-curation",
+            )
             if isinstance(res, dict) and isinstance(res.get("events"), list):
                 changed = False
                 for item in res["events"]:
@@ -244,8 +252,8 @@ class DiscoveryEngine:
         finally:
             self._curating = False
 
-    def build_deck(self, radar_rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        """Merge live Rhein-Neckar events + personal Horizon Radar into one living carousel deck."""
+    def get_local_cards(self) -> list[dict[str, Any]]:
+        """Return live upcoming Heidelberg / Rhein-Neckar event cards (LLM-curated in English when warm)."""
         now_local = dt.datetime.now(BERLIN)
         today = now_local.date()
 
@@ -275,6 +283,13 @@ class DiscoveryEngine:
                     "image_url": ev.get("image_url", ""),
                 }
             )
+        return local_cards
+
+    def build_deck(self, radar_rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Merge live Rhein-Neckar events + personal Horizon Radar into one living carousel deck."""
+        now_local = dt.datetime.now(BERLIN)
+        today = now_local.date()
+        local_cards = self.get_local_cards()
 
         radar_cards: list[dict[str, Any]] = []
         for r in radar_rows:

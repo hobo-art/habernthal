@@ -168,6 +168,21 @@ def main() -> int:
             print(json.dumps(res, indent=2))
             return 0 if res.get("ok") else 1
 
+        if cmd == "metrics":
+            hours = 24
+            out_path = ""
+            if "--hours" in argv:
+                i = argv.index("--hours")
+                if i + 1 < len(argv):
+                    hours = int(argv[i + 1])
+            if "--out" in argv:
+                i = argv.index("--out")
+                if i + 1 < len(argv):
+                    out_path = argv[i + 1]
+            res = rpc({"cmd": "metrics", "hours": hours, "out": out_path}, timeout=45.0)
+            print(json.dumps(res, indent=2))
+            return 0 if res.get("ok") else 1
+
         if cmd == "reload":
             res = rpc({"cmd": "reload"})
             print(json.dumps(res, indent=2))

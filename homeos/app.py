@@ -16,14 +16,24 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from services.ai import ai_status, extract_photo_notes, parse_note_text, parse_voice_smart, transcribe_audio_file, warmup_async
+from services.ai import (
+    ai_status,
+    extract_photo_notes,
+    extract_shared_item,
+    parse_note_text,
+    parse_voice_smart,
+    transcribe_audio_file,
+    warmup_async,
+)
 from services.discovery import DiscoveryEngine
 from services.feeds import BERLIN, FeedCache
+from services.hardware import get_bus_status, pull_watch_metrics, tv_wake
 from services.livecam import LiveCamProxy
+from services.salience import direct_editorial
 from services.sky import SkyEngine
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -33,6 +43,7 @@ MEDIA_DIR = Path(os.environ.get("HOMEOS_MEDIA_DIR", "/srv/homeos/media"))
 TVCTL_BIN = Path.home() / ".local" / "bin" / "tvctl"
 TV_ADB_PY = Path.home() / "habernthal" / "tv" / "tv_adb.py"
 TV_FRAME_URL = os.environ.get("HOMEOS_TV_FRAME_URL", "http://192.168.0.56:8080/frame")
+TV_NATIVE_PKG = os.environ.get("HOMEOS_TV_APK_PKG", "de.habernthal.frame")
 
 feeds = FeedCache()
 sky_engine = SkyEngine()
@@ -68,6 +79,23 @@ def init_db() -> None:
                 created_at TEXT NOT NULL
             );
 
+            CREATE TABLE IF NOT EXISTS items (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                kind TEXT DEFAULT 'outing',
+                title TEXT NOT NULL,
+                blurb TEXT DEFAULT '',
+                location TEXT DEFAULT '',
+                source TEXT DEFAULT 'share',
+                author TEXT DEFAULT 'Family',
+                target_date TEXT DEFAULT '',
+                due_label TEXT DEFAULT '',
+                image_url TEXT DEFAULT '',
+                url TEXT DEFAULT '',
+                tags_json TEXT DEFAULT '[]',
+                active INTEGER DEFAULT 1,
+                created_at TEXT NOT NULL
+            );
+
             CREATE TABLE IF NOT EXISTS countdowns (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 title TEXT NOT NULL,
@@ -94,11 +122,10 @@ def init_db() -> None:
             """
         )
 
-        # Seed thoughtful defaults once so the Frame looks warm on very first open
+        # Seed countdown once so the Frame looks warm on very first open
         cur = conn.execute("SELECT COUNT(*) FROM countdowns")
         if cur.fetchone()[0] == 0:
             today = dt.datetime.now(BERLIN).date()
-            # If before Dec 6, Nikolaus Morning is right around the corner!
             nikolaus = dt.date(today.year, 12, 6)
             if 0 <= (nikolaus - today).days <= 14:
                 title, target, sub = "Nikolaus Morning", nikolaus.isoformat(), "Polish boots by the door"
@@ -110,39 +137,7 @@ def init_db() -> None:
                 (title, target, sub),
             )
 
-        cur = conn.execute("SELECT COUNT(*) FROM horizon_radar")
-        if cur.fetchone()[0] == 0:
-            radar_seeds = [
-                (
-                    "Harry Potter Weihnachtsmarkt · Munich",
-                    "World's first official HBO Max pop-up: Hogwarts Express, Sorting Hat & free LEGO mini-wand. Free entry, cashless.",
-                    "Praterinsel, Munich · Arrive 12:00 via Ludwigsbrücke",
-                    "2026-12-06",
-                    "SPECIAL POP-UP",
-                    "FINAL WEEKEND",
-                ),
-                (
-                    "Dune: Part Three (Denis Villeneuve)",
-                    "Opens in Germany Thu Dec 17 (a day ahead of US!) · Early fan previews Dec 15–16 · FSK 12, 151 min.",
-                    "Heidelberg / Mannheim IMAX · Book seats early",
-                    "2026-12-17",
-                    "CINEMA RADAR",
-                    "",
-                ),
-                (
-                    "Harry Potter HBO Series Premiere",
-                    "Season 1 (Philosopher's Stone) debuts Christmas Day on HBO Max — cozy winter family watch.",
-                    "Living Room 55\" TCL · Dec 25",
-                    "2026-12-25",
-                    "ON THE HORIZON",
-                    "",
-                ),
-            ]
-            conn.executemany(
-                """INSERT INTO horizon_radar (title, blurb, location, target_date, category_label, badge_override, active)
-                   VALUES (?, ?, ?, ?, ?, ?, 1)""",
-                radar_seeds,
-            )
+        # Note: Horizon Radar seeds now live dynamically in homeos/interests.yaml + tv/watchlist.md!
 
         cur = conn.execute("SELECT COUNT(*) FROM notes")
         if cur.fetchone()[0] == 0:
@@ -305,6 +300,64 @@ def read_radar() -> list[dict[str, Any]]:
         conn.close()
 
 
+def read_items() -> list[dict[str, Any]]:
+    conn = get_db()
+    try:
+        rows = conn.execute(
+            """SELECT id, kind, title, blurb, location, source, author, target_date, due_label,
+                      image_url, url, tags_json, created_at
+               FROM items
+               WHERE active = 1
+               ORDER BY id DESC
+               LIMIT 24"""
+        ).fetchall()
+        out: list[dict[str, Any]] = []
+        for r in rows:
+            d = dict(r)
+            try:
+                d["tags"] = json.loads(d.pop("tags_json", "[]") or "[]")
+            except Exception:
+                d["tags"] = []
+            out.append(d)
+        return out
+    finally:
+        conn.close()
+
+
+def insert_item(
+    *,
+    title: str,
+    blurb: str = "",
+    kind: str = "outing",
+    location: str = "",
+    source: str = "share",
+    author: str = "Family",
+    target_date: str = "",
+    due_label: str = "",
+    image_url: str = "",
+    url: str = "",
+    tags: list[str] | None = None,
+) -> dict[str, Any]:
+    now_iso = dt.datetime.now(BERLIN).isoformat(timespec="seconds")
+    tags_json = json.dumps(tags or [], ensure_ascii=False)
+    conn = get_db()
+    try:
+        cur = conn.execute(
+            """INSERT INTO items (kind, title, blurb, location, source, author, target_date, due_label,
+                                  image_url, url, tags_json, active, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)""",
+            (kind, title, blurb, location, source, author, target_date, due_label, image_url, url, tags_json, now_iso),
+        )
+        item_id = cur.lastrowid
+        conn.commit()
+        row = conn.execute("SELECT * FROM items WHERE id = ?", (item_id,)).fetchone()
+        res = dict(row)
+        res["tags"] = tags or []
+        return res
+    finally:
+        conn.close()
+
+
 async def build_state(force_feeds: bool = False) -> dict[str, Any]:
     trams, weather, _ = await asyncio.gather(
         feeds.get_trams(force=force_feeds),
@@ -312,6 +365,7 @@ async def build_state(force_feeds: bool = False) -> dict[str, Any]:
         discovery_engine.refresh_if_needed(force=force_feeds),
     )
     sky = await sky_engine.get_sky(weather)
+    bus = await asyncio.to_thread(get_bus_status)
     settings = read_settings()
     exp_offset = int(settings.get("explorer_offset", "0") or 0)
     spark_offset = int(settings.get("spark_offset", "0") or 0)
@@ -324,7 +378,20 @@ async def build_state(force_feeds: bool = False) -> dict[str, Any]:
         resolved_theme = "day" if weather.get("is_day", True) and 6 <= now.hour < 19 else "twilight"
 
     radar_rows = read_radar()
-    discovery_deck = discovery_engine.build_deck(radar_rows)
+    shared_items = read_items()
+    local_cards = discovery_engine.get_local_cards()
+
+    editorial = direct_editorial(
+        now=now,
+        local_cards=local_cards,
+        radar_rows=radar_rows,
+        shared_items=shared_items,
+        trams=trams,
+        weather=weather,
+        sky=sky,
+        bus=bus,
+    )
+    discovery_deck = editorial["deck"]
     if not discovery_deck:
         fb = feeds.pick_explorer(weather, exp_offset)
         discovery_deck = [
@@ -337,8 +404,11 @@ async def build_state(force_feeds: bool = False) -> dict[str, Any]:
                 "title": fb["title"],
                 "blurb": fb["blurb"],
                 "footer": f"{fb['area']} · {fb['transit']}",
+                "reason": editorial["phase_label"],
             }
         ]
+        editorial["deck"] = discovery_deck
+        editorial["hero"] = discovery_deck[0]
 
     return {
         "now": {
@@ -361,9 +431,12 @@ async def build_state(force_feeds: bool = False) -> dict[str, Any]:
         "countdown": read_countdown(),
         "explorer": feeds.pick_explorer(weather, exp_offset),
         "discovery": discovery_deck,
+        "editorial": editorial,
+        "items": shared_items,
         "radar": radar_rows,
         "spark": feeds.pick_spark(spark_offset),
         "notes": read_notes(),
+        "bus": bus,
         "ai": ai_status(),
     }
 
@@ -392,16 +465,33 @@ async def _background_ticker() -> None:
                 pass
 
 
+async def _nightly_curator() -> None:
+    """03:00 Berlin nightly refresh (uses low-priority GPU gate slot so live drops are never blocked)."""
+    last_run_day = ""
+    while True:
+        await asyncio.sleep(300)
+        now = dt.datetime.now(BERLIN)
+        day_key = now.date().isoformat()
+        if now.hour == 3 and day_key != last_run_day:
+            last_run_day = day_key
+            try:
+                await discovery_engine.refresh_if_needed(force=True)
+            except Exception:
+                pass
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     init_db()
     MEDIA_DIR.mkdir(parents=True, exist_ok=True)
     warmup_async()
     ticker = asyncio.create_task(_background_ticker())
+    curator = asyncio.create_task(_nightly_curator())
     try:
         yield
     finally:
         ticker.cancel()
+        curator.cancel()
 
 
 app = FastAPI(title="Habernthal HomeOS", lifespan=lifespan)
@@ -424,6 +514,12 @@ async def root_page(request: Request):
 
 @app.get("/frame", response_class=HTMLResponse)
 async def frame_page():
+    return FileResponse(STATIC_DIR / "frame.html")
+
+
+@app.get("/door", response_class=HTMLResponse)
+async def door_page():
+    """Calm 15.6" front-door threshold lens (Line 5 + Doorway Gear + Shared Board + 1 Daily Spark)."""
     return FileResponse(STATIC_DIR / "frame.html")
 
 
@@ -702,21 +798,185 @@ async def api_update_settings(payload: SettingsUpdate):
     return {"ok": True, "theme_mode": state["theme_mode"], "resolved_theme": state["resolved_theme"]}
 
 
+@app.post("/internal/transcribe")
+async def internal_transcribe(request: Request, audio: UploadFile = File(...)):
+    """Localhost-only shared Whisper endpoint for wrist-hub.service (prevents loading 2 Whisper models on 8 GB RAM)."""
+    host = (request.client.host if request.client else "") or ""
+    if host not in ("127.0.0.1", "::1", "localhost"):
+        raise HTTPException(status_code=403, detail="Localhost only")
+    data = await audio.read()
+    if not data or len(data) < 300:
+        raise HTTPException(status_code=400, detail="Audio too short")
+    suffix = Path(audio.filename or "clip.wav").suffix or ".wav"
+    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+        tmp.write(data)
+        tmp_path = Path(tmp.name)
+    try:
+        result = await asyncio.to_thread(transcribe_audio_file, tmp_path)
+    finally:
+        tmp_path.unlink(missing_ok=True)
+    return {"ok": True, **result}
+
+
+async def _ingest_share(
+    *,
+    title: str = "",
+    text: str = "",
+    url: str = "",
+    author: str = "Family",
+    photo: UploadFile | None = None,
+) -> dict[str, Any]:
+    tmp_path: Path | None = None
+    thumb_name = ""
+    try:
+        if photo is not None:
+            raw = await photo.read()
+            if raw:
+                suffix = Path(photo.filename or "share.jpg").suffix or ".jpg"
+                with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+                    tmp.write(raw)
+                    tmp_path = Path(tmp.name)
+                thumb_name = f"share_{dt.datetime.now(BERLIN).strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:6]}.jpg"
+
+        parsed = await asyncio.to_thread(
+            extract_shared_item,
+            title=title,
+            text=text,
+            url=url,
+            image_path=tmp_path,
+            thumb_name=thumb_name,
+        )
+    finally:
+        if tmp_path is not None:
+            tmp_path.unlink(missing_ok=True)
+
+    item = insert_item(
+        title=parsed["title"],
+        blurb=parsed["blurb"],
+        kind=parsed["kind"],
+        location=parsed["location"],
+        source="share",
+        author=author or "Family",
+        target_date=parsed["target_date"],
+        due_label=parsed["due_label"],
+        image_url=parsed["image_url"],
+        url=parsed["url"],
+        tags=parsed["tags"],
+    )
+
+    # Mirror actionable household items (Kita / shopping / reminders) onto the Shared Board too
+    if parsed["kind"] in ("kita", "shopping", "note"):
+        insert_note(
+            title=parsed["title"],
+            body=parsed["blurb"],
+            category=parsed["kind"],
+            due_label=parsed["due_label"],
+            source="share",
+            author=author or "Family",
+            image_url=parsed["image_url"],
+        )
+
+    await broadcast_state(event="item_shared", toast=f"✨ Shared: {item['title']}")
+    return {"ok": True, "engine": parsed.get("engine"), "item": item}
+
+
+@app.post("/share")
+async def pwa_share_target(
+    title: str = Form(""),
+    text: str = Form(""),
+    url: str = Form(""),
+    author: str = Form("Family"),
+    photo: UploadFile | None = File(None),
+):
+    """PWA Web Share Target receiver (Android/Chrome 'Share -> Habernthal')."""
+    await _ingest_share(title=title, text=text, url=url, author=author, photo=photo)
+    return RedirectResponse(url="/app?shared=1", status_code=303)
+
+
+class SharePayload(BaseModel):
+    title: str = ""
+    text: str = ""
+    url: str = ""
+    author: str = "Family"
+
+
+@app.post("/api/share")
+async def api_share_item(payload: SharePayload):
+    """JSON 1-tap Share endpoint for iOS Shortcuts, Telegram bridge, or /app quick-link drop."""
+    if not (payload.title.strip() or payload.text.strip() or payload.url.strip()):
+        raise HTTPException(status_code=400, detail="Provide title, text, or url")
+    return await _ingest_share(
+        title=payload.title,
+        text=payload.text,
+        url=payload.url,
+        author=payload.author,
+    )
+
+
+@app.delete("/api/items/{item_id}")
+async def api_delete_item(item_id: int):
+    conn = get_db()
+    try:
+        conn.execute("UPDATE items SET active = 0 WHERE id = ?", (item_id,))
+        conn.commit()
+    finally:
+        conn.close()
+    await broadcast_state(event="state")
+    return {"ok": True}
+
+
+@app.get("/api/bus")
+async def api_bus_status():
+    """Live two-process hardware bus status (wrist-hub BLE + persistent TCL TV TLS + AI gate)."""
+    bus = await asyncio.to_thread(get_bus_status, 2.0)
+    return {"ok": True, "bus": bus, "ai": ai_status()}
+
+
+class MetricsPullRequest(BaseModel):
+    hours: int = 24
+    out: str = ""
+
+
+@app.post("/api/watch/metrics")
+async def api_pull_watch_metrics(payload: MetricsPullRequest):
+    """Trigger a non-disruptive Fastrack watch biometric pull inside wrist-hub (no daemon restart)."""
+    res = await asyncio.to_thread(pull_watch_metrics, payload.hours, payload.out)
+    return res
+
+
 @app.post("/api/tv/frame")
 async def api_open_on_tv():
-    """Wake the 55" TCL Google TV (if asleep) and open the Habernthal Ambient Frame via ADB."""
+    """Wake the 55" TCL Google TV via wrist-hub's persistent TLS bridge and open Habernthal Frame."""
     def _launch() -> dict[str, Any]:
         logs: list[str] = []
-        if TVCTL_BIN.exists():
-            # Wake TV cleanly if it's in networked standby
+        # 1. Prefer wrist-hub's persistent <20ms TLS bridge over spawning tvctl
+        wake_res = tv_wake(timeout=14.0)
+        if wake_res.get("ok"):
+            logs.append(f"wrist-hub TLS wake ok ({wake_res.get('app') or 'awake'})")
+        elif TVCTL_BIN.exists():
             p = subprocess.run([str(TVCTL_BIN), "on"], capture_output=True, text=True, timeout=12)
             logs.append((p.stdout or p.stderr).strip())
+
         if not TV_ADB_PY.exists():
             return {"ok": False, "detail": "tv_adb.py not found on habernthal", "logs": logs}
         py_bin = Path("/home/govind/.local/share/tcl-tv-control/.venv/bin/python")
         adb_cmd = [str(py_bin), str(TV_ADB_PY)] if py_bin.exists() else [str(TV_ADB_PY)]
-        # Wake from Android TV Ambient screensaver if active, then force-reload TV Bro cleanly
+
+        # Wake from Android TV Ambient screensaver if active
         subprocess.run([*adb_cmd, "shell", "input", "keyevent", "KEYCODE_WAKEUP"], capture_output=True, text=True, timeout=10)
+
+        # 2. Prefer our native DreamService/WebView appliance APK if installed; else TV Bro cleanly
+        chk = subprocess.run([*adb_cmd, "shell", f"pm path {TV_NATIVE_PKG}"], capture_output=True, text=True, timeout=8)
+        if chk.returncode == 0 and "package:" in (chk.stdout or ""):
+            p_apk = subprocess.run(
+                [*adb_cmd, "shell", f"am start -n {TV_NATIVE_PKG}/.FrameActivity"],
+                capture_output=True,
+                text=True,
+                timeout=12,
+            )
+            logs.append((p_apk.stdout or p_apk.stderr).strip())
+            return {"ok": p_apk.returncode == 0, "shell": TV_NATIVE_PKG, "url": TV_FRAME_URL, "logs": logs}
+
         subprocess.run([*adb_cmd, "shell", "am", "force-stop", "com.phlox.tvwebbrowser"], capture_output=True, text=True, timeout=10)
         fresh_url = f"{TV_FRAME_URL}?v={int(time.time())}"
         p2 = subprocess.run(
@@ -728,7 +988,7 @@ async def api_open_on_tv():
         out = (p2.stdout or p2.stderr).strip()
         logs.append(out)
         ok = p2.returncode == 0
-        return {"ok": ok, "url": fresh_url, "logs": logs}
+        return {"ok": ok, "shell": "tvwebbrowser", "url": fresh_url, "logs": logs}
 
     try:
         res = await asyncio.to_thread(_launch)

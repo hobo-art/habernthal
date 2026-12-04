@@ -1010,6 +1010,35 @@
       .note-body { font-size: 13px; }
       .note-meta { font-size: 11px; }
       .note-item { padding: 12px; gap: 10px; grid-template-columns: 4px 1fr auto; }
+      .ambient-cue { display: none; }
+    }
+
+    /* Subtle Editorial Phase & Spatial Whisper (Wohnung 4) */
+    .ambient-cue {
+      font-size: 1.5vh;
+      color: var(--muted);
+      font-weight: 500;
+      max-width: 34vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding-left: 1vw;
+      border-left: 1px solid var(--hairline);
+    }
+
+    /* Front-Door 15.6" Threshold Lens (/door) — zero video overhead, glanceable while tying shoes */
+    body.surface-door .live-window-card,
+    body.surface-door .explorer-card {
+      display: none;
+    }
+    body.surface-door .col-left {
+      grid-template-rows: 1.35fr 0.95fr 0.85fr;
+    }
+    body.surface-door .duo {
+      grid-template-columns: 1fr;
+    }
+    body.surface-door .col-right {
+      grid-template-rows: 1fr;
     }
   </style>
   <script src="/static/hls.light.min.js" defer></script>
@@ -1020,6 +1049,7 @@
       <div class="brand-group">
         <div class="brand" id="familyName">Habernthal</div>
         <div class="date-meta" id="dateMeta">Dossenheim</div>
+        <div class="ambient-cue" id="ambientCue"></div>
       </div>
       <div class="clock-group">
         <a class="mobile-app-link" href="/app">📱 Phone App</a>
@@ -1183,6 +1213,11 @@
 
   <script>
     const CAT_LABELS = { kita: "Kita", shopping: "Market", plan: "Plan", note: "Note" };
+    const isDoorSurface = location.pathname === "/door" || new URLSearchParams(location.search).get("surface") === "door";
+    if (isDoorSurface) {
+      document.body.classList.add("surface-door");
+      document.title = "Habernthal · Doorway";
+    }
 
     function weatherSvg(glyph) {
       if (glyph === "sun") {
@@ -1247,6 +1282,12 @@
 
       document.getElementById("familyName").textContent = state.family_name || "Habernthal";
       document.getElementById("dateMeta").textContent = `${state.now.weekday}, ${state.now.date_label} · Dossenheim`;
+      const cueEl = document.getElementById("ambientCue");
+      if (cueEl) {
+        const cueText = state.editorial?.ambient_cue || "";
+        cueEl.textContent = cueText;
+        cueEl.style.display = cueText ? "" : "none";
+      }
       if (state.now?.time) document.getElementById("clockText").textContent = state.now.time;
 
       // Trams
@@ -1298,9 +1339,12 @@
       document.getElementById("balconySkyLine").textContent = sky.balcony_note ? `✦ ${sky.balcony_note}` : "";
       document.getElementById("skyBackdrop").innerHTML = skyBackdropSvg(sky, w);
 
-      // Live Discovery & Horizon Radar Carousel
-      const deck = Array.isArray(state.discovery) && state.discovery.length
-        ? state.discovery
+      // Editorial Living Deck (Salience Director → ranked shared drops, Heidelberg live, watchlist & sky)
+      const editorialDeck = Array.isArray(state.editorial?.deck) && state.editorial.deck.length
+        ? state.editorial.deck
+        : (Array.isArray(state.discovery) && state.discovery.length ? state.discovery : []);
+      const deck = editorialDeck.length
+        ? editorialDeck
         : [{
             id: "fallback",
             kind: "local",
@@ -1314,14 +1358,16 @@
       const deckSig = deck.map(d => `${d.id}:${d.title}:${d.image_url || ""}`).join("|");
       const deckChanged = deckSig !== lastDeckSig;
       discoveryDeck = deck;
-      if (deckChanged) {
-        lastDeckSig = deckSig;
-        if (discIndex >= discoveryDeck.length) discIndex = 0;
-        renderDiscoverySlide(false);
-        startDiscoveryTimer();
-      } else if (!discTimer) {
-        renderDiscoverySlide(false);
-        startDiscoveryTimer();
+      if (!isDoorSurface) {
+        if (deckChanged) {
+          lastDeckSig = deckSig;
+          if (discIndex >= discoveryDeck.length) discIndex = 0;
+          renderDiscoverySlide(false);
+          startDiscoveryTimer();
+        } else if (!discTimer) {
+          renderDiscoverySlide(false);
+          startDiscoveryTimer();
+        }
       }
 
       // Word, Moon & Balcony Sky Watch
@@ -1458,8 +1504,8 @@
         document.getElementById("explorerTitle").textContent = item.title || "";
         document.getElementById("explorerBlurb").textContent = item.blurb || "";
         const foot = document.getElementById("explorerFoot");
-        foot.textContent = item.footer || "";
-        foot.className = `explorer-foot ${item.kind === "radar" ? "is-radar" : ""}`;
+        foot.textContent = item.footer || item.reason || "";
+        foot.className = `explorer-foot ${item.kind === "radar" || item.kind === "shared" ? "is-radar" : ""}`;
         const photo = document.getElementById("discPhoto");
         if (photo) {
           if (item.image_url) {
@@ -1532,6 +1578,7 @@
     }
 
     function initLiveCam() {
+      if (isDoorSurface) return; // zero video decoding on Front-Door Pi Zero 2 W lens
       const video = document.getElementById("liveCamVideo");
       const label = document.getElementById("camLabel");
       if (!video) return;
@@ -1587,22 +1634,24 @@
     }
 
     // Periodic health check: refresh poster if paused/altebruecke, nudge playback if stalled
-    setInterval(() => {
-      const video = document.getElementById("liveCamVideo");
-      if (!video) return;
-      if (camMode === "altebruecke") {
-        refreshFallbackPoster();
-        return;
-      }
-      if (video.paused || video.readyState < 2) {
-        refreshFallbackPoster();
-        video.play().catch(() => {});
-      }
-    }, 60000);
+    if (!isDoorSurface) {
+      setInterval(() => {
+        const video = document.getElementById("liveCamVideo");
+        if (!video) return;
+        if (camMode === "altebruecke") {
+          refreshFallbackPoster();
+          return;
+        }
+        if (video.paused || video.readyState < 2) {
+          refreshFallbackPoster();
+          video.play().catch(() => {});
+        }
+      }, 60000);
+    }
 
     // Optional tap on live camera card cycles Heidelberg Altstadt (720p stream) <-> Alte Brücke
     const camCard = document.querySelector(".live-window-card");
-    if (camCard) {
+    if (camCard && !isDoorSurface) {
       camCard.style.cursor = "pointer";
       camCard.addEventListener("click", () => {
         camMode = camMode === "heidelberg" ? "altebruecke" : "heidelberg";
@@ -1611,7 +1660,7 @@
     }
 
     window.addEventListener("load", () => {
-      if (!liveCamStarted) {
+      if (!isDoorSurface && !liveCamStarted) {
         liveCamStarted = true;
         initLiveCam();
       }
@@ -1633,7 +1682,14 @@
             renderDiscoverySlide(true);
             startDiscoveryTimer();
           }
+          if (msg.event === "item_shared") {
+            discIndex = 0;
+          }
           if (msg.state) render(msg.state, msg.highlight_id || null);
+          if (msg.event === "item_shared" && !isDoorSurface) {
+            renderDiscoverySlide(true);
+            startDiscoveryTimer();
+          }
           if (msg.toast) showToast(msg.toast);
         } catch (e) {}
       };

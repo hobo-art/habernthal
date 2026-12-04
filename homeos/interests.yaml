@@ -1,0 +1,64 @@
+# Habernthal Household Taste, Spatial Context & Horizon Radar
+# Edit anytime — HomeOS hot-reloads this file automatically (no restart needed).
+# Watchlist releases in ../tv/watchlist.md are also merged into your Horizon Radar automatically.
+
+household:
+  name: Habernthal
+  location: Wohnung 4 · Dossenheim
+  coordinates:
+    lat: 49.4508
+    lon: 8.6717
+  axes:
+    west_balcony_azimuth: [200, 340]   # Glass balcony wall overlooking Rhine plain & sunset
+    east_ridge: "Odenwald / Weißer Stein"
+    transit_stop: "Dossenheim, Nord (RNV Line 5)"
+
+# Standing household curiosities & taste weights used by the Salience Director
+interests:
+  - topic: "Dune & Epic Sci-Fi"
+    weight: 1.5
+    keywords: [dune, villeneuve, imax, sci-fi, space, planetarium, astronomy, observatory, iss, telescope]
+  - topic: "Harry Potter & Magical Winter"
+    weight: 1.4
+    keywords: [harry potter, hogwarts, zauber, magic, weihnachtsmarkt, adventskalender, fairy, castle, burg]
+  - topic: "6yo Wonder & Hands-On Discovery"
+    weight: 1.35
+    keywords: [kinder, theater, puppentheater, science, explo, zoo, dinosaur, train, lokomotive, music, konzert, heavysaurus]
+  - topic: "Kerala, Malayalam & Global Culture"
+    weight: 1.25
+    keywords: [kerala, malayalam, india, cricket, radio, food, spice]
+  - topic: "Rhein-Neckar & Odenwald Outings"
+    weight: 1.2
+    keywords: [heidelberg, dossenheim, odenwald, neckar, schwetzingen, weinheim, mannheim, wald, schloss]
+
+# Weeks-ahead personal & family milestones (auto-retire once their date passes)
+horizon:
+  - id: hp-munich-weihnachtsmarkt
+    title: "Harry Potter Weihnachtsmarkt · Munich"
+    blurb: "World's first official HBO Max pop-up: Hogwarts Express, Sorting Hat & free LEGO mini-wand. Free entry, cashless."
+    location: "Praterinsel, Munich · Arrive 12:00 via Ludwigsbrücke"
+    target_date: "2026-12-06"
+    category_label: "SPECIAL POP-UP"
+    badge_override: "FINAL WEEKEND"
+    tags: [harry potter, family, weihnachtsmarkt, munich]
+    boost: 22
+
+  - id: dune-part-three
+    title: "Dune: Part Three (Denis Villeneuve)"
+    blurb: "Opens in Germany Thu Dec 17 (a day ahead of US!) · Early fan previews Dec 15–16 · FSK 12, 151 min."
+    location: "Heidelberg / Mannheim IMAX · Book seats early"
+    target_date: "2026-12-17"
+    category_label: "CINEMA RADAR"
+    badge_override: ""
+    tags: [dune, imax, cinema, sci-fi]
+    boost: 18
+
+  - id: hp-hbo-premiere
+    title: "Harry Potter HBO Series Premiere"
+    blurb: "Season 1 (Philosopher's Stone) debuts Christmas Day on HBO Max — cozy winter family watch."
+    location: "Living Room 55\" TCL · Dec 25"
+    target_date: "2026-12-25"
+    category_label: "ON THE HORIZON"
+    badge_override: ""
+    tags: [harry potter, family, tv]
+    boost: 14

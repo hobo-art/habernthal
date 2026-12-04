@@ -10,10 +10,12 @@ from __future__ import annotations
 
 import base64
 import datetime as dt
+import heapq
 import json
 import os
 import re
 import threading
+import time
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -37,6 +39,72 @@ _whisper_status: str = "cold"  # cold | loading | ready | error
 
 _ocr_lock = threading.Lock()
 _ocr_engine: Any = None
+
+
+class _PriorityGate:
+    """Strict 1-in-flight GPU gate for the GTX 1650 (4 GB VRAM).
+
+    priority=0: interactive user voice / photo / share drops
+    priority=1: background discovery translation / 03:00 nightly curation
+    """
+
+    def __init__(self) -> None:
+        self._cond = threading.Condition()
+        self._busy = False
+        self._seq = 0
+        self._waiters: list[tuple[int, int, threading.Event]] = []
+        self._active_label = ""
+        self._total_calls = 0
+
+    def acquire(self, priority: int = 0, label: str = "interactive", timeout: float = 60.0) -> bool:
+        with self._cond:
+            if not self._busy and not self._waiters:
+                self._busy = True
+                self._active_label = label
+                self._total_calls += 1
+                return True
+            self._seq += 1
+            ev = threading.Event()
+            entry = (priority, self._seq, ev)
+            heapq.heappush(self._waiters, entry)
+
+        deadline = time.monotonic() + timeout
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                with self._cond:
+                    try:
+                        self._waiters.remove(entry)
+                        heapq.heapify(self._waiters)
+                    except ValueError:
+                        pass
+                return False
+            if ev.wait(timeout=min(remaining, 0.25)):
+                with self._cond:
+                    self._active_label = label
+                    self._total_calls += 1
+                return True
+
+    def release(self) -> None:
+        with self._cond:
+            if self._waiters:
+                _, _, nxt = heapq.heappop(self._waiters)
+                nxt.set()
+            else:
+                self._busy = False
+                self._active_label = ""
+
+    def snapshot(self) -> dict[str, Any]:
+        with self._cond:
+            return {
+                "busy": self._busy,
+                "active": self._active_label or None,
+                "queued": len(self._waiters),
+                "total_calls": self._total_calls,
+            }
+
+
+gpu_gate = _PriorityGate()
 
 
 def _ollama_models() -> list[str]:
@@ -64,7 +132,9 @@ def ai_status() -> dict[str, Any]:
         "whisper_model": WHISPER_MODEL_NAME,
         "whisper_state": _whisper_status,
         "ocr_ready": _ocr_engine is not None,
+        "ocr_mode": "lazy-fallback",
         "vision_llm": vision,
+        "gpu_gate": gpu_gate.snapshot(),
     }
 
 
@@ -84,7 +154,7 @@ def _get_whisper() -> Any:
                 WHISPER_MODEL_NAME,
                 device="cpu",
                 compute_type="int8",
-                cpu_threads=8,
+                cpu_threads=6,
                 download_root=str(WHISPER_CACHE_DIR),
             )
             _whisper_status = "ready"
@@ -95,14 +165,10 @@ def _get_whisper() -> Any:
 
 
 def warmup_async() -> None:
-    """Pre-load Whisper & RapidOCR in background so first voice/photo drop is instant."""
+    """Pre-load the single shared faster-whisper model (RapidOCR stays strictly lazy to protect 8 GB RAM)."""
     def _run() -> None:
         try:
             _get_whisper()
-        except Exception:
-            pass
-        try:
-            _get_ocr()
         except Exception:
             pass
 
@@ -123,25 +189,36 @@ def _get_ocr() -> Any:
     return _ocr_engine
 
 
-def _call_ollama_json(model: str, prompt: str, image_b64: str | None = None, timeout: float = 45.0) -> dict[str, Any] | None:
-    msg: dict[str, Any] = {"role": "user", "content": prompt}
-    if image_b64:
-        msg["images"] = [image_b64]
-    payload = {
-        "model": model,
-        "messages": [msg],
-        "stream": False,
-        "format": "json",
-        "keep_alive": "5m",
-        "options": {"temperature": 0.15, "num_ctx": 2048},
-    }
-    req = urllib.request.Request(
-        f"{OLLAMA_URL}/api/chat",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
+def _call_ollama_json(
+    model: str,
+    prompt: str,
+    image_b64: str | None = None,
+    timeout: float = 45.0,
+    *,
+    priority: int = 0,
+    label: str = "interactive",
+) -> dict[str, Any] | None:
+    """Serialized GTX 1650 Ollama JSON call (priority 0 = interactive, 1 = background curation)."""
+    if not gpu_gate.acquire(priority=priority, label=label, timeout=timeout):
+        return None
     try:
+        msg: dict[str, Any] = {"role": "user", "content": prompt}
+        if image_b64:
+            msg["images"] = [image_b64]
+        payload = {
+            "model": model,
+            "messages": [msg],
+            "stream": False,
+            "format": "json",
+            "keep_alive": "5m",
+            "options": {"temperature": 0.15, "num_ctx": 2048},
+        }
+        req = urllib.request.Request(
+            f"{OLLAMA_URL}/api/chat",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
         with urllib.request.urlopen(req, timeout=timeout) as r:
             raw = json.loads(r.read())
         content = raw.get("message", {}).get("content", "").strip()
@@ -150,6 +227,8 @@ def _call_ollama_json(model: str, prompt: str, image_b64: str | None = None, tim
         return json.loads(content)
     except Exception:
         return None
+    finally:
+        gpu_gate.release()
 
 
 def _normalize_llm_items(data: dict[str, Any] | None) -> list[dict[str, str]]:
@@ -360,4 +439,148 @@ def parse_note_text(raw_text: str, explicit_category: str | None = None) -> dict
         "body": body,
         "category": category,
         "due_label": due_label,
+    }
+
+
+def _fetch_opengraph(url: str) -> dict[str, str]:
+    """Best-effort OpenGraph title/description/image fetch for shared links (non-fatal)."""
+    out = {"title": "", "description": "", "image": ""}
+    if not url or not re.match(r"^https?://", url, re.I):
+        return out
+    try:
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0",
+                "Accept-Language": "en,de;q=0.9",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=5.0) as r:
+            raw = r.read(120_000).decode("utf-8", errors="ignore")
+        for key, prop in (
+            ("title", r'(?:og:title|twitter:title)'),
+            ("description", r'(?:og:description|twitter:description|description)'),
+            ("image", r'(?:og:image|twitter:image)'),
+        ):
+            m = re.search(
+                rf'<meta[^>]+(?:property|name)=["\']{prop}["\'][^>]+content=["\']([^"\']+)["\']',
+                raw,
+                re.I,
+            )
+            if not m:
+                m = re.search(
+                    rf'<meta[^>]+content=["\']([^"\']+)["\'][^>]+(?:property|name)=["\']{prop}["\']',
+                    raw,
+                    re.I,
+                )
+            if m:
+                out[key] = m.group(1).strip()
+        if not out["title"]:
+            mt = re.search(r"<title[^>]*>([^<]+)</title>", raw, re.I)
+            if mt:
+                out["title"] = mt.group(1).strip()
+    except Exception:
+        pass
+    return out
+
+
+def extract_shared_item(
+    *,
+    title: str = "",
+    text: str = "",
+    url: str = "",
+    image_path: Path | None = None,
+    thumb_name: str = "",
+) -> dict[str, Any]:
+    """Turn a 1-tap phone Share-Sheet drop (Instagram/Chrome/Maps link, caption, or screenshot)
+    into a structured Habernthal item using local GTX 1650 LLM (priority=0) or instant fallback.
+    """
+    url = (url or "").strip()
+    if not url:
+        m_url = re.search(r"https?://\S+", f"{title} {text}")
+        if m_url:
+            url = m_url.group(0).rstrip(".,);]")
+
+    og = _fetch_opengraph(url) if url else {"title": "", "description": "", "image": ""}
+    saved_image_url = og.get("image", "")
+    image_b64: str | None = None
+
+    if image_path is not None and image_path.exists():
+        MEDIA_DIR.mkdir(parents=True, exist_ok=True)
+        out_name = thumb_name or f"share_{dt.datetime.now(BERLIN).strftime('%Y%m%d_%H%M%S')}.jpg"
+        thumb_path = MEDIA_DIR / out_name
+        with Image.open(image_path) as im:
+            im = ImageOps.exif_transpose(im).convert("RGB")
+            im.thumbnail((1400, 1400), Image.Resampling.LANCZOS)
+            im.save(thumb_path, format="JPEG", quality=84, optimize=True)
+        saved_image_url = f"/media/{out_name}"
+        image_b64 = base64.b64encode(thumb_path.read_bytes()).decode("ascii")
+
+    combined = "\n".join(
+        x for x in (title.strip(), text.strip(), og.get("title", ""), og.get("description", ""), url) if x
+    ).strip()
+
+    model = _has_vision_llm()
+    if model and (combined or image_b64):
+        today = dt.datetime.now(BERLIN).strftime("%A, %Y-%m-%d")
+        prompt = (
+            f"Today is {today}. A parent in Dossenheim (near Heidelberg, Germany; with a 6-year-old son) "
+            "just shared a link, Instagram tip, movie/show, or screenshot to their living-room HomeOS.\n"
+            "Extract ONE clean editorial entry in crisp English:\n"
+            'Return ONLY valid JSON: {"title": "short catchy title (max 70 chars)", '
+            '"blurb": "1 lively sentence explaining what & why it is cool (max 130 chars)", '
+            '"kind": "outing|horizon|watch|kita|shopping|note", '
+            '"location": "venue/city/platform or empty", '
+            '"target_date": "YYYY-MM-DD if a concrete upcoming date is mentioned else empty", '
+            '"due_label": "short badge like This Weekend, Fri 18:00, Dec 18, or empty", '
+            '"tags": ["2-4 lowercase tags like family, cinema, outing, dune, hp, heidelberg"]}\n\n'
+            f"Shared payload:\n{combined[:1200]}"
+        )
+        data = _call_ollama_json(
+            model,
+            prompt,
+            image_b64=image_b64,
+            timeout=45.0,
+            priority=0,
+            label="share-drop",
+        )
+        if isinstance(data, dict) and str(data.get("title") or "").strip():
+            kind = str(data.get("kind") or "outing").strip().lower()
+            if kind not in ("outing", "horizon", "watch", "kita", "shopping", "note"):
+                kind = "outing"
+            target_date = str(data.get("target_date") or "").strip()
+            if target_date:
+                try:
+                    dt.date.fromisoformat(target_date)
+                except ValueError:
+                    target_date = ""
+            raw_tags = data.get("tags")
+            tags = [str(t).strip().lower()[:24] for t in raw_tags[:5]] if isinstance(raw_tags, list) else []
+            return {
+                "title": str(data["title"]).strip()[:85],
+                "blurb": str(data.get("blurb") or "").strip()[:180],
+                "kind": kind,
+                "location": str(data.get("location") or "").strip()[:80],
+                "target_date": target_date,
+                "due_label": str(data.get("due_label") or "").strip()[:28],
+                "tags": tags,
+                "url": url,
+                "image_url": saved_image_url,
+                "engine": model,
+            }
+
+    # Instant heuristic fallback (zero GPU needed)
+    parsed = parse_note_text(og.get("title") or title or text or url)
+    fallback_kind = "outing" if url else (parsed["category"] if parsed["category"] in ("kita", "shopping", "note") else "outing")
+    return {
+        "title": (og.get("title") or title or parsed["title"] or "Shared Spark")[:85],
+        "blurb": (og.get("description") or text or parsed["body"])[:180],
+        "kind": fallback_kind,
+        "location": "",
+        "target_date": "",
+        "due_label": parsed["due_label"] or "Shared",
+        "tags": ["shared"],
+        "url": url,
+        "image_url": saved_image_url,
+        "engine": "heuristic",
     }

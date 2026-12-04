@@ -538,9 +538,11 @@ class WristHub:
         self._raise_override: str = "auto"  # "auto" | "on" | "off"
         self._raise_pushed: bool | None = None
 
-        # Voice state
+        # Voice & biometrics state
         self._voice_busy = False
         self._hfp_seen = False
+        self._metrics_busy = False
+        self._last_metrics: dict[str, Any] | None = None
 
         # Alerts queue
         self._alert_q: queue.Queue = queue.Queue()
@@ -810,7 +812,7 @@ class WristHub:
         return False
 
     def _ensure_connected_async(self) -> None:
-        if self._ble is not None or self._connecting or self.stop_event.is_set():
+        if self._ble is not None or self._connecting or self._metrics_busy or self.stop_event.is_set():
             return
         self._connecting = True
         threading.Thread(target=self._connect_worker, daemon=True, name="ble-connect").start()
@@ -2036,8 +2038,60 @@ class WristHub:
                 "night_window": f"{ncfg.get('start', '22:30')}–{ncfg.get('end', '07:30')}",
                 "is_night_now": self._is_night_now(),
             },
+            "last_metrics": self._last_metrics,
             "last_event": self.last_event,
         }
+
+    def pull_metrics(
+        self,
+        *,
+        hours: int = 24,
+        out_path: str = "",
+        result_cb=None,
+    ) -> None:
+        """Non-disruptive biometric pull: pauses live BLE link cleanly, runs hhgg_watch.fetch_metrics, then reconnects."""
+        if self._metrics_busy:
+            if result_cb:
+                result_cb({"ok": False, "error": "metrics pull already in progress"})
+            return
+        self._metrics_busy = True
+
+        def _worker() -> None:
+            try:
+                self._close_ble()
+                time.sleep(0.6)
+                data = hw.fetch_metrics(mac=self.mac, hours=max(1, min(72, int(hours))))
+                saved_to = ""
+                if out_path:
+                    p = Path(out_path).expanduser()
+                    p.parent.mkdir(parents=True, exist_ok=True)
+                    p.write_text(json.dumps(data, indent=2), encoding="utf-8")
+                    saved_to = str(p.resolve())
+                summary = {
+                    "ok": True,
+                    "pulled_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+                    "hours": int(hours),
+                    "battery": data.get("battery"),
+                    "today_summary": data.get("today_summary"),
+                    "motion_frames": len(data.get("motion_frames") or []),
+                    "status_frames": len(data.get("status_frames") or []),
+                    "sleep_history": len(data.get("sleep_history") or []),
+                    "stress_samples": len((data.get("stress_history") or {}).get("samples") or []),
+                    "out": saved_to,
+                }
+                self._last_metrics = summary
+                self.last_event = f"metrics pull ({summary['motion_frames']} frames)"
+                if result_cb:
+                    result_cb(summary)
+            except Exception as exc:
+                _log(f"Non-disruptive metrics pull failed: {exc}")
+                if result_cb:
+                    result_cb({"ok": False, "error": str(exc)})
+            finally:
+                self._metrics_busy = False
+                GLib.timeout_add(700, self._kick_connect_once)
+
+        threading.Thread(target=_worker, daemon=True, name="metrics-pull").start()
 
     def _start_control_socket(self) -> None:
         try:
@@ -2078,6 +2132,7 @@ class WristHub:
                 holder["res"] = obj
                 done.set()
 
+            wait_timeout = 32.0
             if cmd == "status":
                 GLib.idle_add(lambda: (_reply(self.status_dict()), False)[1])
             elif cmd == "mode":
@@ -2119,6 +2174,13 @@ class WristHub:
                     _reply(self.tv.send({"cmd": "power_off"}, timeout=8.0))
                 else:
                     _reply(self.tv.send({"cmd": "status"}, timeout=6.0))
+            elif cmd == "metrics":
+                wait_timeout = 45.0
+                self.pull_metrics(
+                    hours=int(req.get("hours", 24)),
+                    out_path=str(req.get("out", "")),
+                    result_cb=_reply,
+                )
             elif cmd == "voice":
                 self.trigger_voice_capture(
                     force_thread=bool(req.get("force_thread", False)),
@@ -2128,7 +2190,7 @@ class WristHub:
             else:
                 _reply({"ok": False, "error": f"unknown cmd: {cmd}"})
 
-            done.wait(timeout=32.0)
+            done.wait(timeout=wait_timeout)
             out = holder.get("res", {"ok": False, "error": "timeout"})
             conn.sendall((json.dumps(out) + "\n").encode("utf-8"))
         except Exception as exc:

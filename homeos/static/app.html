@@ -453,7 +453,7 @@
     <!-- Pane 1: Drops & Shared Board -->
     <section class="pane active" id="pane-drops">
       <form class="composer" onsubmit="submitText(event)">
-        <input id="noteInput" type="text" placeholder="Pin a Kita note, grocery, or weekend plan…" autocomplete="off" />
+        <input id="noteInput" type="text" placeholder="Pin a Kita note, grocery, or paste a link…" autocomplete="off" />
         <button class="send-btn" type="submit">Pin</button>
       </form>
 
@@ -470,8 +470,9 @@
           <button class="soft-btn" id="th-twilight" onclick="setTheme('twilight')">Twilight</button>
         </div>
         <div class="action-row">
-          <a class="soft-btn" href="/frame">Preview Full Frame ↗</a>
-          <button class="soft-btn primary" onclick="openOnTv()">Cast to 55" TV</button>
+          <a class="soft-btn" href="/frame">55" Frame ↗</a>
+          <a class="soft-btn" href="/door">Doorway ↗</a>
+          <button class="soft-btn primary" onclick="openOnTv()">Cast to TV</button>
         </div>
       </div>
 
@@ -624,6 +625,18 @@
       const text = inp.value.trim();
       if (!text) return;
       inp.value = "";
+      const urlMatch = text.match(/https?:\/\/\S+/i);
+      if (urlMatch) {
+        toast("Extracting link locally for the Frame…");
+        const r = await fetch("/api/share", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: urlMatch[0], text }),
+        });
+        const d = await r.json().catch(() => ({}));
+        toast(r.ok ? `Shared to Frame: "${d.item?.title || "Saved"}"` : "Could not save link");
+        return;
+      }
       const r = await fetch("/api/notes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -786,6 +799,11 @@
         } catch (e) {}
       };
       ws.onclose = () => setTimeout(connectWs, 3000);
+    }
+
+    if (new URLSearchParams(location.search).get("shared") === "1") {
+      toast("✨ Shared to Habernthal Frame!");
+      history.replaceState({}, "", "/app");
     }
 
     fetch("/api/state").then(r => r.json()).then(render).catch(() => {});

@@ -127,7 +127,40 @@ def record_wav(
     return (speech_chunks >= 2 and len(raw) > 6400), source_label
 
 
+def _transcribe_via_homeos(wav_path: Path) -> str | None:
+    """Use homeos.service's single resident faster-whisper model over localhost (saves ~500 MB RAM)."""
+    import urllib.request
+
+    url = os.environ.get("HOMEOS_TRANSCRIBE_URL", "http://127.0.0.1:8080/internal/transcribe")
+    boundary = "----HabernthalVoiceBoundary7f9a"
+    raw_wav = wav_path.read_bytes()
+    body = (
+        f"--{boundary}\r\n"
+        f'Content-Disposition: form-data; name="audio"; filename="{wav_path.name}"\r\n'
+        f"Content-Type: audio/wav\r\n\r\n"
+    ).encode("utf-8") + raw_wav + f"\r\n--{boundary}--\r\n".encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=25.0) as resp:
+            data = json.loads(resp.read().decode("utf-8", errors="replace"))
+        if data.get("ok"):
+            return re.sub(r"\s+", " ", str(data.get("text") or "").strip())
+    except Exception:
+        return None
+    return None
+
+
 def transcribe(wav_path: Path, model_name: str = "tiny.en") -> str:
+    shared = _transcribe_via_homeos(wav_path)
+    if shared is not None:
+        return shared
+
+    # Fallback only if homeos.service is stopped/unreachable
     from faster_whisper import WhisperModel
 
     model = WhisperModel(model_name, device="cpu", compute_type="int8")

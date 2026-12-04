@@ -1,8 +1,65 @@
-# HomeOS (GV Family Command Center v4) — Technical Architecture & Hardware Blueprint
+# HomeOS (Habernthal Architecture v5) — Technical Blueprint & Living Magazine Spec
 
-**Date:** November 11, 2026  
-**Baseline Audited:** `/home/govind/Desktop/family-command-center-ui` (v3 PWA + Local TV Agent) & `/home/govind/Desktop/FMC` (v1 Prototype)  
-**Target Budget:** €1,000 EUR maximum (initial hardware + framing + sensing envelope)
+**Date:** December 4, 2026 *(v5 Architectural Revision — Two-Process Modular Spine + Editorial Living Magazine)*  
+**Baseline Audited:** `/home/govind/Desktop/family-command-center-ui` (v3 PWA), `/home/govind/Desktop/FMC` (v1), and Live Habernthal Stage 1–2 (`habernthal.local` on Ubuntu 24.04.5 LTS Server)  
+**Target Budget:** ~€235–€310 EUR lean envelope *(Acer Aspire 7 Brain = €0; +8 GB DDR4 stick ~€25)*
+
+---
+
+## 0. v5 Architectural Mandate (Dec 4, 2026 Step-Back)
+
+After Stage 1 (`habernthal.local` live on Gigabit Ethernet + GTX 1650 CUDA) and the first Stage 2 demos on the 55" TCL TV, a multi-agent architectural review identified the true direction of Habernthal and the exact structural seams to lock in before adding more feeds or displays:
+
+### 0.1 The True North Star: A House with Taste & Exploratory Wonder
+Habernthal is **not** a static chore dashboard or a browser-tab widget grid. It is a **calm, spatially grounded household consciousness** for Wohnung 4 (Govind, Amrita, and their 6-year-old son):
+- **Exploratory wonder without contextual overload:** One **Living Editorial Spotlight** at a time paired with a quiet ambient perimeter (live 720p Heidelberg Altstadt window, animated RNV Line 5 tram, Wohnung 4 West-balcony sky & sunset arc, shared board).
+- **Zero-effort ambient awareness (zero Wi-Fi snooping, zero brittle scrapers):** Never snoop LAN/Wi-Fi traffic (blind under HTTPS/DoH and creepy) and never depend on unofficial Instagram scrapers (constant Meta breakage). Achieve proactive personal & family surprise through a **3-Channel Context Loop**:
+  1. **Durable, boring feeds (autonomous pulse):** VRN Line 5 RapidJSON, Open-Meteo, Heidelberg/Rhein-Neckar municipal event APIs/ICS, live 720p Heidelberg Altstadt HLS window, Wohnung 4 astronomical sky/ISS propagation (`sky.py`), and cinema/watchlist release windows.
+  2. **Editable Household Taste Graph (`homeos/interests.yaml` + `tv/watchlist.md`):** Standing family & personal obsessions (*Dune: Part Three*, *Harry Potter* pop-ups/series, *6yo science/castles*, *Kerala/Malayalam*, *dry British comedy*) curated nightly at `03:00` by local `qwen2.5vl:3b` so weeks-ahead events auto-promote when a real delta or booking window hits.
+  3. **1-Tap Zero-Form Capture:** Phone PWA **Web Share Target** (`Share → Habernthal` from Instagram, Chrome, Maps, YouTube) + Push-to-Talk Voice + Flyer/Whiteboard Camera Drop + optional private Telegram inbox.
+- **Appliance craft, zero browser chrome:** Move the 55" TCL TV off `TV Bro` onto a minimal native Android TV `DreamService` / locked WebView APK (`tv/habernthal-frame-apk/`) built once so the TV behaves like a living architectural frame.
+
+### 0.2 The Two-Process Modular Spine (Sunday-Night Safe)
+No microservices, no Redis, and no premature MQTT broker until ESP32-S3/mmWave nodes physically land. Everything on `habernthal.local` runs across **exactly two disciplined processes**:
+
+```text
+  AUTONOMOUS DURABLE FEEDS                   ZERO-FORM HUMAN CAPTURE
+  • Heidelberg events / VRN Line 5           • 1-tap Phone Share Target (/share)
+  • Live 720p Heidelberg Altstadt HLS        • Voice & Flyer/Whiteboard drops
+  • Wohnung 4 West-balcony sky & ISS         • Fastrack Watch voice triggers
+  • homeos/interests.yaml + tv/watchlist.md  • (Future: private Telegram bot)
+                     \                           /
+                      v                         v
+      +---------------------------------------------------------+
+      |         habernthal.local (2-Process Core Spine)         |
+      |                                                         |
+      |  [1] homeos.service (Modular Monolith · FastAPI+SQLite) |
+      |      • Unified `items` + `notes` + `horizon_radar` DB   |
+      |      • Serialized AI Gate:                              |
+      |        - 1× shared faster-whisper (/internal/transcribe)|
+      |        - Lazy-loaded RapidOCR (fallback only)           |
+      |        - Priority-locked Ollama qwen2.5vl:3b (4GB VRAM) |
+      |      • Salience Director (One Hero + Whispered Context) |
+      |      • 03:00 Nightly Curator (low-priority GPU slot)    |
+      |                    ^              |                     |
+      |       /internal/transcribe    UNIX socket RPC           |
+      |                    |              v                     |
+      |  [2] wrist-hub.service (Hardware Bus Owner)             |
+      |      • Exclusive Watch BLE + non-disruptive `metrics`   |
+      |      • Persistent TCL 55T8A TLS bridge (<20 ms)         |
+      |      • (Later: MQTT bridge once ESP32/mmWave land)      |
+      +---------------------------------------------------------+
+               /                 |                    \
+              v                  v                     v
+     55" TCL Living TV     15.6" Door Glass      Watch & Cassette
+    (DreamService APK /    (Habit-gated /door    (Eyes-free triggers
+     Living Magazine:       threshold lens:       + tactile Kerala
+     Hero + Live Window)    Line 5 + gear)        audio mood)
+```
+
+### 0.3 Hard Resource & Habit Rules
+1. **8 GB RAM / 4 GB VRAM discipline:** Never run two `faster-whisper` models; never eagerly pin `RapidOCR` when Ollama Vision is healthy; serialize all GTX 1650 calls behind a priority lock (`interactive voice/photo/share` preempts `03:00 nightly curation`). Recommended hardware upgrade: **+8 GB DDR4 stick (~€25)** in the Aspire 7's empty RAM slot (`8 → 16 GB`).
+2. **30-Day Habit Gate for Stage 3+ hardware:** Prove effortless daily family enjoyment on the **55" TCL Living Magazine + 1-tap Share/Voice/Photo loop** before purchasing/wiring the 15.6" hallway display, mmWave/lux sensors, or NFC dock.
 
 ---
 
@@ -25,39 +82,42 @@ Looking at the final ~12 commits in `/home/govind/Desktop/family-command-center-
   * **Dual-literacy visual grammar:** Your ~6-year-old son can read the board without reading German prose: cozy "stay-home" drawings on Saturdays/Sundays, soccer balls on Wednesdays, music notes (`♫`) + swimming waves (`≈`) on Thursdays, scissors on haircut day (Nov 6), `BDAY` on Nov 21, and `Kita GB` on Nov 23–24.
   * **Tactile state:** The round white magnet sitting directly on **Wednesday, Nov 11 (`St. Martin Frühst`)** acts as a physical "You Are Here" token that moves through time.
 
-**The Mandate for HomeOS v4:** Keep the spatial calm, kid-legible iconography, and zero-latency reliability of that wooden magnetic board—while giving it a dedicated local brain, memory, passive life-telemetry, and dynamic "limelight" spaces that evolve as your family grows.
+**The Mandate for HomeOS v5:** Keep the spatial calm, kid-legible iconography, and zero-latency reliability of that wooden magnetic board—while giving it a dedicated local brain, taste-driven memory, living local visuals, and dynamic **Editorial Spotlight** pacing that breathes alongside your family.
 
 ---
 
 ## 2. Core Design Philosophy: What Makes It an "Operating System" (Not a Chore App)
 
-Most "smart home dashboards" fail within 6 weeks because they are static grids of weather + toggles, or rigid chore charts that nag like middle managers. For HomeOS to **breathe alongside your family**, it should be built on five OS primitives:
+Most "smart home dashboards" fail within 6 weeks because they are static grids of weather + toggles, or rigid chore charts that nag like middle managers. For HomeOS to **breathe alongside your family**, it is built on five OS primitives:
 
-1. **Local-First, Cloud-Peripheral:** An always-on silent SBC/mini-PC inside your apartment owns the database (SQLite in WAL mode), the local WebSocket bus, and the LAN device drivers (`tv-control`, presence sensors, printers/scanners). Screens render in `< 30 ms` even if your internet router is unplugged. Cloud APIs (Google Calendar, Gmail, weather, transit, Tailscale remote access) sync asynchronously in the background on the server—never blocking the UI.
-2. **Temporal Breathing (Circadian UI Modes):** The wall display is not a static billboard. Driven by a €5 ambient light + mmWave human presence sensor, it shifts posture across four daily phases (*Morning Launchpad*, *Daytime Paper Calm*, *Evening Hearth*, *Night Zero-Lux Sleep*) and completely turns off its backlight whenever the room is empty.
-3. **Life "Chapters" (Dynamic Limelight):** Fulfilling the original vision in `PROJECT_BRIEF.md` (*"one category hogging the limelight for weeks"*). Instead of 11 equal boxes forever, HomeOS introduces **Chapters**—temporary workspaces that pin related dates, bookmarks, checklists, documents, and notes together (e.g., *"6th Birthday Party"*, *"Summer Kerala Trip"*, *"Residence Permit / Contract 2027"*, *"Apartment Move"*). When a chapter concludes, it collapses into a browsable **Family Archive / Timeline** rather than deleted rows.
-4. **Dual-Layer Legibility (Kid Surface + Parent Depth):** Every event, routine, or countdown has both a **Glyph/Stamp** (soccer ball, swim waves, stay-home house, birthday cake, sleep-dots) visible from 3 meters away for a 6-year-old, and a **Context Drawer** (PDF attachment from Kita, Google Maps pin, packing note, saved link) when a parent taps it.
-5. **Mirror, Never Warden (Consent-First Telemetry):** TV watching and parent phone-usage tracking exist to give honest self-awareness and gentle nudges—not surveillance or guilt. Every personal telemetry stream operates under a revocable **Privacy Lease** (one-tap or physical-token opt-out for an evening, a weekend, or indefinitely, rendered neutrally with zero shame).
+1. **Local-First, Cloud-Peripheral:** The always-on headless Brain (`habernthal.local`) owns SQLite (WAL mode), the local WebSocket bus, the serialized local AI Gate (Whisper + Ollama Vision on GTX 1650), and LAN device drivers (`wrist-hub`, `tv_bridge`, ADB, HLS livecam proxy). Screens render in `< 30 ms` over LAN; external feeds sync asynchronously in the background.
+2. **Temporal & Spatial Breathing (Salience Director + Circadian Modes):** The display is never a static 6-box billboard. Driven by time of day, weather, and Wohnung 4's exact coordinates & orientation (`49.4508°N, 8.6717°E` — West glass balcony `200°–340°` overlooking Rhine sunset, East dining/kitchen toward Odenwald), the **Salience Director** shifts posture across four daily phases (*Morning Threshold*, *Daytime Calm*, *Balcony Twilight*, *Evening Hearth*) and promotes **one living hero** at a time.
+3. **Life "Chapters" & Multi-Horizon Radar:** Fulfilling the original vision of *"one category hogging the limelight for weeks."* Instead of only showing today's chores, `interests.yaml` + `tv/watchlist.md` + `items` track both immediate weekend outings and weeks-ahead milestones (*Dune: Part Three*, *HP Weihnachtsmarkt*, *School/Kita seasons*), auto-promoting them on real deltas (final weekend, booking windows, clear skies).
+4. **Dual-Layer Legibility (Kid Surface + Parent Depth):** Every event, routine, or countdown has both a **Glanceable Signal** (animated Line 5 tram, glowing sleep-dots, doorway weather gear, live Heidelberg view) legible from across the room for a 6-year-old, and **Context Depth** (translated Kita flyer, transit time, shareable source) on the phone companion.
+5. **Mirror, Never Warden (Consent-First Telemetry):** Zero Wi-Fi sniffing, zero hidden surveillance. Any future TV or phone wellbeing telemetry operates under an explicit, revocable **Privacy Lease** rendered neutrally with zero shame.
 
 ---
 
 ## 3. Hardware Architecture & Form-Factor Decisions (Updated Dec 2026)
 
 > **Scope decisions locked in (Dec 4, 2026):**
-> 1. **Core Brain = Existing Acer Aspire 7 (`LAPTOP-AUJ7GHQJ`, €0)** converted to pure headless Linux (**Ubuntu 24.04 LTS Server**) — replaces the €195 Intel N100 / Pi 5.
-> 2. **Zero HDMI tether:** The Brain lives silently near the router/TV cabinet on Gigabit Ethernet and serves the UI over LAN (`http://habernthal.local:8080`). Displays connect strictly **over Wi-Fi/LAN** as networked thin clients.
-> 3. **Projection mapping dropped:** The LED gimbal projector, matte projection whiteboard film (`ASLAN WBM 72`), and co-axial board camera / OpenCV ink-subtraction phase are permanently removed from scope.
+> 1. **Core Brain = Existing Acer Aspire 7 (`habernthal.local`, €0)** running pure headless **Ubuntu 24.04.5 LTS Server** with NVIDIA GTX 1650 CUDA live (recommended upgrade: **+8 GB DDR4 ~€25**).
+> 2. **Zero HDMI tether:** The Brain lives silently near `kabelbox.local` on Gigabit Ethernet (`192.168.0.56` · Tailscale `100.72.5.126`) and serves surfaces over LAN/Tailscale.
+> 3. **Projection mapping permanently dropped.**
+> 4. **30-day habit gate** on Stage 3+ hardware (15.6" doorway glass, mmWave/lux, NFC dock) until the 55" Living Magazine + 1-tap Share loop proves effortless daily family use.
 
 ### 3.1 Critical Engineering Decision: Separate "The Brain" from "The Glass"
 Do **not** buy a locked smart display (Echo Show, Skylight, Google Nest Hub) and do **not** tether wall displays to the server with HDMI cables. Separate the system into:
-1. **The HomeOS Core Brain (`LAPTOP-AUJ7GHQJ`):** Headless Linux server tucked silently near `kabelbox.local` / TV cabinet on Gigabit Ethernet (Ryzen 5 5500U, GTX 1650 4 GB CUDA, 512 GB NVMe, 8 GB DDR4, Intel AX200 Wi-Fi 6/BT 5.1).
-2. **Networked Wall Displays (The Glass):** Matte IPS display(s) connected over `IchWill` Wi-Fi (just a single power cord at the wall), loading `http://habernthal.local:8080` fullscreen — starting with the **15.6" Front-Room Launchpad** ([`front_room/README.md`](../front_room/README.md)).
-3. **Physical / Tangible Bridges:** Presence + lux sensor (`ESP32` + `HLK-LD2410C` + `BH1750`), NFC cassette/magnet dock (`ESP32` + `PN532`), optional Shelly Plus Plug S, and existing **spare Google Pixel 7** for the Paper Inbox.
+1. **The HomeOS Core Brain (`habernthal.local`):** Headless Ubuntu 24.04.5 LTS Server parked silently near the router on Gigabit Ethernet (Ryzen 5 5500U, GTX 1650 4 GB CUDA, 512 GB NVMe, 8 GB DDR4 + 1 empty slot, Intel AX200 Wi-Fi 6/BT 5.1).
+2. **Purpose-Tuned Glass Surfaces:**
+   - **55" TCL 55T8A Living Room TV (Active Now):** Living Magazine (`/frame`) wrapped in a tiny native Android TV `DreamService`/WebView APK (`tv/habernthal-frame-apk/`, replacing `TV Bro`).
+   - **15.6" Front-Door Matte Display (Habit-Gated Stage 3):** Networked Wi-Fi thin client loading the stripped-down doorway lens (`/door`) — Line 5 + Doorway Gear + Shared Board + 1 Daily Spark.
+3. **Tangible & Wearable Bridges:** Fastrack Smartwatch (`wrist-hub.service`), Retro Cassette Radio (`cassette_radio/` ESP32-S3), and future presence/lux (`HLK-LD2410C` + `BH1750`), NFC dock (`PN532`), and Shelly Plus Plug S.
 
 ### 3.2 Primary Wall Anchor: Framed Matte IPS Display (Networked Thin Client)
 Whether starting at **15.6" (Front-Room Launchpad)** or later upgrading to **21.5"**, the physical aesthetic stays the same:
 * **Matte anti-glare IPS panel** (eliminates shiny glass "TV in the hallway" reflections).
-* **Wireless thin client:** Either an all-in-one Wi-Fi/Android kiosk display, or a VESA 75×75 matte panel paired with a tiny **Raspberry Pi Zero 2 W** (~€18–€25) hidden behind the mount.
+* **Wireless thin client:** Either an all-in-one Wi-Fi/Android kiosk display, or a VESA 75×75 matte panel paired with a tiny **Raspberry Pi Zero 2 W** (~€18–€25) hidden behind the mount loading `http://habernthal.local:8080/door`.
 * **Color-temperature LUT + ambient lux sensor:** Warm paper white in daytime, warm 2200K candlelit dark mode at dusk, and backlight **OFF (`0 W`)** when the room is empty or after bedtime.
 * **Optional oak/beech shadow-box trim + hidden neodymium magnets** so physical Kita slips and magnets still live right on the frame.
 
@@ -65,18 +125,19 @@ Whether starting at **15.6" (Front-Room Launchpad)** or later upgrading to **21.
 
 ### 3.3 Updated Lean Hardware Bill of Materials
 
-With `LAPTOP-AUJ7GHQJ` serving as the €0 Brain and projection mapping removed, the full hardware envelope drops from €953 to **~€215–€365**:
+With `habernthal.local` live at €0 and projection mapping removed, the full lean hardware envelope is **~€235–€310**:
 
 | Subsystem | Specific Hardware Specification | Est. Cost (EUR) | Role in HomeOS |
 | :--- | :--- | ---: | :--- |
-| **1. Core Brain** | **Existing Acer Aspire 7 (`LAPTOP-AUJ7GHQJ`)** — Ryzen 5 5500U, GTX 1650 4 GB CUDA, 512 GB NVMe, 8 GB DDR4 *(optional +8 GB DDR4 stick ~€18)* | **€0** | Headless Ubuntu 24.04 LTS Server near router: HomeOS backend, SQLite, `wrist-hub`, TV daemon, local Whisper/OCR on CUDA, Tailscale. |
-| **2. Front-Room Glass (Phase 1)** | **15.6" Matte IPS Display** (networked Wi-Fi/Android kiosk display, **or** 15.6" VESA matte IPS + hidden **Raspberry Pi Zero 2 W**) | **€100 – €165** | Primary Front-Room Launchpad: Calendar, Shopping List, live Dossenheim Nord RNV Line 5 trams, Limelight Chapters. |
-| **3. Framing & Cabling** | Slim oak/beech trim, flat VESA mount (`M4×4 mm` screws), braided power channel, hidden frame magnets | **€35 – €45** | Turns display into calm household furniture matching the physical whiteboard. |
-| **4. Presence & Light Node** | **ESP32-C3/S3** + **HLK-LD2410C** (24 GHz mmWave human presence) + **BH1750** (digital lux sensor) | **€18** | Instant wake-on-approach, true still-person detection, auto color-temp & 0-lux night sleep. |
-| **5. Tangible NFC Dock** | **ESP32** + **PN532 NFC module** + **25× NTAG215 stickers** inside magnets/wooden coins/cassettes | **€25** | Kid taps cassette/magnet to start music/TV routine; parents lift personal token for instant Phone Stats Opt-Out. |
-| **6. Paper/Capture Satellite** | **Existing Spare Google Pixel 7** + overhead desk stand + right-angle USB-C power | **€15** | Zero-button "Paper Inbox": drop a Kita letter, receipt, or kid drawing under it to digitize & extract dates. |
-| **7. Smart Plug (TV Power Sense)** | **Shelly Plus Plug S** (local MQTT/HTTP power metering in EU Schuko socket) | **€17** | Ground-truth watt-level TV/console power sensing even if Android TV ADB is asleep. |
-| **TOTAL** | **Complete Lean HomeOS (No Projection Mapping)** | **~€210 – €285** | Massive budget headroom; zero clutter, zero video cables. |
+| **1. Core Brain** | **Live Acer Aspire 7 (`habernthal.local`)** — Ryzen 5 5500U, GTX 1650 4 GB CUDA, 512 GB NVMe, 8 GB DDR4 **+ recommended 8 GB DDR4 stick** | **€0 (+€25 RAM)** | Headless Ubuntu 24.04.5 LTS Server: `homeos.service` (FastAPI, SQLite, AI Gate, Salience Director, Livecam proxy) + `wrist-hub.service` (BLE, persistent TV TLS). |
+| **2. Living Room TV Shell** | **Existing 55" TCL 55T8A Google TV** + minimal `habernthal-frame-apk` DreamService/WebView wrapper | **€0** | Primary Living Magazine surface: 720p Heidelberg window, Editorial Spotlight, animated Line 5, balcony sky, shared board. |
+| **3. Front-Door Glass (Habit-Gated)** | **15.6" Matte IPS Display** (Wi-Fi/Android kiosk or VESA matte IPS + hidden **Raspberry Pi Zero 2 W**) | **€100 – €165** | Stripped-down `/door` threshold lens: Line 5 trams, doorway gear, shared board, 1 daily spark. |
+| **4. Framing & Cabling** | Slim oak/beech trim, flat VESA mount (`M4×4 mm` screws), braided power channel, hidden frame magnets | **€35 – €45** | Turns doorway display into calm household furniture matching the physical whiteboard. |
+| **5. Presence & Light Node** | **ESP32-C3/S3** + **HLK-LD2410C** (24 GHz mmWave human presence) + **BH1750** (digital lux sensor) | **€18** | Instant wake-on-approach, true still-person detection, auto color-temp & 0-lux night sleep. |
+| **6. Tangible NFC Dock** | **ESP32** + **PN532 NFC module** + **25× NTAG215 stickers** inside magnets/wooden coins/cassettes | **€25** | Kid taps cassette/magnet to start music/TV routine; parents lift personal token for instant Phone Stats Opt-Out. |
+| **7. Paper/Capture Satellite** | **Existing Spare Google Pixel 7** + overhead desk stand + right-angle USB-C power | **€15** | Zero-button "Paper Inbox": drop a Kita letter, receipt, or kid drawing under it to digitize & extract dates. |
+| **8. Smart Plug (TV Power Sense)** | **Shelly Plus Plug S** (local MQTT/HTTP power metering in EU Schuko socket) | **€17** | Ground-truth watt-level TV/console power sensing even if Android TV ADB is asleep. |
+| **TOTAL** | **Complete Lean HomeOS v5** | **~€235 – €310** | Zero cloud fees, zero HDMI clutter, Sunday-night maintainable. |
 
 ---
 
@@ -166,26 +227,27 @@ Thinking ahead 1–3 years as your son moves from Kita into *Grundschule* (prima
 
 ---
 
-## 5. Software Stack & Migration Path from `family-command-center-ui`
+## 5. Software Stack & Two-Process Architecture (HomeOS v5 — Live)
 
-You do **not** need to throw away your v3 React codebase—roughly **65–70% of it ports directly**, while shedding the cloud fragility:
+Instead of carrying a heavy React build pipeline + cloud database, HomeOS v5 runs as a zero-build, ultra-fast **two-process local stack** on `habernthal.local`:
 
-| Layer | v3 (`family-command-center-ui`) | HomeOS v4 (Recommended Local-First Stack) | Why Change / Keep |
+| Layer | v3 (`family-command-center-ui`) | HomeOS v5 (Live Local-First Stack) | Why It Wins |
 | :--- | :--- | :--- | :--- |
-| **Frontend UI** | React 19 + Vite 7 + Tailwind v4 + `react-grid-layout` | **Keep React 19 + Vite + Tailwind v4**; upgrade layout into **4 Circadian Views + Month Stamp Grid + Chapters** | Reuses your components, modals, `SleepDots`, and design tokens; adds touch-first 48px targets and warm paper/amber themes. |
-| **Backend & DB** | Vercel Serverless (`/api/*`) + Supabase Cloud Postgres | **Local FastAPI / Node daemon on `LAPTOP-AUJ7GHQJ` (Ubuntu 24.04 LTS Server)** + **SQLite (WAL mode)** | Eliminates cloud auth timeouts and local-dev `/api` gaps. Sub-millisecond reads; local GTX 1650 CUDA ready for Whisper & OCR; single encrypted `.db` backup. |
-| **Realtime Sync** | Supabase Realtime WebSockets | **Local WebSocket / SSE Event Bus** (`habernthal.local`) | Wall display, phones, TV daemon, watch hub, and ESP32 sensors sync in `< 10 ms` on LAN. |
-| **Remote Access** | Public Vercel URL + Google OAuth | **Tailscale** (tailnet HTTPS + MagicDNS) | Both parents' phones reach HomeOS securely from work or travel with zero open router ports and zero OAuth token-expiry spinners. |
-| **TV & Sensors** | `local-agent/tv-control.js` on work laptop | **Built-in HomeOS Hardware Worker** (`systemd` services on the Brain: `wrist-hub`, `tvctl`/ADB, MQTT for ESP32s) | Retires work-laptop daemons; adds passive TV state listeners + Shelly plug + ESP32 mmWave/NFC. |
-| **Wall Glass Client** | N/A | **Wireless thin client over `IchWill` Wi-Fi** (Android/web kiosk display or Pi Zero 2 W + `cage`/Chromium) | Zero HDMI cables from the Brain; single power cord at the wall; `ddcutil`/backlight controlled by presence sensor. |
+| **Frontend Surfaces** | React 19 + Vite + `react-grid-layout` | **Zero-build editorial HTML/CSS/SVG + HLS.js** (`/frame` Living Magazine, `/door` threshold lens, `/app` standalone PWA with Web Share Target) | `< 30 ms` LAN loads, crisp Instrument Serif + Plus Jakarta Sans typography, 720p live Heidelberg video, zero JS build-chain rot. |
+| **Core Monolith (`homeos.service`)** | Vercel Serverless + Supabase Postgres | **FastAPI + SQLite (WAL mode)** on `habernthal.local` (`homeos/app.py`, `services/ai.py`, `services/salience.py`, `services/discovery.py`, `services/sky.py`, `services/livecam.py`, `services/hardware.py`) | Sub-millisecond local reads, single `.sqlite` backup, unified `items` + `notes` + `horizon_radar`, `homeos/interests.yaml` + `tv/watchlist.md` taste spine. |
+| **Serialized AI Gate** | Cloud APIs | **Single shared `faster-whisper`** (`/internal/transcribe`), **lazy `RapidOCR`**, and **priority-locked Ollama `qwen2.5vl:3b`** (`asyncio.Semaphore(1)`) on GTX 1650 | Prevents OOM on 8 GB RAM and eliminates 4 GB VRAM collisions between interactive voice/photo drops and `03:00` nightly curation. |
+| **Hardware Bus (`wrist-hub.service`)** | `local-agent/tv-control.js` on work laptop | **Single bus owner (`wrist_hub/hub.py`)**: exclusive Watch BLE + non-disruptive `wristctl metrics` + persistent `<20 ms` TCL TV TLS (`tv_bridge.py`) via `/run/user/1000/wrist-hub.sock` | Retires `subprocess.run` TV wake flakiness and stops `biometrics/` from ever killing `wrist-hub.service`. |
+| **Remote & Share Capture** | Public Vercel URL + Google OAuth | **Tailscale Serve HTTPS** (`https://habernthal.taileed2aa.ts.net`) + **PWA Web Share Target (`/share`)** + `POST /api/share` | 1-tap `Share → Habernthal` from Instagram, Chrome, Maps, or YouTube; zero open router ports; works for both Govind & Amrita. |
+| **TV & Wall Glass** | N/A | **55" TCL TV:** minimal Android TV `DreamService`/WebView APK (`tv/habernthal-frame-apk/`, with `TV Bro` fallback). **15.6" Door Glass (Stage 3):** wireless `/door` thin client. | Appliance-grade zero-chrome living surface on TV; zero HDMI tether anywhere in the apartment. |
 
 ---
 
-## 6. Build Stages (Lean Roadmap — No Projection Mapping)
+## 6. Build Stages (Ordered Execution Roadmap — v5)
 
-| Stage | Milestone | Est. Cost | Immediate Payoff |
+| Stage | Milestone | Est. Cost | Status / Gate |
 | :--- | :--- | ---: | :--- |
-| **Stage 1 (Active Now)** | Convert **`LAPTOP-AUJ7GHQJ`** (Acer Aspire 7) to headless **Ubuntu 24.04 LTS Server** (`ASPIRE_BACKUP` → clean install → lid-closed 24/7 provisioning → migrate `wrist-hub` & `tvctl`) | **€0** *(optional +8 GB DDR4 ~€18)* | Permanent local HomeOS Brain on Ethernet; retires work ThinkPad from home services; unlocks GTX 1650 CUDA for Whisper/OCR. |
-| **Stage 2** | **HomeOS Core Service + 15.6" Wireless Front-Room Display** (Calendar, Shopping List, live Dossenheim Nord RNV Line 5 trams at `http://habernthal.local:8080`) | **~€100 – €165** | Zero-click front-room launchpad on `IchWill` Wi-Fi (no HDMI tether); watch voice notes & phones sync live. |
-| **Stage 3** | **Presence, Lux & Framing Polish** (`ESP32` + `HLK-LD2410C` mmWave + `BH1750` lux + slim oak/beech frame + hidden magnets) + **Shelly Plus Plug S** | **~€70 – €80** | Auto-wake on approach, night zero-lux sleep, warm furniture look, and watt-level TV telemetry. |
-| **Stage 4** | **Tangible NFC Dock** (`ESP32` + `PN532` + NTAG215 stickers in cassettes/magnets) + **Paper Inbox** (spare Pixel 7 stand) + Phone Privacy-Lease companion | **~€40** | Kid cassette tap-to-play, one-lift Privacy Lease opt-out, and zero-button Kita/letter scanning. |
+| **Stage 1** | Convert Acer Aspire 7 (`habernthal.local`) to pure-headless **Ubuntu 24.04.5 LTS Server**, GbE, Tailscale, GTX 1650 CUDA + Ollama `qwen2.5vl:3b`, migrate `wrist-hub` | **€0** *(+€25 for 8 GB DDR4 stick)* | **Complete** |
+| **Stage 2A (Brain Spine)** | Deduplicate `faster-whisper` (`/internal/transcribe`), lazy `RapidOCR`, priority-locked Ollama VRAM gate, `homeos` → `wrist-hub.sock` TV bridge, non-disruptive `wristctl metrics` RPC | **€0** | **Implementing now** |
+| **Stage 2B (Living Magazine Leap)** | Unified `items` + `homeos/interests.yaml` (synced with `tv/watchlist.md`), ~150-line **Salience Director** (*One Living Hero + Whispered Context*), `03:00` nightly curator, 1-tap **Web Share Target (`/share`)**, `/door` preview lens, and `tv/habernthal-frame-apk/` Android TV `DreamService` shell | **€0** | **Implementing now** |
+| **Stage 3 (30-Day Habit Gate)** | Only after 30 days of effortless daily family enjoyment on the 55" TV + 1-tap Share loop: mount **15.6" Matte IPS Front-Door Glass** (`/door`), add `ESP32` + `HLK-LD2410C` mmWave + `BH1750` lux + oak frame + **Shelly Plus Plug S**, and enable local MQTT once ESP32 nodes land | **~€170 – €245** | **Habit-gated** |
+| **Stage 4 (Tangible Magic)** | **Tangible NFC Dock** (`ESP32` + `PN532` + cassette/magnet coins) + **Paper Inbox** (spare Pixel 7 stand) + Retro Cassette Radio integration + Phone Privacy-Lease companion | **~€40** | **Planned** |
