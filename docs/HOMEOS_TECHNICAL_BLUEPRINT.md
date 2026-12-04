@@ -41,81 +41,42 @@ Most "smart home dashboards" fail within 6 weeks because they are static grids o
 
 ---
 
-## 3. Hardware Architecture & Form-Factor Tradeoffs (€1,000 Max Budget)
+## 3. Hardware Architecture & Form-Factor Decisions (Updated Dec 2026)
+
+> **Scope decisions locked in (Dec 4, 2026):**
+> 1. **Core Brain = Existing Acer Aspire 7 (`LAPTOP-AUJ7GHQJ`, €0)** converted to pure headless Linux (**Ubuntu 24.04 LTS Server**) — replaces the €195 Intel N100 / Pi 5.
+> 2. **Zero HDMI tether:** The Brain lives silently near the router/TV cabinet on Gigabit Ethernet and serves the UI over LAN (`http://habernthal.local:8080`). Displays connect strictly **over Wi-Fi/LAN** as networked thin clients.
+> 3. **Projection mapping dropped:** The LED gimbal projector, matte projection whiteboard film (`ASLAN WBM 72`), and co-axial board camera / OpenCV ink-subtraction phase are permanently removed from scope.
 
 ### 3.1 Critical Engineering Decision: Separate "The Brain" from "The Glass"
-Do **not** buy a locked Android all-in-one smart display (Echo Show, Skylight, Google Nest Hub) and do **not** bolt an SBC permanently inside a single monitor where upgrading one means replacing both. Separate the system into:
-1. **The HomeOS Core Brain** (tucked silently near your router/TV cabinet on Ethernet).
-2. **Display & Projection Surfaces** (thin clients running full-screen Wayland/Chromium kiosk or projection receivers).
-3. **Physical / Tangible Bridges** (presence sensor, NFC token reader, and your existing **spare Google Pixel 7**).
+Do **not** buy a locked smart display (Echo Show, Skylight, Google Nest Hub) and do **not** tether wall displays to the server with HDMI cables. Separate the system into:
+1. **The HomeOS Core Brain (`LAPTOP-AUJ7GHQJ`):** Headless Linux server tucked silently near `kabelbox.local` / TV cabinet on Gigabit Ethernet (Ryzen 5 5500U, GTX 1650 4 GB CUDA, 512 GB NVMe, 8 GB DDR4, Intel AX200 Wi-Fi 6/BT 5.1).
+2. **Networked Wall Displays (The Glass):** Matte IPS display(s) connected over `IchWill` Wi-Fi (just a single power cord at the wall), loading `http://habernthal.local:8080` fullscreen — starting with the **15.6" Front-Room Launchpad** ([`front_room/README.md`](../front_room/README.md)).
+3. **Physical / Tangible Bridges:** Presence + lux sensor (`ESP32` + `HLK-LD2410C` + `BH1750`), NFC cassette/magnet dock (`ESP32` + `PN532`), optional Shelly Plus Plug S, and existing **spare Google Pixel 7** for the Paper Inbox.
 
-### 3.2 Evaluating SBCs & Compute Options (2026)
-
-| Compute Option | Est. Price (DE/EU) | Idle Power | Pros | Cons / Verdict |
-| :--- | :--- | :--- | :--- | :--- |
-| **Intel N100 / N150 Fanless Mini-PC** (16 GB RAM, 512 GB NVMe, e.g., Beelink EQ13 / Asus NUC / MeLE Quieter4C) | **€175 – €215** | 6 – 8 W | **Best Brain.** x86 Docker compatibility, NVMe reliability, fast enough to run local OCR/vision on German Kita PDFs, local Whisper voice notes, HomeOS backend, and Tailscale effortlessly. | Needs a tiny €6 ESP32 over Wi-Fi if you want GPIO sensors at the wall frame (which is cleaner anyway!). **Recommended Core Brain.** |
-| **Raspberry Pi 5 (8 GB)** + Official M.2 NVMe HAT + 256 GB SSD + Case/PSU | **€135 – €155** | 4 – 5 W | Native GPIO, compact, huge Linux kiosk community, great if mounted directly behind a display. | Once you add NVMe HAT + SSD + 27W PSU + case (mandatory—never run a multi-year family DB on microSD, which corrupts!), it costs nearly as much as an N100 with ~1/3 the CPU/AI headroom. **Best single-box behind-screen option.** |
-| **Used Lenovo ThinkCentre Tiny / Dell Wyse** | **€90 – €130** | 8 – 11 W | Bulletproof enterprise hardware, cheap. | Slightly larger footprint; used fan bearings vary. |
-
-### 3.3 Evaluating Display vs. Projector vs. E-Ink Surfaces
-
-Because you love **projection mapping** and tangible Bret Victor-style interfaces, it is tempting to make a projector the *only* display. Here is the honest physics and ergonomics breakdown for a German apartment:
-
-1. **Why a Projector Alone Struggles as a 24/7 Primary Wall Calendar:**
-   * **Daylight contrast:** Even a 500–800 ANSI lumen LED projector washes out on a light wall at 07:45 on a bright morning unless blinds are drawn.
-   * **Acoustic & thermal wear:** Most compact projectors run a 26–30 dB cooling fan. In a quiet morning or late evening, audible fan hum breaks the "calm object" illusion.
-   * **Body occlusion:** When your son walks up to touch or inspect Wednesday's icon on a front-projected wall, his shadow blocks the projection unless you mount an expensive Ultra-Short-Throw (UST) unit right above/below the board (€750+ alone, eating the entire budget).
-2. **Where a Projector *Shines* in HomeOS ("Ritual, Explore & Play Surface"):**
-   * A **compact battery/USB-C LED pocket projector** (~€260–€320, e.g., Anker Nebula Capsule series / XGIMI MoGo / Asus ZenBeam) is phenomenal as **Surface #2**:
-     * **Evening/Weekend "Explore" Mode:** Project a saved travel map, apartment floorplans, family photo timeline, or story world onto the dining table or living room wall when exploring together.
-     * **Kid Hybrid Experiences:** Directly powers tabletop/wall setups like your **Paper Party Mailbox** birthday project with your spare Pixel 7—turning drawings and physical cards into interactive projected worlds on demand, zero permanent wall clutter.
-3. **The Ideal Primary Wall Anchor: Wood-Framed Matte Capacitive Touch Canvas (21.5" IPS):**
-   * An industrial/open-frame or ultra-slim **21.5" 1080p IPS 10-point capacitive touchscreen with an anti-glare (matte) optical coating** (~€210–€250, e.g., Iiyama ProLite T2252MSC-B2 / Waveshare / Beetronics / ViewSonic TD2223—prefer **PCAP capacitive**, avoid IR touch frames if framing flush) encased in a **custom DIY mitred oak/ash wood frame** (~€35–€45 from Baumarkt/Bauhaus) looks astonishingly close to framed paper art when paired with:
-     * **Matte anti-glare film** (eliminates shiny glass "TV in the hallway" reflections).
-     * **Color-temperature LUT + ambient lux sensor** (matches warm 3000K paper white in daytime, shifts to warm 2200K candlelit dark mode at dusk, and powers completely **OFF (`0 W` backlight)** when the room is empty or after bedtime).
-     * **Magnetic wood bezel strip:** Embed cheap neodymium magnets hidden behind the bottom/side oak frame so real physical magnets, Kita slips, or your white "Today" magnet can still live right on the wooden frame!
+### 3.2 Primary Wall Anchor: Framed Matte IPS Display (Networked Thin Client)
+Whether starting at **15.6" (Front-Room Launchpad)** or later upgrading to **21.5"**, the physical aesthetic stays the same:
+* **Matte anti-glare IPS panel** (eliminates shiny glass "TV in the hallway" reflections).
+* **Wireless thin client:** Either an all-in-one Wi-Fi/Android kiosk display, or a VESA 75×75 matte panel paired with a tiny **Raspberry Pi Zero 2 W** (~€18–€25) hidden behind the mount.
+* **Color-temperature LUT + ambient lux sensor:** Warm paper white in daytime, warm 2200K candlelit dark mode at dusk, and backlight **OFF (`0 W`)** when the room is empty or after bedtime.
+* **Optional oak/beech shadow-box trim + hidden neodymium magnets** so physical Kita slips and magnets still live right on the frame.
 
 ---
 
-### 3.4 Recommended €1,000 Budget Allocation ("Path B: Full HomeOS Hybrid")
+### 3.3 Updated Lean Hardware Bill of Materials
 
-This recommended bill of materials gives you **both** rock-solid 24/7 wall utility **and** projection/tangible magic while keeping **~€155 in reserve**:
+With `LAPTOP-AUJ7GHQJ` serving as the €0 Brain and projection mapping removed, the full hardware envelope drops from €953 to **~€215–€365**:
 
 | Subsystem | Specific Hardware Specification | Est. Cost (EUR) | Role in HomeOS |
 | :--- | :--- | ---: | :--- |
-| **1. Core Brain** | Fanless **Intel N100 Mini-PC** (16 GB RAM, 512 GB NVMe, Dual LAN/Wi-Fi 6) | €195 | Runs HomeOS server, SQLite, TV daemon, local OCR/VLM, Tailscale, backups 24/7 near router. |
-| **2. Wall Client & Touch Display** | **21.5" Matte PCAP Touchscreen** (1080p IPS, HDMI + USB touch, VESA) + **Raspberry Pi Zero 2 W / Pi 4 / Thin HDMI-over-wall** *(or mount N100 directly behind screen!)* | €245 | Primary Family Calendar, Limelight Chapters, Bookmarks & Kid Glyph Wall. *(€0 extra client if N100 mounts behind VESA plate!)* |
-| **3. Framing & Cabling** | Oak/Beech timber profiles (Bauhaus/Obi), recessed VESA flat mount, right-angle HDMI/USB-C, braided white/linen cable channel, hidden neodymium frame magnets | €45 | Turns industrial tech into warm household furniture matching your current Nov 2026 board. |
-| **4. Presence & Light Node** | **ESP32-C3/S3** + **HLK-LD2410C** (24 GHz mmWave human presence) + **BH1750** (digital lux sensor) | €18 | Instant 300 ms wake-on-approach, true still-person detection, auto color-temp & 0-lux night sleep. |
-| **5. Tangible NFC Dock** | **ESP32** + **PN532 NFC module** + **25× NTAG215 stickers** embedded inside magnets, wooden coins, or repurposed **old music cassette shells** | €25 | Kid taps a cassette/magnet to start music/TV routine; parents flip/remove personal token for instant Phone Stats Opt-Out. |
-| **6. Studio Projector (Upgraded)** | **1080p LED Gimbal Projector** (~400+ ISO lumens, ToF auto-keystone, `< 28 dB`, e.g., XGIMI Elfin Flip / Halo+ class) mounted high (~2.0m) | €345 | Steep downward throw minimizes body shadow; projects onto the matte whiteboard for teaching, brainstorming & weekend Explore. |
-| **7. Matte Projection Whiteboard** | **Matte Dry-Erase Projection Film + Ferro Sheet** (~135 × 100 cm, e.g., **ASLAN WBM 72** matte whiteboard film) + dry-erase highlighters/markers | €73 | True zero-hotspot projection canvas + real physical marker/highlighter writing + magnet support on one wall surface. |
-| **8. Co-Axial Board Camera** | **8MP / 2K Fixed-Focus USB Camera** (mounted beside projector, wired/USB-over-Cat6 to N100) | €35 | Captures physical marker strokes via projector-frame subtraction; saves & re-projects wiped brainstorms into Life Chapters. |
-| **9. Paper/Capture Satellite** | **Existing Spare Google Pixel 7** + simple wooden/LEGO overhead desk cradle + USB-C right-angle power | €15 *(stand/cable)* | Zero-button "Paper Inbox": drop a Kita letter, receipt, or kid drawing under it to digitize & extract dates into HomeOS. |
-| **10. Smart Plug (TV Power Sense)** | **Shelly Plus Plug S** (local MQTT/HTTP power metering in EU Schuko socket) | €17 | Ground-truth watt-level TV/console power sensing even if Android TV ADB is asleep. |
-| **TOTAL** | **Complete Path B + Interactive Projection Whiteboard Studio** | **€953** | **€47 buffer remaining** under your €1,000 cap. |
-
-*(Note: If you prefer starting purely with the Wall Canvas + Brain + Sensors/NFC before adding the Projection Whiteboard Studio, **Path A** lands around **~€515**.)*
-
----
-
-### 3.5 The "Chalkboard of Light": Integrating a Writeable Projection Canvas into Path B
-
-Shining a projector onto a wall where you and your son can sketch, brainstorm ("free-ball" ideas), and teach concepts with real physical highlighters/markers fits **Path B** hand-in-glove—*if* three real-world optical traps are solved up front:
-
-1. **Optical Trap #1: Never Project onto a Standard Glossy Whiteboard.**
-   * Standard dry-erase boards have a smooth, specular acrylic/melamine finish. Projecting onto them creates a blinding mirror-like "hotspot" reflection right in your eyes and washes out projected contrast. Conversely, markers permanently ruin fabric projector screens.
-   * **The Material Fix:** Apply a **low-gain (~1.0) matte dry-erase projection film** directly to a smooth wall or thin MDF/ferro-magnetic backing—specifically **ASLAN WBM 72 (Matt Whiteboard Film)**, manufactured in Germany for exactly this dual purpose (~€50–€60 for a `137 × 100 cm` sheet). It diffuses projected light evenly across a 160° viewing cone with **zero specular glare** while wiping clean with standard dry-erase markers, board highlighters, or damp-wipe *Stabilo Woody 3-in-1* pencils.
-2. **Optical Trap #2: Body Shadows While Writing.**
-   * If a pocket projector sits low on a coffee table 2.5m back, stepping up to write with a highlighter casts your torso's shadow directly over the words you are writing.
-   * **The Geometry Fix:** Mount a slim gimbal projector (like the **XGIMI Elfin Flip**, which folds flat like a hardcover book and has built-in tilt + automatic ToF keystone) **high on a shelf or wall bracket (~2.0–2.1m high, ~1.5–1.7m from the wall)** angled steeply downward. Your head and shoulders stay below the beam; only a tiny shadow falls *under* your hand, leaving the canvas bright and unobstructed while keeping a portable 3-screw quick-release for taking the projector to a restaurant or bedroom.
-3. **Closing the Digital ↔ Physical Ink Loop (Co-Axial Camera + Frame Subtraction):**
-   * Mount a €35 fixed-focus 2K/4K USB camera right next to the projector lens pointing at the same `135 × 100 cm` matte whiteboard.
-   * **How HomeOS Sees Your Marker Strokes:** Because the N100 Brain knows the exact pixel buffer `P(x,y)` it is projecting, OpenCV warps `P(x,y)` via a one-time 4-corner homography matrix and subtracts the projected light from the camera frame `C(x,y)`. What remains is a clean, isolated layer of **your physical marker and highlighter ink**!
-   * **Three Seamless Workflows This Unlocks:**
-     1. **Save, Wipe & Re-Project ("Time-Traveling Whiteboard"):** Sketch out a system idea, apartment layout, or story constellation with real highlighters on top of projected reference cards. Before wiping the board clean, tap *"Snapshot to Chapter"*: HomeOS saves your physical ink layer cleanly into SQLite. Next week, you can **project your wiped marker strokes back onto the wall** in faint cyan/amber light and keep building with fresh markers.
-     2. **Interactive Teaching & Concept Playgrounds (6yo & Beyond):** Project faint letter/number guides, Malayalam script, world maps, solar systems, or half-finished logic/circuit puzzles onto the matte board. Your son draws solutions, bridges, or labels with real physical highlighters—and at 1–2 fps when his hand steps back, HomeOS can animate water, light beams, or critters reacting directly to his drawn marker lines.
-     3. **Highlighter Color Semantics:** Drawing a **fluorescent orange/pink box** around a handwritten note on the board tells HomeOS during snapshot extraction (via local VLM/OCR on the N100) to turn that boxed snippet straight into a **Calendar Event**, **Shopping List item**, or **Saved Bookmark** on the 21.5" Oak Wall Canvas.
+| **1. Core Brain** | **Existing Acer Aspire 7 (`LAPTOP-AUJ7GHQJ`)** — Ryzen 5 5500U, GTX 1650 4 GB CUDA, 512 GB NVMe, 8 GB DDR4 *(optional +8 GB DDR4 stick ~€18)* | **€0** | Headless Ubuntu 24.04 LTS Server near router: HomeOS backend, SQLite, `wrist-hub`, TV daemon, local Whisper/OCR on CUDA, Tailscale. |
+| **2. Front-Room Glass (Phase 1)** | **15.6" Matte IPS Display** (networked Wi-Fi/Android kiosk display, **or** 15.6" VESA matte IPS + hidden **Raspberry Pi Zero 2 W**) | **€100 – €165** | Primary Front-Room Launchpad: Calendar, Shopping List, live Dossenheim Nord RNV Line 5 trams, Limelight Chapters. |
+| **3. Framing & Cabling** | Slim oak/beech trim, flat VESA mount (`M4×4 mm` screws), braided power channel, hidden frame magnets | **€35 – €45** | Turns display into calm household furniture matching the physical whiteboard. |
+| **4. Presence & Light Node** | **ESP32-C3/S3** + **HLK-LD2410C** (24 GHz mmWave human presence) + **BH1750** (digital lux sensor) | **€18** | Instant wake-on-approach, true still-person detection, auto color-temp & 0-lux night sleep. |
+| **5. Tangible NFC Dock** | **ESP32** + **PN532 NFC module** + **25× NTAG215 stickers** inside magnets/wooden coins/cassettes | **€25** | Kid taps cassette/magnet to start music/TV routine; parents lift personal token for instant Phone Stats Opt-Out. |
+| **6. Paper/Capture Satellite** | **Existing Spare Google Pixel 7** + overhead desk stand + right-angle USB-C power | **€15** | Zero-button "Paper Inbox": drop a Kita letter, receipt, or kid drawing under it to digitize & extract dates. |
+| **7. Smart Plug (TV Power Sense)** | **Shelly Plus Plug S** (local MQTT/HTTP power metering in EU Schuko socket) | **€17** | Ground-truth watt-level TV/console power sensing even if Android TV ADB is asleep. |
+| **TOTAL** | **Complete Lean HomeOS (No Projection Mapping)** | **~€210 – €285** | Massive budget headroom; zero clutter, zero video cables. |
 
 ---
 
@@ -212,23 +173,19 @@ You do **not** need to throw away your v3 React codebase—roughly **65–70% of
 | Layer | v3 (`family-command-center-ui`) | HomeOS v4 (Recommended Local-First Stack) | Why Change / Keep |
 | :--- | :--- | :--- | :--- |
 | **Frontend UI** | React 19 + Vite 7 + Tailwind v4 + `react-grid-layout` | **Keep React 19 + Vite + Tailwind v4**; upgrade layout into **4 Circadian Views + Month Stamp Grid + Chapters** | Reuses your components, modals, `SleepDots`, and design tokens; adds touch-first 48px targets and warm paper/amber themes. |
-| **Backend & DB** | Vercel Serverless (`/api/*`) + Supabase Cloud Postgres | **Single Node.js / Bun (Fastify or Hono) daemon on N100/Pi5** + **SQLite (WAL mode + Drizzle/Kysely)** | Eliminates 4s Supabase auth timeouts, RLS service-key headaches, and local-dev `/api` gaps. Sub-millisecond reads; backup is a single nightly encrypted `.db` snapshot to Cloudflare R2 / Nextcloud. |
-| **Realtime Sync** | Supabase Realtime WebSockets | **Local WebSocket / SSE Event Bus** (`homeos.local`) | Wall display, phones, TV daemon, and ESP32 sensors sync in `< 10 ms` on LAN. |
+| **Backend & DB** | Vercel Serverless (`/api/*`) + Supabase Cloud Postgres | **Local FastAPI / Node daemon on `LAPTOP-AUJ7GHQJ` (Ubuntu 24.04 LTS Server)** + **SQLite (WAL mode)** | Eliminates cloud auth timeouts and local-dev `/api` gaps. Sub-millisecond reads; local GTX 1650 CUDA ready for Whisper & OCR; single encrypted `.db` backup. |
+| **Realtime Sync** | Supabase Realtime WebSockets | **Local WebSocket / SSE Event Bus** (`habernthal.local`) | Wall display, phones, TV daemon, watch hub, and ESP32 sensors sync in `< 10 ms` on LAN. |
 | **Remote Access** | Public Vercel URL + Google OAuth | **Tailscale** (tailnet HTTPS + MagicDNS) | Both parents' phones reach HomeOS securely from work or travel with zero open router ports and zero OAuth token-expiry spinners. |
-| **TV & Sensors** | `local-agent/tv-control.js` on laptop | **Built-in HomeOS Hardware Worker** (runs under `systemd` / Docker on the Brain) + **MQTT** for ESP32s | Reuse `tv-control.js` (`androidtv-remote` + ADB) verbatim, extended with passive state listeners + Shelly plug + ESP32 mmWave/NFC. |
-| **Wall Kiosk OS** | N/A | **Debian 13 / Raspberry Pi OS Lite + Cage (Wayland single-app compositor) + Chromium `--kiosk`** | Boots straight into HomeOS in 6 seconds; zero desktop popups; `ddcutil` / backlight sysfs controlled directly by the mmWave presence sensor. |
+| **TV & Sensors** | `local-agent/tv-control.js` on work laptop | **Built-in HomeOS Hardware Worker** (`systemd` services on the Brain: `wrist-hub`, `tvctl`/ADB, MQTT for ESP32s) | Retires work-laptop daemons; adds passive TV state listeners + Shelly plug + ESP32 mmWave/NFC. |
+| **Wall Glass Client** | N/A | **Wireless thin client over `IchWill` Wi-Fi** (Android/web kiosk display or Pi Zero 2 W + `cage`/Chromium) | Zero HDMI cables from the Brain; single power cord at the wall; `ddcutil`/backlight controlled by presence sensor. |
 
 ---
 
-## 6. Procurement & Build Chunks: Ranked by "Easy-to-Implement vs. Woah! Factor"
+## 6. Build Stages (Lean Roadmap — No Projection Mapping)
 
-Rather than ordering €950 of hardware at once, build HomeOS in **six self-contained procurement chunks** ordered so your son's **Nov 21 birthday setup** seamlessly graduates into the permanent HomeOS hardware:
-
-| Chunk | What You Procure | Est. Cost | Ease | "Woah!" | Immediate Payoff |
-| :--- | :--- | ---: | :---: | :---: | :--- |
-| **Chunk 1 (Start Now)** | Right-angle USB-C cable + overhead arch / heavy base clamp stand (~22–26 cm height) for **existing Spare Pixel 7** | **~€15** | 5 / 5 | 5 / 5 | Runs **Paper Party Mailbox** on Nov 21; on Nov 22 moves to the kitchen counter as your **Zero-Button Paper Inbox** (auto-scans Kita letters, receipts & your son's hand-drawn calendar stamps). |
-| **Chunk 2** | **1080p Gimbal LED Projector** (e.g. XGIMI Elfin Flip class) + **ASLAN WBM 72** matte dry-erase projection film (`137 × 100 cm`) + liquid-chalk highlighters | **~€418** | 4 / 5 | 5 / 5 | Powers the birthday wall if needed, then peels-and-sticks onto your home wall for instant **glowing-chalk brainstorming & teaching** with zero glare hotspot. |
-| **Chunk 3** | **Fanless Intel N100 Mini-PC** (16 GB / 512 GB NVMe) + **Shelly Plus Plug S** | **~€212** | 4 / 5 | 3 / 5 *(Quiet Magic)* | Retires your laptop agent forever. Instant `< 30 ms` LAN speed, Tailscale access, 24/7 TCL TV routines, and passive TV watching stats. |
-| **Chunk 4** | **ESP32 + PN532 NFC Reader** + **25× NTAG215 stickers** (inside old cassettes & magnets) + Phone Companion | **~€25** | 3.5 / 5 | 4.5 / 5 | Tactile cassette tap-to-play for your son + physical lift-magnet **Privacy Lease** opt-out for parent phone usage stats. |
-| **Chunk 5** | **21.5" Matte PCAP Touch IPS** + Bauhaus oak frame timber + **ESP32 HLK-LD2410C mmWave + BH1750 lux** | **~€308** | 2.5 / 5 *(Woodwork)* | 5 / 5 | The permanent hallway/kitchen centerpiece: circadian Month Stamp Calendar, `Sleeps` dots, Life Chapters, and 0-lux night sleep. |
-| **Chunk 6** | **2K Fixed-Focus USB Camera** mounted beside projector lens | **~€35** | 2.5 / 5 *(OpenCV)* | 4.5 / 5 | Frame-subtraction ink capture: snapshot, wipe clean, and re-project physical highlighter brainstorms weeks later. |
+| Stage | Milestone | Est. Cost | Immediate Payoff |
+| :--- | :--- | ---: | :--- |
+| **Stage 1 (Active Now)** | Convert **`LAPTOP-AUJ7GHQJ`** (Acer Aspire 7) to headless **Ubuntu 24.04 LTS Server** (`ASPIRE_BACKUP` → clean install → lid-closed 24/7 provisioning → migrate `wrist-hub` & `tvctl`) | **€0** *(optional +8 GB DDR4 ~€18)* | Permanent local HomeOS Brain on Ethernet; retires work ThinkPad from home services; unlocks GTX 1650 CUDA for Whisper/OCR. |
+| **Stage 2** | **HomeOS Core Service + 15.6" Wireless Front-Room Display** (Calendar, Shopping List, live Dossenheim Nord RNV Line 5 trams at `http://habernthal.local:8080`) | **~€100 – €165** | Zero-click front-room launchpad on `IchWill` Wi-Fi (no HDMI tether); watch voice notes & phones sync live. |
+| **Stage 3** | **Presence, Lux & Framing Polish** (`ESP32` + `HLK-LD2410C` mmWave + `BH1750` lux + slim oak/beech frame + hidden magnets) + **Shelly Plus Plug S** | **~€70 – €80** | Auto-wake on approach, night zero-lux sleep, warm furniture look, and watt-level TV telemetry. |
+| **Stage 4** | **Tangible NFC Dock** (`ESP32` + `PN532` + NTAG215 stickers in cassettes/magnets) + **Paper Inbox** (spare Pixel 7 stand) + Phone Privacy-Lease companion | **~€40** | Kid cassette tap-to-play, one-lift Privacy Lease opt-out, and zero-button Kita/letter scanning. |
