@@ -35,7 +35,7 @@ Consolidated from all active Habernthal / home-IoT threads (updated **2026-12-03
 - **Hardware:** Actions `ATS3085S` SoC, firmware `AT281SBV000152`, `466×466` round AMOLED, BT MAC `78:02:B7:16:66:03`.
 - **Radios:** Dual BLE + Classic BT (`A2DP`, `AVRCP`, `HFP`). Range drops in the apartment hallway; `wrist-hub` auto-reconnects when back in range.
 - **Verified GATT Handles:**
-  - `33F1` write: `0x0032`
+  - `33F1` write: `0x0032` *(drink-water reminder OFF: `D4 00 3C 02 03 01 00 08 00 16 00 01`, ACKed on `33F2` as `d4 00`; enforced on connect by `wrist-hub`)*
   - `33F2` notify/CCCD: `0x0034` / `0x0035` *(music commands: `0x08` = next, `0x09` = prev; ACK with `01 e2 ab 07 01 01`; BT 5.2 ATT `0x23` multi-handle notifications supported)*
   - Voice notify/CCCD: `0x0028` / `0x0029`
   - **Do NOT subscribe to `0x0022` (`FFD2`)** — causes 30s ATT timeout disconnects.

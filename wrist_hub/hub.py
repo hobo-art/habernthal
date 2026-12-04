@@ -895,11 +895,21 @@ class WristHub:
         _log("Watch BLE connected! Syncing screen & night policy...")
         self.last_event = "watch BLE connected"
         self._apply_night_raise_policy(force=True)
+        if self.cfg.get("watch", {}).get("disable_water_reminder", True):
+            self._disable_water_reminder()
         self._sync_watch_screen()
 
         if self.cfg.get("watch", {}).get("connect_a2dp", True):
             threading.Thread(target=self._attach_a2dp_worker, daemon=True, name="a2dp-attach").start()
         return False
+
+    def _disable_water_reminder(self) -> None:
+        """Turn off built-in watch drink-water ("take a sip") reminder on both JX (34F1) & UTE (33F1)."""
+        # JX setDrinkWaterRemind: 01 F2 AB 01 07 <en=0> <fromH> <fromM> <toH> <toM> <interval_u16_be>
+        self._ble_write(bytes.fromhex("01 f2 ab 01 07 00 08 00 16 00 00 3c"))
+        # UTE Classic drink-water off: D4 <en=0> <dur=60> 02 03 01 00 <fromH> <fromM> <toH> <toM> <lunch>
+        self._ble_write_33f1(bytes.fromhex("d4 00 3c 02 03 01 00 08 00 16 00 01"))
+        _log("Drink-water reminder set -> OFF (JX 01F2 + UTE D4)")
 
     def _attach_a2dp_worker(self) -> None:
         time.sleep(0.5)

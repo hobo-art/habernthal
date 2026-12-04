@@ -1249,13 +1249,23 @@ def cmd_settings(args):
     if args.metric is not None:
         u = 0 if args.metric else 1
         cmds.append(("Length units", bytes([0x01, 0xA5, 0xAB, 0x07, 0x01, u])))
+    if args.water_remind is not None:
+        en = 1 if args.water_remind else 0
+        cmds.append(("Drink-water reminder (JX)", bytes([0x01, 0xF2, 0xAB, 0x01, 0x07, en, 8, 0, 22, 0, 0, 60])))
     if not cmds:
-        print("No settings flags provided. Use --raise, --timeout, --24h, --metric.")
+        print("No settings flags provided. Use --raise, --timeout, --24h, --metric, --water-remind.")
         return
     with DirectBLEWatch(args.mac) as w:
         for name, frame in cmds:
             print(f"Setting {name}: {frame.hex(' ')}")
             w.write(frame)
+            for p in w.drain(0.6):
+                print("  <-", p.hex(" "))
+        if args.water_remind is not None:
+            en = 1 if args.water_remind else 0
+            ute = bytes([0xD4, en, 60, 0x02, 0x03, 0x01, 0x00, 8, 0, 22, 0, 0x01])
+            print(f"Setting Drink-water reminder (UTE 33F1): {ute.hex(' ')}")
+            os.write(w.fd, struct.pack("<BH", 0x52, 0x0032) + ute)
             for p in w.drain(0.6):
                 print("  <-", p.hex(" "))
 
@@ -1371,6 +1381,7 @@ def main():
     ps.add_argument("--timeout", type=int, choices=[5, 10, 15, 20, 30])
     ps.add_argument("--24h", dest="h24", type=int, choices=[0, 1])
     ps.add_argument("--metric", type=int, choices=[0, 1])
+    ps.add_argument("--water-remind", dest="water_remind", type=int, choices=[0, 1])
 
     pf = sub.add_parser("face-switch")
     pf.add_argument("face_id")

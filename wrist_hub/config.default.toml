@@ -8,6 +8,7 @@ initial_mode = "tv"            # "tv" or "laptop"
 camera_action = "voice_t3"     # "voice_t3", "tv_mute", "bedtime", or "mode_toggle"
 connect_a2dp = true            # Keep Classic BT A2DP + AVRCP connected alongside BLE
 sync_time_on_connect = true
+disable_water_reminder = true  # Suppress built-in watch "take a sip" drink-water popups
 
 [night]
 # Automatically turns OFF Raise-to-Wake at night so tossing/turning doesn't light up the screen.
