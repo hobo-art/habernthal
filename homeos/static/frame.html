@@ -289,13 +289,16 @@
       filter: contrast(1.05) saturate(1.12);
     }
 
-    /* Slight overscan on YouTube official live embeds crops out corner badges & guarantees 16:9 edge-to-edge fill */
+    /* True 16:9 edge-to-edge cover on YouTube embeds: zero pillarboxes, crops corner logos cleanly */
     .stream-iframe {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 118%;
-      height: 118%;
+      width: 112%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      min-width: 112%;
+      min-height: 112%;
       transform: translate(-50%, -50%);
       border: 0;
       pointer-events: none;
@@ -419,7 +422,7 @@
     }
 
     .disc-photo.has-img {
-      opacity: 0.66;
+      opacity: 0.78;
       transform: scale(1.06);
     }
 
@@ -429,11 +432,11 @@
       position: absolute;
       inset: 0;
       background: linear-gradient(
-        102deg,
-        rgba(17, 15, 13, 0.93) 0%,
-        rgba(17, 15, 13, 0.78) 46%,
-        rgba(17, 15, 13, 0.32) 78%,
-        rgba(17, 15, 13, 0.18) 100%
+        100deg,
+        rgba(17, 15, 13, 0.92) 0%,
+        rgba(17, 15, 13, 0.72) 44%,
+        rgba(17, 15, 13, 0.22) 76%,
+        rgba(17, 15, 13, 0.08) 100%
       );
     }
 
@@ -1255,21 +1258,25 @@
       }
 
       if (ch.kind === "hls" && ch.stream_url) {
+        const DARK_POSTER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Crect width='16' height='9' fill='%23121110'/%3E%3C/svg%3E";
         const video = document.createElement("video");
         video.className = "stream-video";
         video.autoplay = true;
         video.muted = true;
         video.playsInline = true;
         video.loop = true;
-        if (ch.poster_url) video.poster = `${ch.poster_url}?t=${Date.now()}`;
+        video.setAttribute("muted", "");
+        video.setAttribute("autoplay", "");
+        video.setAttribute("playsinline", "");
+        video.poster = ch.poster_url ? `${ch.poster_url}?t=${Date.now()}` : DARK_POSTER;
         media.appendChild(video);
 
         const startHls = () => {
           if (window.Hls && window.Hls.isSupported()) {
             const p = new window.Hls({
               lowLatencyMode: false,
-              liveSyncDurationCount: 3,
-              liveMaxLatencyDurationCount: 7,
+              liveSyncDurationCount: 2,
+              liveMaxLatencyDurationCount: 6,
               maxBufferLength: 10,
               backBufferLength: 6,
               enableWorker: true,
@@ -1278,6 +1285,7 @@
             p.loadSource(ch.stream_url);
             p.attachMedia(video);
             p.on(window.Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+            p.on(window.Hls.Events.FRAG_BUFFERED, () => { if (video.paused) video.play().catch(() => {}); });
             p.on(window.Hls.Events.ERROR, (_, data) => {
               if (!data || !data.fatal) return;
               if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {

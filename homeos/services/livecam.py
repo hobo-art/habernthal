@@ -254,27 +254,29 @@ class LiveCamProxy:
         return out
 
     def build_live_payload(self, selected: str, *, is_day_local: bool) -> dict[str, Any]:
-        """Build the 3-window live grounding lineup + selector catalog."""
+        """Build the 3-window live grounding lineup + selector catalog.
+
+        Guarantees at most 1 YouTube embed on screen at a time (paired with 2 direct
+        local-proxied HLS streams) so Android TV WebView never pauses a second YouTube player.
+        """
         mode = selected if selected in VALID_CHANNEL_SETTINGS else "remix"
         now_utc = dt.datetime.now(dt.timezone.utc)
 
         if mode == "remix":
             if is_day_local:
-                picks = ["heidelberg", "penguins", "iss"]
+                picks = ["heidelberg", "penguins", "elephants"]
             else:
-                picks = ["jellyfish", "tokyo", "penguins"]
+                picks = ["jellyfish", "penguins", "elephants"]
         elif mode == "wildlife":
             picks = ["penguins", "elephants", "panda"]
         elif mode == "cosmos":
-            picks = ["iss", "tokyo", "jellyfish"]
+            picks = ["iss", "penguins", "panda"]
         else:
-            # Specific hero channel chosen — pair with 2 complementary live windows
-            if mode == "heidelberg":
-                pair = ["penguins", "iss"]
-            elif mode in ("penguins", "elephants", "panda", "tiger", "otters"):
-                pair = [c for c in ("penguins", "elephants", "jellyfish") if c != mode][:2]
-            else:
-                pair = [c for c in ("penguins", "tokyo", "iss", "elephants") if c != mode][:2]
+            # Specific hero channel chosen — pair with 2 direct local HLS sidekicks
+            hls_pool = ["penguins", "elephants", "panda", "tiger"]
+            if is_day_local and mode != "heidelberg":
+                hls_pool.insert(0, "heidelberg")
+            pair = [c for c in hls_pool if c != mode][:2]
             picks = [mode, *pair]
 
         active = [self._serialize_channel(cid, now_utc) for cid in picks]
