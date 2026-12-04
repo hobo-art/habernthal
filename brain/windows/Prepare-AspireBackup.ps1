@@ -239,8 +239,8 @@ $manifestLines = New-Object System.Collections.Generic.List[string]
 foreach ($file in $files) {
     $rel = $file.FullName.Substring($destRoot.Length + 1).Replace('\', '/')
     if ($file.Length -le 500MB) {
-        $hash = (Get-FileHash -Path $file.FullName -Algorithm SHA256).Hash.ToLower()
-        $manifestLines.Add("$hash  $rel")
+        $h = Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256 -ErrorAction SilentlyContinue
+        if ($h) { $manifestLines.Add("$($h.Hash.ToLower())  $rel") }
     } else {
         $manifestLines.Add("LARGE($($file.Length)B)  $rel")
     }

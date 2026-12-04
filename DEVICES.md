@@ -1,6 +1,6 @@
 # DEVICES.md — Habernthal Apartment & Hardware Registry
 
-Consolidated from all active Habernthal / home-IoT threads (updated **2026-12-03**). Keep this file updated whenever an IP, MAC, service, or device changes.
+Consolidated from all active Habernthal / home-IoT threads (updated **2026-12-04**). Keep this file updated whenever an IP, MAC, service, or device changes.
 
 ---
 
@@ -23,8 +23,8 @@ Consolidated from all active Habernthal / home-IoT threads (updated **2026-12-03
 
 | Device | Network / ID | Key Details & Control Path |
 | :--- | :--- | :--- |
-| **ThinkPad T14 Gen 4 (`govind-ThinkPad-T14-Gen-4`, WORK LAPTOP)** | Wired `192.168.0.x` + Wi-Fi `wlp0s20f3` (`IchWill`) | **Work laptop** (Ubuntu + GNOME/Wayland, Intel Raptor Lake PCH CNVi). Displays: `eDP-1`, `DP-1` (`LG 23MB35`), `HDMI-1` (`Acer RS242Y`). Temporarily hosts `wrist-hub.service` and `tvctl`. **Do NOT store personal backups or permanent HomeOS server workloads here.** |
-| **Acer Aspire 7 (`LAPTOP-AUJ7GHQJ`, PERSONAL — CHOSEN HOMEOS BRAIN)** | IP `192.168.0.31`, MAC `b0:7d:64:f1:80:47` | **Personal laptop & designated 24/7 HomeOS Core Brain** (replaces €195 N100 / Pi 5). Model `A715-42G-R0DS` (Feb 2021): **AMD Ryzen 5 5500U** (6c/12t), **NVIDIA GTX 1650 (4 GB CUDA)**, **512 GB NVMe SSD**, **8 GB DDR4** (2 slots, upgradable to 32 GB), **Intel AX200NGW** (Wi-Fi 6 + BT 5.1), **Gigabit Ethernet**, **HDMI 2.0**, 3× USB-A + USB-C. Linked T3 env `122f01eb-345e-4730-bd0e-ac576b8dc4da` (port `3773`, `approval-required`, expires Dec 24, 2026). **Pending migration:** back up personal files to a temporary `exFAT` `ASPIRE_BACKUP` partition on its own 512 GB NVMe → wipe Windows → install minimal Linux (Ubuntu 24.04 LTS / Debian) → restore & reclaim partition. *(Note: Wi-Fi WoL won't wake it from full shutdown; use Ethernet + always-on Linux once migrated.)* |
+| **ThinkPad T14 Gen 4 (`govind-ThinkPad-T14-Gen-4`, WORK LAPTOP)** | Wired `192.168.0.x` + Wi-Fi `wlp0s20f3` (`IchWill`) | **Work laptop** (Ubuntu + GNOME/Wayland, Intel Raptor Lake PCH CNVi). Displays: `eDP-1`, `DP-1` (`LG 23MB35`), `HDMI-1` (`Acer RS242Y`). Currently still hosts active `wrist-hub.service` (BLE watch pairing); `tvctl` migrated to `habernthal`. **Do NOT store personal backups or permanent HomeOS server workloads here.** |
+| **Habernthal Brain (`habernthal.local`, Acer Aspire 7 `A715-42G-R0DS`, PERSONAL — LIVE HOMEOS BRAIN)** | mDNS `habernthal.local` · Wi-Fi `wlp4s0` `192.168.0.32` (`b0:7d:64:f1:80:47`) · GbE `enp3s0` (`08:97:98:e0:75:f0`, WoL enabled) · Tailscale installed | **Pure-headless 24/7 Ubuntu 24.04.5 LTS Server** (no GUI, lid-closed server mode, 60s console blank, UFW, Avahi, unattended security updates, `/srv/homeos`). Hardware: **AMD Ryzen 5 5500U** (6c/12t), **NVIDIA GTX 1650 (4 GB CUDA — planned for Local Voice Whisper & Kita Flyer OCR)**, **512 GB SK hynix NVMe** (`~/aspire-windows-backup` restored cleanly), **8 GB DDR4** (1 empty slot), **Intel AX200** (Wi-Fi 6 + BT 5.1), **Realtek GbE**. SSH key auth (`govind@habernthal.local`). Hosts `~/habernthal`, `tvctl`, and staged `wrist-hub.service`. *(Replaces old Windows `LAPTOP-AUJ7GHQJ`.)* |
 | **Pixel 10a** | IP `192.168.0.226` | Primary Android phone on `IchWill` (plus an iPhone and second Pixel on LAN). |
 
 ---
@@ -69,7 +69,7 @@ Consolidated from all active Habernthal / home-IoT threads (updated **2026-12-03
 
 ### Front-Room 15.6" Launchpad & Live Tram Feed (HomeOS Phase 1 — Planned)
 - **Status:** Architecture & data feed verified (`front_room/README.md`).
-- **Brain:** **`LAPTOP-AUJ7GHQJ`** (Acer Aspire 7, once migrated to Linux).
+- **Brain:** **`habernthal.local`** (Acer Aspire 7 on pure-headless Ubuntu 24.04.5 LTS Server, serving HomeOS over LAN — no HDMI tether).
 - **Glass:** Planned 15.6" FHD Matte IPS VESA 75×75 display (UPERFECT touch ~€105–€139 or non-touch ~€70–€95; use short `M4×4 mm` screws).
 - **Live Transit Stop:** **Dossenheim, Nord** (`DHID: de:08226:5742`, RNV Line 5 `G1` → Heidelberg Bismarckplatz/Mannheim, `G2` → Weinheim) via open unauthenticated VRN EFA `RapidJSON` endpoint (`https://trias.vrn.de/vrn/XML_DM_REQUEST`).
 
