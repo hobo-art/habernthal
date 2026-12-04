@@ -200,7 +200,18 @@ if (Test-Path $edgeBm) {
 }
 $ffProfiles = Join-Path $userHome 'AppData\Roaming\Mozilla\Firefox\Profiles'
 if (Test-Path $ffProfiles) {
-    Copy-RobocopySafe -Source $ffProfiles -Dest (Join-Path $bmDest 'Firefox\Profiles') -ExtraArgs @('places.sqlite', 'bookmarkbackups')
+    Get-ChildItem -Path $ffProfiles -Directory | ForEach-Object {
+        $dstProf = Join-Path $bmDest "Firefox\Profiles\$($_.Name)"
+        $places = Join-Path $_.FullName 'places.sqlite'
+        if (Test-Path $places) {
+            New-Item -ItemType Directory -Force -Path $dstProf | Out-Null
+            Copy-Item $places -Destination $dstProf -Force
+        }
+        $bb = Join-Path $_.FullName 'bookmarkbackups'
+        if (Test-Path $bb) {
+            Copy-RobocopySafe -Source $bb -Dest (Join-Path $dstProf 'bookmarkbackups')
+        }
+    }
 }
 
 # System & recovery metadata (Wi-Fi profiles, hardware info, installed software list)
@@ -219,7 +230,7 @@ Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*,
 
 # 5. Verification manifest
 Write-Host "`n[5/5] Building verification manifest (SHA256SUMS.txt)..." -ForegroundColor Yellow
-$files = Get-ChildItem -Path $destRoot -Recurse -File
+$files = Get-ChildItem -Path $destRoot -Recurse -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' }
 $totalBytes = ($files | Measure-Object -Property Length -Sum).Sum
 $totalGB = [math]::Round($totalBytes / 1GB, 2)
 
@@ -234,7 +245,8 @@ foreach ($file in $files) {
         $manifestLines.Add("LARGE($($file.Length)B)  $rel")
     }
 }
-$manifestLines | Set-Content -Path (Join-Path $destRoot 'SHA256SUMS.txt') -Encoding UTF8
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+[System.IO.File]::WriteAllText((Join-Path $destRoot 'SHA256SUMS.txt'), (($manifestLines -join "`n") + "`n"), $utf8NoBom)
 
 $volAfter = Get-Volume -DriveLetter $driveLetter
 Write-Host "`n=== BACKUP COMPLETE ===" -ForegroundColor Green

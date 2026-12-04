@@ -34,7 +34,7 @@ if [[ -f "${TARGET_DIR}/SHA256SUMS.txt" ]]; then
   echo "Verifying SHA-256 checksums..."
   (
     cd "$TARGET_DIR"
-    grep -v '^LARGE(' SHA256SUMS.txt | sha256sum -c --quiet
+    sed '1s/^\xEF\xBB\xBF//; s/\r$//' SHA256SUMS.txt | grep -v '^LARGE(' | sha256sum -c --quiet
   )
   echo "ALL SHA-256 CHECKSUMS PASSED!"
 else
