@@ -20,15 +20,15 @@ Programmable **15.6" front-room wall screen** — the lean, high-utility Phase 1
 
 ## Hardware Plan
 
-- **The Brain (`€0` — already owned!):** **`LAPTOP-AUJ7GHQJ`** (Govind's personal **Acer Aspire 7 `A715-42G-R0DS`** — Ryzen 5 5500U, GTX 1650 4 GB CUDA, 512 GB NVMe, 8 GB DDR4, Gigabit Ethernet, HDMI 2.0, Intel AX200 Wi-Fi 6/BT 5.1) once migrated from Windows to minimal Linux (Ubuntu 24.04 LTS / Debian). Replaces the €195 Intel N100 / Raspberry Pi 5 from the earlier blueprint.
-  - *Note:* If the Aspire 7 is tucked near the front room, it can drive the 15.6" monitor directly over **HDMI 2.0 + USB** (zero extra SBC needed). If tucked near the router/TV cabinet, the 15.6" screen only needs a minimal thin client pointing at the Aspire 7's local web server.
-- **The 15.6" Glass (`€80–€140` on Amazon.de):**
-  - **With Touch:** **UPERFECT 15.6" FHD Matte IPS 10-pt Touchscreen (VESA 75×75)** (~€105–€139).
-  - **Without Touch:** Any **15.6" FHD Matte IPS portable monitor with VESA 75×75** (~€70–€95).
+- **The Brain (`€0` — already owned!):** **`LAPTOP-AUJ7GHQJ`** (Govind's personal **Acer Aspire 7 `A715-42G-R0DS`** — Ryzen 5 5500U, GTX 1650 4 GB CUDA, 512 GB NVMe, 8 GB DDR4, Gigabit Ethernet, Intel AX200 Wi-Fi 6/BT 5.1) running **pure headless Linux** (Ubuntu 24.04 LTS Server). Replaces the €195 Intel N100 / Raspberry Pi 5 from the earlier blueprint.
+  - **Architectural rule — No HDMI tether:** The Brain lives silently near the router (`kabelbox.local`) / TV cabinet on Gigabit Ethernet and serves the UI over the local network (`http://habernthal.local:8080`). Displays connect **over Wi-Fi/LAN**, never by running HDMI from the Aspire 7.
+- **The 15.6" Glass (Networked Thin Client — Wi-Fi + single power cord):**
+  - **Option A — All-in-One Wi-Fi / Android Kiosk Display** (15.6" matte IPS / Android tablet or web-kiosk display opening `http://habernthal.local:8080` fullscreen), **or**
+  - **Option B — 15.6" Matte IPS VESA 75×75 Panel + Hidden Thin Client:** e.g. UPERFECT 15.6" FHD Matte IPS touch (~€105–€139) or non-touch (~€70–€95) paired with a tiny **Raspberry Pi Zero 2 W** (~€18–€25) mounted behind the VESA plate running fullscreen kiosk pointed at the Brain over `IchWill` Wi-Fi.
   - *Buying checks:* Explicitly verify **"Matt / entspiegelt"** coating, and mount with short **`M4×4 mm` VESA screws** so screws don't press into the IPS panel.
 - **Optional Phase 1.5 Polish (`€15–€25`):** ESP32-C3 + `HLK-LD2410C` mmWave presence + `BH1750` lux sensor (auto-wake on approach, night zero-lux sleep) + slim oak/beech shadow-box trim.
 
 ## Software Stack (Planned)
 
-- **Backend:** Lightweight Python **FastAPI + SQLite (WAL)** + WebSockets + 30s VRN tram poller + 5m calendar poller.
-- **Frontend:** Calm, paper-like `1920×1080` single-page kiosk UI (auto-dark/amber mode after `21:00`) running fullscreen in `cage` + Chromium `--kiosk`.
+- **Backend (on Headless Brain):** Lightweight Python **FastAPI + SQLite (WAL)** + WebSockets + 30s VRN tram poller + 5m calendar poller served at `http://habernthal.local:8080`.
+- **Frontend (on Networked Glass / Phones):** Calm, paper-like `1920×1080` single-page web UI (auto-dark/amber mode after `21:00`) loaded fullscreen over `IchWill` Wi-Fi.
