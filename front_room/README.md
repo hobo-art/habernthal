@@ -32,3 +32,15 @@ Programmable **15.6" front-room wall screen** — the lean, high-utility Phase 1
 
 - **Backend (on Headless Brain):** Lightweight Python **FastAPI + SQLite (WAL)** + WebSockets + 30s VRN tram poller + 5m calendar poller served at `http://habernthal.local:8080`.
 - **Frontend (on Networked Glass / Phones):** Calm, paper-like `1920×1080` single-page web UI (auto-dark/amber mode after `21:00`) loaded fullscreen over `IchWill` Wi-Fi.
+
+## Front-Door Experience & Workflows (Design Notes — Dec 2026)
+
+- **Placement = Right by the front door (the 15–30 second threshold):** Designed for glanceable leaving/arriving rituals while putting on shoes or dropping keys — never dense paragraphs or long touch sessions.
+- **Keep WhatsApp for chatting; add a "House Drop" for durable items:** Don't try to replace WhatsApp with a custom chat app. Instead, add a tiny shared capture path (HomeOS Mobile PWA home-screen icon + Android/iOS Share Sheet, or a private Telegram/Signal bot) that catches things that get buried in WhatsApp scrollback — shopping items, Kita dates, and weekend exploration ideas — and surfaces them directly at the door.
+- **Family Exploration (Not Just Chores & Friction):**
+  - **Weekend Adventure / Curiosity Card:** Quietly surfaces nearby Heidelberg / Dossenheim / Odenwald outings or saved family pins matched to upcoming weather and transit time from Dossenheim Nord.
+  - **Curiosity Window:** Rotating small sparks — a bird/plant to look for outside, tonight's visible constellation/moon phase, a Malayalam/German word, or an "on this day" family photo.
+- **Playful 10-Second Doorway Moments for a ~6yo (zero screen-addiction):**
+  - **Live Mini-Tram on a Track:** An animated RNV Line 5 tram icon visibly chugs toward *Dossenheim Nord* as minutes count down.
+  - **Doorway Weather Mascot:** A small illustrated character (or his own drawing) wearing today's exact outdoor gear (*Matschhose*, rain boots, scarf, sun hat) so he spots what to grab from the coat rack himself.
+  - **Mini Explorer Quest / "How Many Sleeps?" Dots:** One tiny departure/arrival prompt (*"Spot 2 yellow bikes today!"* or *"4 sleeps until…"*) plus optional physical magnet/NFC coin on the wooden frame to flip himself from *"Out Exploring"* → *"Home Safe"*.

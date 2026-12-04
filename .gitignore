@@ -2,3 +2,13 @@ __pycache__/
 *.pyc
 .DS_Store
 *.swp
+.env
+.env.*
+*.pem
+*.key
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+.venv/
+node_modules/

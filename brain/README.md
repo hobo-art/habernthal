@@ -60,7 +60,7 @@ Run [`windows/Prepare-AspireBackup.ps1`](windows/Prepare-AspireBackup.ps1) in an
 SSH into `govind@habernthal.local` (or its LAN IP), clone the private `habernthal` repo, and run:
 
 ```bash
-git clone git@github.com:<your-user>/habernthal.git ~/habernthal
+git clone git@github.com:hobo-art/habernthal.git ~/habernthal
 cd ~/habernthal
 sudo bash brain/linux/provision.sh --with-tailscale --with-nvidia
 ```
