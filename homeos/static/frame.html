@@ -12,40 +12,47 @@
   <style>
     :root {
       --bg: #F5F1E8;
+      --bg-glow: radial-gradient(ellipse 75% 65% at 12% 8%, rgba(226, 155, 86, 0.16), transparent 60%),
+                 radial-gradient(ellipse 70% 70% at 90% 92%, rgba(92, 152, 132, 0.12), transparent 62%),
+                 #F5F1E8;
       --surface: #ECE6D9;
-      --surface-elevated: #FAF7F1;
+      --surface-elevated: rgba(250, 247, 241, 0.90);
       --hairline: rgba(31, 29, 26, 0.11);
       --ink: #1F1D1A;
-      --muted: #70685C;
+      --muted: #6C6458;
       --accent: #C85A32;
-      --accent-soft: rgba(200, 90, 50, 0.13);
+      --accent-soft: rgba(200, 90, 50, 0.14);
       --sage: #2F6B4F;
-      --sage-soft: rgba(47, 107, 79, 0.13);
+      --sage-soft: rgba(47, 107, 79, 0.14);
       --ochre: #B97E24;
-      --ochre-soft: rgba(185, 126, 36, 0.14);
+      --ochre-soft: rgba(185, 126, 36, 0.15);
       --plum: #6B4D6E;
-      --plum-soft: rgba(107, 77, 110, 0.13);
-      --shadow: 0 1vh 3vh rgba(31, 29, 26, 0.05);
+      --plum-soft: rgba(107, 77, 110, 0.14);
+      --shadow: 0 1.2vh 3.4vh rgba(31, 29, 26, 0.06);
       --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
       --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
     body.theme-twilight {
-      --bg: #151412;
-      --surface: #1E1C19;
-      --surface-elevated: #25221E;
-      --hairline: rgba(242, 236, 225, 0.10);
-      --ink: #F2ECE1;
-      --muted: #9D9587;
-      --accent: #E2875A;
-      --accent-soft: rgba(226, 135, 90, 0.16);
-      --sage: #69B18E;
-      --sage-soft: rgba(105, 177, 142, 0.15);
-      --ochre: #E2AE55;
-      --ochre-soft: rgba(226, 174, 85, 0.16);
-      --plum: #B894BD;
-      --plum-soft: rgba(184, 148, 189, 0.16);
-      --shadow: 0 1.4vh 4vh rgba(0, 0, 0, 0.35);
+      --bg: #11100F;
+      --bg-glow: radial-gradient(ellipse 78% 68% at 14% 10%, rgba(235, 116, 56, 0.17), transparent 58%),
+                 radial-gradient(ellipse 72% 76% at 88% 88%, rgba(72, 128, 186, 0.15), transparent 60%),
+                 radial-gradient(ellipse 55% 45% at 52% 48%, rgba(196, 124, 52, 0.07), transparent 65%),
+                 #11100F;
+      --surface: rgba(31, 28, 25, 0.88);
+      --surface-elevated: rgba(28, 25, 22, 0.82);
+      --hairline: rgba(255, 232, 204, 0.12);
+      --ink: #F7F1E7;
+      --muted: #ABA192;
+      --accent: #F08A5D;
+      --accent-soft: rgba(240, 138, 93, 0.19);
+      --sage: #6FC49D;
+      --sage-soft: rgba(111, 196, 157, 0.17);
+      --ochre: #F0BC62;
+      --ochre-soft: rgba(240, 188, 98, 0.18);
+      --plum: #C69ED0;
+      --plum-soft: rgba(198, 158, 208, 0.18);
+      --shadow: 0 1.8vh 4.8vh rgba(0, 0, 0, 0.48);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -54,125 +61,167 @@
       width: 100vw;
       height: 100vh;
       overflow: hidden;
-      background: var(--bg);
+      background: var(--bg-glow);
       color: var(--ink);
       font-family: var(--sans);
       transition: background 0.9s ease, color 0.9s ease;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Subtle archival paper grain */
+    /* Subtle archival grain */
     body::before {
       content: "";
       position: fixed;
       inset: 0;
       pointer-events: none;
-      opacity: 0.03;
+      opacity: 0.025;
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
       z-index: 999;
     }
 
-    /* Proportional 100vh single-screen museum layout (works identically at 960x540 TV Bro & 1920x1080 wall frame) */
+    /* Proportional 100vh Cinema Living-Room Frame */
     .frame {
       display: grid;
-      grid-template-rows: 7.5vh 1fr;
+      grid-template-rows: 6.4vh 1fr;
       height: 100vh;
       width: 100vw;
-      padding: 2.6vh 2.8vw 2.8vh;
-      gap: 2vh;
+      padding: 2.2vh 2.5vw 2.4vh;
+      gap: 1.7vh;
     }
 
     /* Masthead */
     .masthead {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--hairline);
-      padding-bottom: 1.2vh;
+      padding-bottom: 1vh;
     }
 
     .brand-group {
       display: flex;
       align-items: baseline;
-      gap: 1.6vw;
+      gap: 1.4vw;
+      min-width: 0;
     }
 
     .brand {
       font-family: var(--serif);
       font-style: italic;
-      font-size: 5.2vh;
+      font-size: 5vh;
       line-height: 1;
       letter-spacing: -0.01em;
+      background: linear-gradient(110deg, var(--ink) 55%, var(--ochre) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .date-meta {
-      font-size: 2.1vh;
+      font-size: 1.95vh;
       color: var(--muted);
       font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .ambient-cue {
+      font-size: 1.55vh;
+      color: var(--muted);
+      font-weight: 500;
+      max-width: 34vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding-left: 1.1vw;
+      border-left: 1px solid var(--hairline);
+    }
+    .ambient-cue strong {
+      color: var(--ochre);
+      font-weight: 600;
     }
 
     .clock-group {
       display: flex;
       align-items: center;
-      gap: 1.4vw;
+      gap: 1.3vw;
+      flex-shrink: 0;
     }
 
     .live-pill {
       display: inline-flex;
       align-items: center;
-      gap: 0.55vw;
-      font-size: 1.45vh;
+      gap: 0.5vw;
+      padding: 0.45vh 0.85vw;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      font-size: 1.3vh;
       color: var(--muted);
-      letter-spacing: 0.09em;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       font-weight: 700;
     }
 
     .live-dot {
-      width: 1vh;
-      height: 1vh;
+      width: 0.9vh;
+      height: 0.9vh;
       border-radius: 50%;
       background: var(--sage);
-      box-shadow: 0 0 0 0.45vh var(--sage-soft);
+      box-shadow: 0 0 0 0.4vh var(--sage-soft);
+      animation: camPulse 2.4s ease-in-out infinite;
     }
-    .live-dot.offline { background: var(--accent); box-shadow: 0 0 0 0.45vh var(--accent-soft); }
+    .live-dot.offline { background: var(--accent); box-shadow: 0 0 0 0.4vh var(--accent-soft); animation: none; }
 
     .clock {
       font-family: var(--serif);
-      font-size: 5.6vh;
+      font-size: 5.5vh;
       line-height: 1;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
     }
 
-    /* Main Asymmetric Two-Column Canvas */
+    /* Main Asymmetric Two-Column Living-Room Canvas */
     .canvas {
       display: grid;
-      grid-template-columns: 1.32fr 0.96fr;
-      gap: 2vw;
+      grid-template-columns: 1.48fr 0.88fr;
+      gap: 1.8vw;
       min-height: 0;
       height: 100%;
     }
 
     .col-left {
       display: grid;
-      grid-template-rows: 1.28fr 0.72fr 1.05fr;
-      gap: 1.8vh;
+      grid-template-rows: 1.52fr 1fr;
+      gap: 1.7vh;
       min-height: 0;
     }
 
     .col-right {
       display: grid;
-      grid-template-rows: 1.04fr 1fr;
-      gap: 1.8vh;
+      grid-template-rows: auto 1.35fr 0.78fr;
+      gap: 1.6vh;
       min-height: 0;
+    }
+
+    /* Surface visibility rules */
+    body:not(.surface-door) .door-only { display: none !important; }
+    body.surface-door .tv-only { display: none !important; }
+
+    /* Doorway (/door) overrides — crisp 15.6" threshold lens, zero video */
+    body.surface-door .canvas {
+      grid-template-columns: 1.32fr 0.96fr;
+    }
+    body.surface-door .col-left {
+      grid-template-rows: 1.32fr 0.96fr;
+    }
+    body.surface-door .col-right {
+      grid-template-rows: 1.25fr 0.72fr;
     }
 
     .card {
       background: var(--surface-elevated);
       border: 1px solid var(--hairline);
-      border-radius: 2.4vh;
-      padding: 2vh 1.9vw;
+      border-radius: 2.3vh;
+      padding: 1.9vh 1.7vw;
       box-shadow: var(--shadow);
       min-height: 0;
       overflow: hidden;
@@ -180,7 +229,7 @@
     }
 
     .eyebrow {
-      font-size: 1.35vh;
+      font-size: 1.28vh;
       font-weight: 700;
       letter-spacing: 0.12em;
       text-transform: uppercase;
@@ -188,10 +237,547 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 1vh;
+      gap: 0.8vw;
+      margin-bottom: 0.9vh;
     }
 
-    /* 1. Living RNV Line 5 Tram Card */
+    /* =====================================================================
+       MULTI-STREAM LIVE WORLD WALL (3 Simultaneous Live Moving Windows!)
+       ===================================================================== */
+    .live-wall {
+      display: grid;
+      grid-template-rows: 1.88fr 1fr;
+      gap: 1.1vh;
+      min-height: 0;
+    }
+
+    .live-sidekicks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.1vh;
+      min-height: 0;
+    }
+
+    .stream-tile {
+      position: relative;
+      border-radius: 2.2vh;
+      overflow: hidden;
+      background: radial-gradient(circle at 30% 30%, #24211D, #0E0D0C);
+      border: 1px solid rgba(255, 232, 204, 0.14);
+      box-shadow: var(--shadow);
+      min-height: 0;
+      cursor: pointer;
+    }
+
+    .stream-tile.hero-tile {
+      border-color: rgba(240, 188, 98, 0.24);
+    }
+
+    .stream-media {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .stream-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: contrast(1.05) saturate(1.12);
+    }
+
+    /* Slight overscan on YouTube official live embeds crops out corner badges & guarantees 16:9 edge-to-edge fill */
+    .stream-iframe {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 118%;
+      height: 118%;
+      transform: translate(-50%, -50%);
+      border: 0;
+      pointer-events: none;
+    }
+
+    .stream-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(12, 11, 10, 0.42) 0%,
+        rgba(12, 11, 10, 0.00) 28%,
+        rgba(12, 11, 10, 0.00) 70%,
+        rgba(12, 11, 10, 0.56) 100%
+      );
+      z-index: 2;
+    }
+
+    .stream-hud {
+      position: absolute;
+      top: 1.25vh;
+      left: 1.1vw;
+      right: 1.1vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6vw;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .stream-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45vw;
+      padding: 0.42vh 0.85vw;
+      border-radius: 999px;
+      background: rgba(14, 13, 12, 0.62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 240, 220, 0.16);
+      color: #F7F1E7;
+      font-size: 1.22vh;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 78%;
+    }
+
+    .side-tile .stream-pill {
+      font-size: 1.08vh;
+      padding: 0.34vh 0.68vw;
+    }
+
+    .stream-time-pill {
+      padding: 0.38vh 0.72vw;
+      border-radius: 999px;
+      background: rgba(14, 13, 12, 0.54);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 240, 220, 0.12);
+      color: rgba(247, 241, 231, 0.88);
+      font-size: 1.18vh;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    .side-tile .stream-time-pill {
+      font-size: 1.05vh;
+      padding: 0.3vh 0.58vw;
+    }
+
+    .cam-dot {
+      width: 0.78vh;
+      height: 0.78vh;
+      border-radius: 50%;
+      background: #61E294;
+      box-shadow: 0 0 0 0.32vh rgba(97, 226, 148, 0.28);
+      animation: camPulse 2.4s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes camPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.88); }
+    }
+
+    /* =====================================================================
+       PROMOTED CINEMA-WIDE WATCHLIST & HEIDELBERG EDITORIAL SPOTLIGHT
+       ===================================================================== */
+    .explorer-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2.3vh 2.1vw 2vh;
+      background: #181614;
+      border-color: rgba(255, 224, 184, 0.16);
+    }
+
+    body.theme-day .explorer-card {
+      background: var(--surface-elevated);
+    }
+
+    .disc-photo {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center 35%;
+      opacity: 0;
+      transition: opacity 0.85s ease, transform 16s linear;
+      transform: scale(1.0);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .disc-photo.has-img {
+      opacity: 0.66;
+      transform: scale(1.06);
+    }
+
+    /* Rich cinema gradient: deep readable ink on the left, glowing vivid artwork on the right! */
+    .disc-photo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        102deg,
+        rgba(17, 15, 13, 0.93) 0%,
+        rgba(17, 15, 13, 0.78) 46%,
+        rgba(17, 15, 13, 0.32) 78%,
+        rgba(17, 15, 13, 0.18) 100%
+      );
+    }
+
+    body.theme-day .disc-photo::after {
+      background: linear-gradient(
+        102deg,
+        rgba(248, 244, 236, 0.95) 0%,
+        rgba(248, 244, 236, 0.82) 48%,
+        rgba(248, 244, 236, 0.30) 80%,
+        rgba(248, 244, 236, 0.15) 100%
+      );
+    }
+
+    .explorer-card > :not(.disc-photo) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .disc-body {
+      max-width: 72%;
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .disc-body.fading {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .disc-top-row {
+      display: flex;
+      align-items: center;
+      gap: 0.8vw;
+      margin-bottom: 1.1vh;
+    }
+
+    .disc-eyebrow {
+      font-size: 1.28vh;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--ochre);
+    }
+
+    .disc-badge {
+      padding: 0.32vh 0.78vw;
+      border-radius: 999px;
+      font-size: 1.22vh;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--hairline);
+    }
+    .disc-badge.tone-live { background: var(--accent); color: #FFF9F2; border-color: transparent; box-shadow: 0 0 1.4vh var(--accent-soft); }
+    .disc-badge.tone-soon { background: var(--sage-soft); color: var(--sage); border-color: rgba(111, 196, 157, 0.32); }
+    .disc-badge.tone-radar { background: var(--ochre-soft); color: var(--ochre); border-color: rgba(240, 188, 98, 0.35); }
+
+    .explorer-title {
+      font-family: var(--serif);
+      font-size: 4.5vh;
+      line-height: 1.02;
+      margin-bottom: 0.85vh;
+      color: var(--ink);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    body.theme-day .explorer-title { text-shadow: none; }
+
+    .explorer-blurb {
+      font-size: 1.72vh;
+      line-height: 1.42;
+      color: rgba(247, 241, 231, 0.84);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    body.theme-day .explorer-blurb { color: var(--muted); }
+
+    .explorer-foot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1vw;
+      padding-top: 1.05vh;
+      border-top: 1px dashed rgba(255, 232, 204, 0.16);
+    }
+
+    body.theme-day .explorer-foot-row { border-top-color: var(--hairline); }
+
+    .explorer-foot {
+      font-size: 1.52vh;
+      color: var(--sage);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .explorer-foot.is-radar { color: var(--ochre); }
+
+    .disc-dots {
+      display: flex;
+      gap: 0.4vw;
+      flex-shrink: 0;
+    }
+
+    .disc-dot {
+      width: 0.72vh;
+      height: 0.72vh;
+      border-radius: 99px;
+      background: var(--muted);
+      opacity: 0.35;
+      transition: width 0.35s ease, background 0.35s ease, opacity 0.35s ease;
+    }
+
+    .disc-dot.active {
+      width: 2.2vh;
+      background: var(--accent);
+      opacity: 1;
+    }
+
+    .disc-progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--ochre));
+      opacity: 0.85;
+    }
+
+    /* =====================================================================
+       RIGHT HEARTH COLUMN: Sleeps Strip + Shared Board + Word & Sky
+       ===================================================================== */
+    .sleeps-hearth {
+      background: linear-gradient(125deg, rgba(240, 138, 93, 0.18) 0%, rgba(240, 188, 98, 0.08) 55%, var(--surface-elevated) 100%);
+      border-color: rgba(240, 168, 98, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1vw;
+      padding: 1.75vh 1.7vw;
+    }
+
+    body.theme-day .sleeps-hearth {
+      background: linear-gradient(125deg, rgba(200, 90, 50, 0.11) 0%, rgba(185, 126, 36, 0.08) 55%, var(--surface-elevated) 100%);
+    }
+
+    .sleeps-title {
+      font-family: var(--serif);
+      font-size: 3.55vh;
+      line-height: 1.02;
+    }
+
+    .sleeps-sub {
+      font-size: 1.52vh;
+      color: var(--muted);
+      margin-top: 0.3vh;
+    }
+
+    .sleeps-dots {
+      display: flex;
+      gap: 0.55vw;
+      margin-top: 0.85vh;
+      flex-wrap: wrap;
+      max-width: 22vw;
+    }
+
+    .sleep-dot {
+      width: 1.15vh;
+      height: 1.15vh;
+      border-radius: 50%;
+      background: var(--ochre);
+      box-shadow: 0 0 1.2vh rgba(240, 188, 98, 0.55);
+    }
+
+    .sleeps-num-wrap { text-align: right; flex-shrink: 0; }
+
+    .sleeps-num {
+      font-family: var(--serif);
+      font-size: 7.4vh;
+      line-height: 0.82;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 2.4vh rgba(240, 138, 93, 0.28);
+    }
+
+    .sleeps-label {
+      font-size: 1.32vh;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      margin-top: 0.35vh;
+    }
+
+    /* Shared Board */
+    .board-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .notes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25vh;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .note-item {
+      display: grid;
+      grid-template-columns: 0.42vw 1fr auto;
+      gap: 0.95vw;
+      align-items: center;
+      padding: 1.5vh 1.15vw;
+      border-radius: 1.8vh;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+    }
+
+    .note-item.fresh {
+      animation: noteGlideIn 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 0 0 2px var(--accent), 0 1.2vh 2.8vh var(--accent-soft);
+    }
+
+    @keyframes noteGlideIn {
+      0% { opacity: 0; transform: translateY(-14px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .note-bar {
+      width: 0.38vw;
+      min-width: 4px;
+      height: 100%;
+      min-height: 4.4vh;
+      border-radius: 99px;
+      background: var(--muted);
+    }
+    .cat-kita .note-bar { background: var(--accent); }
+    .cat-shopping .note-bar { background: var(--sage); }
+    .cat-plan .note-bar { background: var(--ochre); }
+    .cat-note .note-bar { background: var(--plum); }
+
+    .note-title {
+      font-size: 2.15vh;
+      font-weight: 600;
+      line-height: 1.22;
+      color: var(--ink);
+    }
+
+    .note-body {
+      font-size: 1.55vh;
+      color: var(--muted);
+      margin-top: 0.32vh;
+      line-height: 1.32;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .note-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.6vw;
+      margin-top: 0.65vh;
+      font-size: 1.28vh;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .tag-pill {
+      padding: 0.25vh 0.72vw;
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+    }
+    .cat-kita .tag-pill { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .cat-shopping .tag-pill { background: var(--sage-soft); color: var(--sage); border-color: transparent; }
+    .cat-plan .tag-pill { background: var(--ochre-soft); color: var(--ochre); border-color: transparent; }
+
+    .note-thumb {
+      width: 6.4vh;
+      height: 6.4vh;
+      border-radius: 1.1vh;
+      object-fit: cover;
+      border: 1px solid var(--hairline);
+    }
+
+    /* Word, Moon & Balcony Sky Card */
+    .spark-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .spark-mid {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9vw;
+    }
+
+    .spark-ml {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 4.1vh;
+      line-height: 0.98;
+      color: var(--accent);
+    }
+
+    .spark-pair {
+      font-size: 1.72vh;
+      font-weight: 600;
+      margin-top: 0.35vh;
+    }
+
+    .moon-glyph { width: 5.4vh; height: 5.4vh; flex-shrink: 0; }
+
+    .spark-quest {
+      font-size: 1.45vh;
+      line-height: 1.35;
+      color: var(--muted);
+      padding-top: 0.8vh;
+      border-top: 1px dashed var(--hairline);
+    }
+
+    .spark-sky-sub {
+      margin-top: 0.45vh;
+      font-size: 1.38vh;
+      color: var(--ochre);
+      font-weight: 600;
+    }
+
+    /* =====================================================================
+       DOORWAY-ONLY CARDS (/door): RNV Line 5 Tram + Dossenheim Gear
+       ===================================================================== */
     .tram-card {
       display: flex;
       flex-direction: column;
@@ -226,55 +812,13 @@
       flex-shrink: 0;
     }
 
-    .tram-big-wrap {
-      display: flex;
-      align-items: baseline;
-      gap: 0.5vw;
-      flex-shrink: 0;
-    }
-
-    .tram-big-min {
-      font-family: var(--serif);
-      font-size: 7.4vh;
-      line-height: 0.88;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
-    }
-
-    .tram-unit {
-      font-size: 2.2vh;
-      color: var(--muted);
-      font-weight: 500;
-    }
-
-    .tram-info {
-      min-width: 0;
-      padding-left: 0.4vw;
-      border-left: 1px solid var(--hairline);
-    }
-
-    .tram-dest {
-      font-size: 2.15vh;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .tram-sub {
-      font-size: 1.65vh;
-      color: var(--muted);
-      margin-top: 0.25vh;
-      white-space: nowrap;
-    }
-
-    .tram-next-list {
-      display: flex;
-      gap: 0.7vw;
-      flex-wrap: nowrap;
-      justify-content: flex-end;
-      flex-shrink: 0;
-    }
+    .tram-big-wrap { display: flex; align-items: baseline; gap: 0.5vw; flex-shrink: 0; }
+    .tram-big-min { font-family: var(--serif); font-size: 7.4vh; line-height: 0.88; font-variant-numeric: tabular-nums; }
+    .tram-unit { font-size: 2.2vh; color: var(--muted); font-weight: 500; }
+    .tram-info { min-width: 0; padding-left: 0.5vw; border-left: 1px solid var(--hairline); }
+    .tram-dest { font-size: 2.15vh; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tram-sub { font-size: 1.65vh; color: var(--muted); margin-top: 0.25vh; white-space: nowrap; }
+    .tram-next-list { display: flex; gap: 0.7vw; flex-wrap: nowrap; justify-content: flex-end; flex-shrink: 0; }
 
     .dep-chip {
       background: var(--surface);
@@ -290,57 +834,14 @@
     .dep-chip small { color: var(--muted); font-weight: 500; margin-left: 0.3vw; }
     .dep-chip.delay { border-color: rgba(200, 90, 50, 0.4); color: var(--accent); }
 
-    /* Animated Tram Track */
-    .track-wrap {
-      position: relative;
-      height: 5.4vh;
-      margin: 0.3vh 0;
-    }
-
-    .track-line {
-      position: absolute;
-      left: 0.6vw;
-      right: 1vw;
-      bottom: 1.1vh;
-      height: 0.4vh;
-      background: var(--hairline);
-      border-radius: 99px;
-    }
-
-    .track-fill {
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      background: linear-gradient(90deg, var(--sage-soft), var(--sage));
-      border-radius: 99px;
-      transition: width 1.6s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .track-stop {
-      position: absolute;
-      right: 0.4vw;
-      bottom: 0.35vh;
-      width: 1.9vh;
-      height: 1.9vh;
-      border-radius: 50%;
-      background: var(--surface-elevated);
-      border: 0.45vh solid var(--accent);
-    }
-
-    .tram-mover {
-      position: absolute;
-      bottom: 1.6vh;
-      transform: translateX(-50%);
-      transition: left 1.8s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+    .track-wrap { position: relative; height: 5.4vh; margin: 0.3vh 0; }
+    .track-line { position: absolute; left: 0.6vw; right: 1vw; bottom: 1.1vh; height: 0.4vh; background: var(--hairline); border-radius: 99px; }
+    .track-fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, var(--sage-soft), var(--sage)); border-radius: 99px; transition: width 1.6s cubic-bezier(0.22, 1, 0.36, 1); }
+    .track-stop { position: absolute; right: 0.4vw; bottom: 0.35vh; width: 1.9vh; height: 1.9vh; border-radius: 50%; background: var(--surface-elevated); border: 0.45vh solid var(--accent); }
+    .tram-mover { position: absolute; bottom: 1.6vh; transform: translateX(-50%); transition: left 1.8s cubic-bezier(0.22, 1, 0.36, 1); }
     .tram-mover svg { width: 6.8vh; height: 3.2vh; display: block; }
     .tram-mover.arriving svg { animation: gentleBob 1.2s ease-in-out infinite; }
-
-    @keyframes gentleBob {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-2.5px); }
-    }
+    @keyframes gentleBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
 
     .tram-north-row {
       display: flex;
@@ -351,16 +852,8 @@
       font-size: 1.65vh;
       color: var(--muted);
     }
+    .tram-north-times { display: flex; gap: 0.9vw; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 
-    .tram-north-times {
-      display: flex;
-      gap: 0.9vw;
-      font-weight: 600;
-      color: var(--ink);
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* 2. Weather, Living Sky Horizon & Kita Gear */
     .weather-card {
       position: relative;
       display: grid;
@@ -369,559 +862,16 @@
       gap: 1.8vw;
       overflow: hidden;
     }
-
-    .sky-backdrop {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0.72;
-      z-index: 0;
-    }
-
-    .weather-card > :not(.sky-backdrop) {
-      position: relative;
-      z-index: 1;
-    }
-
-    .sky-drift {
-      animation: skyDrift 26s ease-in-out infinite alternate;
-    }
-
-    .sky-drift-slow {
-      animation: skyDrift 38s ease-in-out infinite alternate-reverse;
-    }
-
-    .sky-twinkle {
-      animation: starTwinkle 4.5s ease-in-out infinite;
-    }
-
-    @keyframes skyDrift {
-      0% { transform: translateX(-14px); }
-      100% { transform: translateX(18px); }
-    }
-
-    @keyframes starTwinkle {
-      0%, 100% { opacity: 0.25; }
-      50% { opacity: 0.9; }
-    }
-
-    .weather-left {
-      display: flex;
-      align-items: center;
-      gap: 1.1vw;
-      padding-right: 1.6vw;
-      border-right: 1px solid var(--hairline);
-    }
-
+    .sky-backdrop { position: absolute; inset: 0; pointer-events: none; opacity: 0.72; z-index: 0; }
+    .weather-card > :not(.sky-backdrop) { position: relative; z-index: 1; }
+    .weather-left { display: flex; align-items: center; gap: 1.1vw; padding-right: 1.6vw; border-right: 1px solid var(--hairline); }
     .weather-glyph { width: 5.4vh; height: 5.4vh; flex-shrink: 0; }
-
-    .weather-temp {
-      font-family: var(--serif);
-      font-size: 6.1vh;
-      line-height: 0.88;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .weather-meta {
-      font-size: 1.48vh;
-      color: var(--muted);
-      margin-top: 0.35vh;
-      white-space: nowrap;
-    }
-
-    .gear-headline {
-      font-family: var(--serif);
-      font-size: 2.95vh;
-      line-height: 1.06;
-      margin-bottom: 0.75vh;
-    }
-
-    .gear-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.55vw;
-    }
-
-    .gear-pill {
-      padding: 0.45vh 0.9vw;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      font-size: 1.45vh;
-      font-weight: 600;
-      color: var(--ink);
-    }
-
-    .balcony-sky-line {
-      margin-top: 0.8vh;
-      font-size: 1.42vh;
-      color: var(--ochre);
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 0.45vw;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* 3. Bottom Duo: Live Discovery Carousel + Word & Moon */
-    .duo {
-      display: grid;
-      grid-template-columns: 1.24fr 0.82fr;
-      gap: 1.5vw;
-      min-height: 0;
-    }
-
-    .explorer-card, .spark-card {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-    }
-
-    .disc-body {
-      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .disc-body.fading {
-      opacity: 0;
-      transform: translateY(4px);
-    }
-
-    .disc-badge {
-      padding: 0.25vh 0.65vw;
-      border-radius: 999px;
-      font-size: 1.2vh;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      background: var(--surface);
-      color: var(--ink);
-      border: 1px solid var(--hairline);
-    }
-
-    .disc-badge.tone-live {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: transparent;
-    }
-
-    .disc-badge.tone-soon {
-      background: var(--sage-soft);
-      color: var(--sage);
-      border-color: transparent;
-    }
-
-    .disc-badge.tone-radar {
-      background: var(--ochre-soft);
-      color: var(--ochre);
-      border-color: transparent;
-    }
-
-    .explorer-title {
-      font-family: var(--serif);
-      font-size: 3.1vh;
-      line-height: 1.06;
-      margin-bottom: 0.55vh;
-    }
-
-    .explorer-blurb {
-      font-size: 1.55vh;
-      line-height: 1.38;
-      color: var(--muted);
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .explorer-foot-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.8vw;
-      padding-top: 0.75vh;
-      border-top: 1px dashed var(--hairline);
-    }
-
-    .explorer-foot {
-      font-size: 1.42vh;
-      color: var(--sage);
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .explorer-foot.is-radar {
-      color: var(--ochre);
-    }
-
-    .disc-dots {
-      display: flex;
-      gap: 0.35vw;
-      flex-shrink: 0;
-    }
-
-    .disc-dot {
-      width: 0.65vh;
-      height: 0.65vh;
-      border-radius: 99px;
-      background: var(--muted);
-      opacity: 0.32;
-      transition: width 0.35s ease, background 0.35s ease, opacity 0.35s ease;
-    }
-
-    .disc-dot.active {
-      width: 1.8vh;
-      background: var(--accent);
-      opacity: 1;
-    }
-
-    .disc-progress {
-      position: absolute;
-      left: 0;
-      bottom: 0;
-      height: 2px;
-      width: 0%;
-      background: linear-gradient(90deg, var(--sage), var(--ochre));
-      opacity: 0.65;
-    }
-
-    .spark-mid {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.8vw;
-    }
-
-    .spark-ml {
-      font-family: var(--serif);
-      font-style: italic;
-      font-size: 3.8vh;
-      line-height: 1;
-      color: var(--accent);
-    }
-
-    .spark-pair {
-      font-size: 1.65vh;
-      font-weight: 600;
-      margin-top: 0.35vh;
-    }
-
-    .moon-glyph { width: 5vh; height: 5vh; flex-shrink: 0; }
-
-    .spark-quest {
-      font-size: 1.42vh;
-      line-height: 1.35;
-      color: var(--muted);
-      padding-top: 0.75vh;
-      border-top: 1px dashed var(--hairline);
-    }
-
-    .spark-sky-sub {
-      margin-top: 0.45vh;
-      font-size: 1.32vh;
-      color: var(--sage);
-      font-weight: 600;
-    }
-
-    /* Right Column: How Many Sleeps + Shared Family Board */
-    .sleeps-card {
-      background: linear-gradient(135deg, var(--surface-elevated), var(--surface));
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1.2vw;
-    }
-
-    .sleeps-title {
-      font-family: var(--serif);
-      font-size: 3.7vh;
-      line-height: 1.04;
-    }
-
-    .sleeps-sub {
-      font-size: 1.65vh;
-      color: var(--muted);
-      margin-top: 0.35vh;
-    }
-
-    .sleeps-dots {
-      display: flex;
-      gap: 0.6vw;
-      margin-top: 1.1vh;
-      flex-wrap: wrap;
-      max-width: 24vw;
-    }
-
-    .sleep-dot {
-      width: 1.25vh;
-      height: 1.25vh;
-      border-radius: 50%;
-      background: var(--ochre);
-      box-shadow: 0 0 1vh var(--ochre-soft);
-    }
-
-    .sleeps-num-wrap { text-align: right; flex-shrink: 0; }
-
-    .sleeps-num {
-      font-family: var(--serif);
-      font-size: 8.2vh;
-      line-height: 0.85;
-      color: var(--accent);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .sleeps-label {
-      font-size: 1.45vh;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      margin-top: 0.3vh;
-    }
-
-    /* Shared Board */
-    .board-card {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .notes-list {
-      display: flex;
-      flex-direction: column;
-      gap: 1.2vh;
-      overflow: hidden;
-      flex: 1;
-    }
-
-    .note-item {
-      display: grid;
-      grid-template-columns: 0.45vw 1fr auto;
-      gap: 1vw;
-      align-items: center;
-      padding: 1.45vh 1.2vw;
-      border-radius: 1.8vh;
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-    }
-
-    .note-item.fresh {
-      animation: noteGlideIn 0.75s cubic-bezier(0.16, 1, 0.3, 1);
-      box-shadow: 0 0 0 2px var(--accent), 0 1.2vh 2.8vh var(--accent-soft);
-    }
-
-    @keyframes noteGlideIn {
-      0% { opacity: 0; transform: translateY(-14px) scale(0.97); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .note-bar {
-      width: 0.4vw;
-      min-width: 4px;
-      height: 100%;
-      min-height: 4vh;
-      border-radius: 99px;
-      background: var(--muted);
-    }
-    .cat-kita .note-bar { background: var(--accent); }
-    .cat-shopping .note-bar { background: var(--sage); }
-    .cat-plan .note-bar { background: var(--ochre); }
-    .cat-note .note-bar { background: var(--plum); }
-
-    .note-title {
-      font-size: 2.05vh;
-      font-weight: 600;
-      line-height: 1.25;
-      color: var(--ink);
-    }
-
-    .note-body {
-      font-size: 1.55vh;
-      color: var(--muted);
-      margin-top: 0.3vh;
-      line-height: 1.32;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .note-meta {
-      display: flex;
-      align-items: center;
-      gap: 0.6vw;
-      margin-top: 0.6vh;
-      font-size: 1.25vh;
-      font-weight: 700;
-      color: var(--muted);
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-    }
-
-    .tag-pill {
-      padding: 0.25vh 0.75vw;
-      border-radius: 999px;
-      background: var(--surface-elevated);
-      border: 1px solid var(--hairline);
-      color: var(--ink);
-    }
-    .cat-kita .tag-pill { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
-    .cat-shopping .tag-pill { background: var(--sage-soft); color: var(--sage); border-color: transparent; }
-    .cat-plan .tag-pill { background: var(--ochre-soft); color: var(--ochre); border-color: transparent; }
-
-    .note-thumb {
-      width: 6.4vh;
-      height: 6.4vh;
-      border-radius: 1.1vh;
-      object-fit: cover;
-      border: 1px solid var(--hairline);
-    }
-
-    /* Discovery Event Photo Backdrop */
-    .disc-photo {
-      position: absolute;
-      inset: 0;
-      background-size: cover;
-      background-position: center;
-      opacity: 0;
-      transition: opacity 0.8s ease;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .disc-photo.has-img { opacity: 0.24; }
-
-    .disc-photo::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(20, 18, 15, 0.35) 0%, var(--surface-elevated) 92%);
-    }
-
-    .explorer-card > :not(.disc-photo) {
-      position: relative;
-      z-index: 1;
-    }
-
-    /* Cinematic Live Visual Window (Heidelberg Altstadt 720p Live Video + Sleeps Glass Overlay) */
-    .live-window-card {
-      position: relative;
-      padding: 0;
-      overflow: hidden;
-      background: #14120F;
-      border: 1px solid var(--hairline);
-    }
-
-    .live-video {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      filter: contrast(1.04) saturate(1.06);
-    }
-
-    .live-vignette {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        180deg,
-        rgba(15, 13, 11, 0.42) 0%,
-        rgba(15, 13, 11, 0.04) 36%,
-        rgba(15, 13, 11, 0.16) 56%,
-        rgba(15, 13, 11, 0.86) 100%
-      );
-      pointer-events: none;
-    }
-
-    .cam-top-bar {
-      position: absolute;
-      top: 1.5vh;
-      left: 1.4vw;
-      right: 1.4vw;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      z-index: 2;
-      pointer-events: none;
-    }
-
-    .cam-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5vw;
-      padding: 0.45vh 0.9vw;
-      border-radius: 999px;
-      background: rgba(18, 16, 14, 0.58);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #F4EFE6;
-      font-size: 1.25vh;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
-
-    .cam-dot {
-      width: 0.85vh;
-      height: 0.85vh;
-      border-radius: 50%;
-      background: #5FD18A;
-      box-shadow: 0 0 0 0.35vh rgba(95, 209, 138, 0.25);
-      animation: camPulse 2.4s ease-in-out infinite;
-    }
-
-    @keyframes camPulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.65; transform: scale(0.9); }
-    }
-
-    .cam-sleeps-overlay {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: 1.6vh 1.6vw 1.5vh;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 1vw;
-      z-index: 2;
-      color: #F5F0E7;
-    }
-
-    .cam-sleeps-overlay .eyebrow {
-      color: rgba(245, 240, 231, 0.72);
-      margin-bottom: 0.2vh;
-    }
-
-    .cam-sleeps-overlay .sleeps-title {
-      color: #FAF6EE;
-      font-size: 3.3vh;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
-    }
-
-    .cam-sleeps-overlay .sleeps-sub {
-      color: rgba(245, 240, 231, 0.8);
-      font-size: 1.5vh;
-    }
-
-    .cam-sleeps-overlay .sleeps-dots { margin-top: 0.7vh; }
-
-    .cam-sleeps-overlay .sleeps-num {
-      font-size: 7.4vh;
-      color: #F28B63;
-      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
-    }
-
-    .cam-sleeps-overlay .sleeps-label {
-      color: rgba(245, 240, 231, 0.82);
-    }
+    .weather-temp { font-family: var(--serif); font-size: 6.1vh; line-height: 0.88; font-variant-numeric: tabular-nums; }
+    .weather-meta { font-size: 1.48vh; color: var(--muted); margin-top: 0.35vh; white-space: nowrap; }
+    .gear-headline { font-family: var(--serif); font-size: 2.95vh; line-height: 1.06; margin-bottom: 0.75vh; }
+    .gear-pills { display: flex; flex-wrap: wrap; gap: 0.55vw; }
+    .gear-pill { padding: 0.45vh 0.9vw; border-radius: 999px; background: var(--surface); border: 1px solid var(--hairline); font-size: 1.45vh; font-weight: 600; color: var(--ink); }
+    .balcony-sky-line { margin-top: 0.8vh; font-size: 1.42vh; color: var(--ochre); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .mobile-app-link {
       display: none;
@@ -944,11 +894,11 @@
       transform: translateX(-50%) translateY(90px);
       background: var(--ink);
       color: var(--bg);
-      padding: 1.4vh 2.4vw;
+      padding: 1.35vh 2.2vw;
       border-radius: 999px;
-      font-size: 2vh;
+      font-size: 1.9vh;
       font-weight: 600;
-      box-shadow: 0 2vh 4vh rgba(0, 0, 0, 0.28);
+      box-shadow: 0 2vh 4vh rgba(0, 0, 0, 0.32);
       opacity: 0;
       transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
       z-index: 1000;
@@ -956,94 +906,47 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Portrait Phone Responsive Mode (clean scrollable view + 1-tap jump to /app) */
+    /* Portrait Phone Responsive Mode */
     @media (max-width: 820px) {
       html, body { height: auto; overflow-y: auto; overflow-x: hidden; }
-      .frame { height: auto; min-height: 100vh; padding: 14px; gap: 14px; }
+      .frame { height: auto; min-height: 100vh; padding: 14px; gap: 14px; grid-template-rows: auto 1fr; }
       .masthead { flex-wrap: wrap; gap: 8px; padding-bottom: 10px; }
       .brand { font-size: 28px; }
       .date-meta { font-size: 13px; }
+      .ambient-cue { display: none; }
       .clock { font-size: 28px; }
-      .live-pill { font-size: 11px; }
+      .live-pill { font-size: 11px; padding: 4px 10px; }
       .mobile-app-link { display: inline-flex; }
       .canvas { grid-template-columns: 1fr; height: auto; gap: 14px; }
       .col-left, .col-right { display: flex; flex-direction: column; gap: 14px; }
-      .col-right { order: -1; }
-      .card { border-radius: 18px; padding: 16px; overflow: visible; }
-      .live-window-card { height: 220px; padding: 0; overflow: hidden; }
-      .cam-pill { font-size: 10.5px; padding: 4px 10px; gap: 6px; }
-      .cam-dot { width: 7px; height: 7px; }
-      .cam-sleeps-overlay { padding: 12px 14px; }
-      .cam-sleeps-overlay .sleeps-title { font-size: 22px; }
-      .cam-sleeps-overlay .sleeps-sub { font-size: 12.5px; }
-      .cam-sleeps-overlay .sleeps-num { font-size: 42px; }
-      .cam-sleeps-overlay .sleeps-label { font-size: 10px; }
-      .eyebrow { font-size: 11px; margin-bottom: 8px; }
-      .tram-hero { flex-direction: column; align-items: flex-start; gap: 10px; }
-      .line-badge { width: 34px; height: 34px; font-size: 18px; border-radius: 9px; }
-      .tram-big-min { font-size: 40px; }
-      .tram-unit { font-size: 14px; }
-      .tram-dest { font-size: 16px; }
-      .tram-sub { font-size: 12.5px; }
-      .dep-chip { font-size: 12px; padding: 5px 10px; }
-      .tram-north-row { flex-direction: column; align-items: flex-start; gap: 4px; font-size: 12.5px; }
-      .weather-card { grid-template-columns: 1fr; gap: 12px; overflow: hidden; }
-      .weather-left { border-right: none; border-bottom: 1px solid var(--hairline); padding-right: 0; padding-bottom: 10px; }
-      .weather-glyph { width: 38px; height: 38px; }
-      .weather-temp { font-size: 42px; }
-      .weather-meta { font-size: 13px; white-space: normal; }
-      .gear-headline { font-size: 21px; }
-      .gear-pill { font-size: 12.5px; padding: 4px 10px; }
-      .balcony-sky-line { font-size: 12.5px; white-space: normal; }
-      .duo { grid-template-columns: 1fr; gap: 14px; }
-      .explorer-card { overflow: hidden; min-height: 175px; }
-      .explorer-title { font-size: 22px; }
+      .live-wall { display: flex; flex-direction: column; gap: 10px; }
+      .hero-tile { height: 220px; }
+      .side-tile { height: 120px; }
+      .stream-pill { font-size: 10.5px; padding: 4px 9px; }
+      .stream-time-pill { font-size: 10px; padding: 3px 7px; }
+      .card { border-radius: 18px; padding: 16px; }
+      .explorer-card { min-height: 200px; }
+      .disc-body { max-width: 100%; }
+      .explorer-title { font-size: 26px; }
       .explorer-blurb { font-size: 13.5px; }
-      .explorer-foot { font-size: 12px; white-space: normal; }
-      .disc-badge { font-size: 10.5px; padding: 3px 8px; }
-      .spark-ml { font-size: 28px; }
-      .spark-pair { font-size: 14px; }
-      .moon-glyph { width: 38px; height: 38px; }
-      .spark-quest { font-size: 13px; }
-      .spark-sky-sub { font-size: 12px; }
+      .explorer-foot { font-size: 12px; }
+      .sleeps-title { font-size: 24px; }
+      .sleeps-sub { font-size: 13px; }
+      .sleeps-num { font-size: 46px; }
       .note-title { font-size: 15px; }
       .note-body { font-size: 13px; }
       .note-meta { font-size: 11px; }
       .note-item { padding: 12px; gap: 10px; grid-template-columns: 4px 1fr auto; }
-      .ambient-cue { display: none; }
-    }
-
-    /* Subtle Editorial Phase & Spatial Whisper (Wohnung 4) */
-    .ambient-cue {
-      font-size: 1.5vh;
-      color: var(--muted);
-      font-weight: 500;
-      max-width: 34vw;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      padding-left: 1vw;
-      border-left: 1px solid var(--hairline);
-    }
-
-    /* Front-Door 15.6" Threshold Lens (/door) — zero video overhead, glanceable while tying shoes */
-    body.surface-door .live-window-card,
-    body.surface-door .explorer-card {
-      display: none;
-    }
-    body.surface-door .col-left {
-      grid-template-rows: 1.35fr 0.95fr 0.85fr;
-    }
-    body.surface-door .duo {
-      grid-template-columns: 1fr;
-    }
-    body.surface-door .col-right {
-      grid-template-rows: 1fr;
+      .spark-ml { font-size: 30px; }
+      .spark-pair { font-size: 14px; }
+      .moon-glyph { width: 40px; height: 40px; }
+      .spark-quest { font-size: 13px; }
+      .spark-sky-sub { font-size: 12px; }
     }
   </style>
   <script src="/static/hls.light.min.js" defer></script>
 </head>
-<body class="theme-day">
+<body class="theme-twilight surface-tv">
   <div class="frame">
     <header class="masthead">
       <div class="brand-group">
@@ -1055,22 +958,71 @@
         <a class="mobile-app-link" href="/app">📱 Phone App</a>
         <div class="live-pill">
           <span class="live-dot" id="liveDot"></span>
-          <span id="liveText">Live</span>
+          <span id="liveText">Live · 3 Windows</span>
         </div>
         <div class="clock" id="clockText">--:--</div>
       </div>
     </header>
 
     <main class="canvas">
-      <!-- Left Column: Live Tram, Weather/Kita Gear, Weekend Explorer + Word & Moon -->
+      <!-- LEFT STAGE -->
       <section class="col-left">
-        <!-- RNV Line 5 Living Tram -->
-        <article class="card tram-card">
+        <!-- TV-ONLY: Multi-Stream Live World Wall (1 Hero + 2 Simultaneous Sidekicks) -->
+        <div class="live-wall tv-only" aria-label="Live global grounding windows">
+          <article class="stream-tile hero-tile" id="liveSlot0" onclick="cycleHeroFromTile(0)">
+            <div class="stream-media" id="liveMedia0"></div>
+            <div class="stream-vignette"></div>
+            <div class="stream-hud">
+              <div class="stream-pill"><span class="cam-dot"></span><span id="liveTitle0">Live · Connecting…</span></div>
+              <div class="stream-time-pill" id="liveTime0"></div>
+            </div>
+          </article>
+
+          <div class="live-sidekicks">
+            <article class="stream-tile side-tile" id="liveSlot1" onclick="promoteSidekick(1)">
+              <div class="stream-media" id="liveMedia1"></div>
+              <div class="stream-vignette"></div>
+              <div class="stream-hud">
+                <div class="stream-pill"><span class="cam-dot"></span><span id="liveTitle1">Live…</span></div>
+                <div class="stream-time-pill" id="liveTime1"></div>
+              </div>
+            </article>
+
+            <article class="stream-tile side-tile" id="liveSlot2" onclick="promoteSidekick(2)">
+              <div class="stream-media" id="liveMedia2"></div>
+              <div class="stream-vignette"></div>
+              <div class="stream-hud">
+                <div class="stream-pill"><span class="cam-dot"></span><span id="liveTitle2">Live…</span></div>
+                <div class="stream-time-pill" id="liveTime2"></div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- TV-ONLY: Promoted Cinema-Wide Watchlist & Heidelberg Spotlight -->
+        <article class="card explorer-card tv-only">
+          <div class="disc-photo" id="discPhoto" aria-hidden="true"></div>
+          <div class="disc-body" id="discBody">
+            <div class="disc-top-row">
+              <span class="disc-eyebrow" id="explorerEyebrow">WATCHLIST RADAR</span>
+              <span class="disc-badge" id="explorerFit">LOCAL PICK</span>
+            </div>
+            <div class="explorer-title" id="explorerTitle">Loading…</div>
+            <div class="explorer-blurb" id="explorerBlurb"></div>
+          </div>
+          <div class="explorer-foot-row">
+            <div class="explorer-foot" id="explorerFoot"></div>
+            <div class="disc-dots" id="discDots"></div>
+          </div>
+          <div class="disc-progress" id="discProgress"></div>
+        </article>
+
+        <!-- DOOR-ONLY (/door): RNV Line 5 Living Tram -->
+        <article class="card tram-card door-only">
           <div class="eyebrow">
             <span>Dossenheim, Nord · RNV Line 5</span>
             <span id="tramUpdated">Real-time</span>
           </div>
-
           <div class="tram-hero">
             <div class="tram-primary">
               <div class="line-badge">5</div>
@@ -1085,11 +1037,8 @@
             </div>
             <div class="tram-next-list" id="tramNextList"></div>
           </div>
-
           <div class="track-wrap" aria-label="Animated tram approaching Dossenheim Nord">
-            <div class="track-line">
-              <div class="track-fill" id="trackFill" style="width: 35%;"></div>
-            </div>
+            <div class="track-line"><div class="track-fill" id="trackFill" style="width: 35%;"></div></div>
             <div class="track-stop" title="Dossenheim, Nord"></div>
             <div class="tram-mover" id="tramMover" style="left: 35%;">
               <svg viewBox="0 0 64 30" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1104,15 +1053,14 @@
               </svg>
             </div>
           </div>
-
           <div class="tram-north-row">
             <span>Northbound → Schriesheim / Weinheim</span>
             <div class="tram-north-times" id="tramNorthTimes">--</div>
           </div>
         </article>
 
-        <!-- Dossenheim Weather, Living Horizon & Kita Gear -->
-        <article class="card weather-card">
+        <!-- DOOR-ONLY (/door): Dossenheim Weather & Doorway Gear -->
+        <article class="card weather-card door-only">
           <div class="sky-backdrop" id="skyBackdrop" aria-hidden="true"></div>
           <div class="weather-left">
             <div class="weather-glyph" id="weatherGlyph"></div>
@@ -1131,79 +1079,52 @@
             <div class="balcony-sky-line" id="balconySkyLine"></div>
           </div>
         </article>
-
-        <!-- Bottom Duo: Live Discovery & Horizon Carousel + Word, Moon & Sky -->
-        <div class="duo">
-          <article class="card explorer-card">
-            <div class="disc-photo" id="discPhoto" aria-hidden="true"></div>
-            <div class="disc-body" id="discBody">
-              <div class="eyebrow">
-                <span id="explorerEyebrow">Heidelberg Live</span>
-                <span class="disc-badge" id="explorerFit">Local Pick</span>
-              </div>
-              <div class="explorer-title" id="explorerTitle">Loading…</div>
-              <div class="explorer-blurb" id="explorerBlurb"></div>
-            </div>
-            <div class="explorer-foot-row">
-              <div class="explorer-foot" id="explorerFoot"></div>
-              <div class="disc-dots" id="discDots"></div>
-            </div>
-            <div class="disc-progress" id="discProgress"></div>
-          </article>
-
-          <article class="card spark-card">
-            <div>
-              <div class="eyebrow">
-                <span>Word &amp; Sky</span>
-                <span id="moonLabel">Moon</span>
-              </div>
-              <div class="spark-mid">
-                <div>
-                  <div class="spark-ml" id="sparkMl">Vandi</div>
-                  <div class="spark-pair" id="sparkPair">Straßenbahn · Tram</div>
-                </div>
-                <div class="moon-glyph" id="moonGlyph"></div>
-              </div>
-            </div>
-            <div class="spark-quest">
-              <div id="sparkQuest"></div>
-              <div class="spark-sky-sub" id="sparkSkySub"></div>
-            </div>
-          </article>
-        </div>
       </section>
 
-      <!-- Right Column: Live Heidelberg Window (+ Sleeps) & Shared Family Board -->
+      <!-- RIGHT HEARTH COLUMN -->
       <section class="col-right">
-        <article class="card live-window-card" aria-label="Live Heidelberg Altstadt camera">
-          <video class="live-video" id="liveCamVideo" autoplay muted playsinline loop poster="/api/livecam/heidelberg/poster.jpg"></video>
-          <div class="live-vignette"></div>
-          <div class="cam-top-bar">
-            <div class="cam-pill">
-              <span class="cam-dot"></span>
-              <span id="camLabel">Live · Heidelberg Altstadt</span>
-            </div>
+        <!-- TV-ONLY: Dedicated Glowing "How Many Sleeps?" Hearth Strip -->
+        <article class="card sleeps-hearth tv-only">
+          <div>
+            <div class="eyebrow" style="margin-bottom:0.35vh;"><span>How Many Sleeps?</span></div>
+            <div class="sleeps-title" id="sleepsTitle">Nikolaus Morning</div>
+            <div class="sleeps-sub" id="sleepsSub">Polish boots by the door</div>
+            <div class="sleeps-dots" id="sleepsDots"></div>
           </div>
-          <div class="cam-sleeps-overlay">
-            <div>
-              <div class="eyebrow"><span>How Many Sleeps?</span></div>
-              <div class="sleeps-title" id="sleepsTitle">Nikolaus Morning</div>
-              <div class="sleeps-sub" id="sleepsSub">Polish boots by the door</div>
-              <div class="sleeps-dots" id="sleepsDots"></div>
-            </div>
-            <div class="sleeps-num-wrap">
-              <div class="sleeps-num" id="sleepsNum">2</div>
-              <div class="sleeps-label" id="sleepsLabel">sleeps</div>
-            </div>
+          <div class="sleeps-num-wrap">
+            <div class="sleeps-num" id="sleepsNum">2</div>
+            <div class="sleeps-label" id="sleepsLabel">sleeps</div>
           </div>
         </article>
 
+        <!-- Shared Board (Both /frame and /door) -->
         <article class="card board-card">
           <div class="eyebrow">
-            <span>At the Door · Shared Board</span>
+            <span id="boardTitle">Our Week · Shared Board</span>
             <span id="notesCount">0 active</span>
           </div>
           <div class="notes-list" id="notesList"></div>
+        </article>
+
+        <!-- Word, Moon & Balcony Sky Card (Both /frame and /door) -->
+        <article class="card spark-card">
+          <div>
+            <div class="eyebrow">
+              <span>Word &amp; Sky</span>
+              <span id="moonLabel">Moon</span>
+            </div>
+            <div class="spark-mid">
+              <div>
+                <div class="spark-ml" id="sparkMl">Vandi</div>
+                <div class="spark-pair" id="sparkPair">Straßenbahn · Tram</div>
+              </div>
+              <div class="moon-glyph" id="moonGlyph"></div>
+            </div>
+          </div>
+          <div class="spark-quest">
+            <div id="sparkQuest"></div>
+            <div class="spark-sky-sub" id="sparkSkySub"></div>
+          </div>
         </article>
       </section>
     </main>
@@ -1215,8 +1136,13 @@
     const CAT_LABELS = { kita: "Kita", shopping: "Market", plan: "Plan", note: "Note" };
     const isDoorSurface = location.pathname === "/door" || new URLSearchParams(location.search).get("surface") === "door";
     if (isDoorSurface) {
+      document.body.classList.remove("surface-tv");
       document.body.classList.add("surface-door");
       document.title = "Habernthal · Doorway";
+      const bt = document.getElementById("boardTitle");
+      if (bt) bt.textContent = "At the Door · Shared Board";
+      const lt = document.getElementById("liveText");
+      if (lt) lt.textContent = "Doorway";
     }
 
     function weatherSvg(glyph) {
@@ -1257,10 +1183,9 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 4200);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 4000);
     }
 
-    // Always render exact Dossenheim (Europe/Berlin) time regardless of TV timezone
     function updateBerlinClock() {
       try {
         const now = new Date();
@@ -1274,6 +1199,160 @@
     setInterval(updateBerlinClock, 10000);
     updateBerlinClock();
 
+    // =====================================================================
+    // MULTI-STREAM LIVE WORLD WALL ENGINE (3 Simultaneous Live Windows)
+    // =====================================================================
+    const hlsPlayers = [null, null, null];
+    const slotSignatures = ["", "", ""];
+    let currentLiveActive = [];
+
+    function destroySlot(idx) {
+      if (hlsPlayers[idx]) {
+        try { hlsPlayers[idx].destroy(); } catch (e) {}
+        hlsPlayers[idx] = null;
+      }
+      const media = document.getElementById(`liveMedia${idx}`);
+      if (media) media.innerHTML = "";
+    }
+
+    function mountStreamSlot(idx, ch) {
+      if (isDoorSurface || !ch) return;
+      const titleEl = document.getElementById(`liveTitle${idx}`);
+      const timeEl = document.getElementById(`liveTime${idx}`);
+      if (titleEl) titleEl.textContent = idx === 0 ? `Live · ${ch.title}` : ch.title;
+      if (timeEl) {
+        let localClock = ch.local_time || "";
+        try {
+          if (ch.tz) {
+            localClock = new Date().toLocaleTimeString("en-GB", {
+              hour: "2-digit",
+              minute: "2-digit",
+              timeZone: ch.tz,
+            });
+          }
+        } catch (e) {}
+        timeEl.textContent = localClock ? `${localClock}` : "";
+      }
+
+      const sig = `${ch.id}:${ch.kind}:${ch.youtube_id || ch.stream_url || ""}`;
+      if (slotSignatures[idx] === sig) return;
+      slotSignatures[idx] = sig;
+      destroySlot(idx);
+
+      const media = document.getElementById(`liveMedia${idx}`);
+      if (!media) return;
+
+      if (ch.kind === "youtube" && ch.embed_url) {
+        const iframe = document.createElement("iframe");
+        iframe.className = "stream-iframe";
+        iframe.src = ch.embed_url;
+        iframe.title = ch.title;
+        iframe.allow = "autoplay; encrypted-media; picture-in-picture";
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+        iframe.setAttribute("allowfullscreen", "false");
+        media.appendChild(iframe);
+        return;
+      }
+
+      if (ch.kind === "hls" && ch.stream_url) {
+        const video = document.createElement("video");
+        video.className = "stream-video";
+        video.autoplay = true;
+        video.muted = true;
+        video.playsInline = true;
+        video.loop = true;
+        if (ch.poster_url) video.poster = `${ch.poster_url}?t=${Date.now()}`;
+        media.appendChild(video);
+
+        const startHls = () => {
+          if (window.Hls && window.Hls.isSupported()) {
+            const p = new window.Hls({
+              lowLatencyMode: false,
+              liveSyncDurationCount: 3,
+              liveMaxLatencyDurationCount: 7,
+              maxBufferLength: 10,
+              backBufferLength: 6,
+              enableWorker: true,
+            });
+            hlsPlayers[idx] = p;
+            p.loadSource(ch.stream_url);
+            p.attachMedia(video);
+            p.on(window.Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+            p.on(window.Hls.Events.ERROR, (_, data) => {
+              if (!data || !data.fatal) return;
+              if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
+                setTimeout(() => { if (hlsPlayers[idx] === p) p.startLoad(); }, 3500);
+              } else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) {
+                p.recoverMediaError();
+              } else {
+                setTimeout(() => {
+                  if (slotSignatures[idx] === sig) {
+                    slotSignatures[idx] = "";
+                    mountStreamSlot(idx, ch);
+                  }
+                }, 15000);
+              }
+            });
+          } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+            video.src = ch.stream_url;
+            video.play().catch(() => {});
+          }
+        };
+
+        if (window.Hls) {
+          startHls();
+        } else {
+          window.addEventListener("load", startHls, { once: true });
+        }
+      }
+    }
+
+    async function promoteSidekick(slotIdx) {
+      const ch = currentLiveActive[slotIdx];
+      if (!ch) return;
+      try {
+        await fetch("/api/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ live_channel: ch.id }),
+        });
+      } catch (e) {}
+    }
+
+    function cycleHeroFromTile() {
+      // Optional click on hero advances spotlight slide for quick browsing
+      if (discoveryDeck.length > 1) {
+        discIndex = (discIndex + 1) % discoveryDeck.length;
+        renderDiscoverySlide(true);
+        startDiscoveryTimer();
+      }
+    }
+
+    // Periodic HLS stall nudge + local world-clock tick
+    if (!isDoorSurface) {
+      setInterval(() => {
+        for (let i = 0; i < 3; i++) {
+          const ch = currentLiveActive[i];
+          if (ch && ch.tz) {
+            const timeEl = document.getElementById(`liveTime${i}`);
+            if (timeEl) {
+              try {
+                timeEl.textContent = new Date().toLocaleTimeString("en-GB", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  timeZone: ch.tz,
+                });
+              } catch (e) {}
+            }
+          }
+          const vid = document.querySelector(`#liveMedia${i} video`);
+          if (vid && (vid.paused || vid.readyState < 2)) {
+            vid.play().catch(() => {});
+          }
+        }
+      }, 30000);
+    }
+
     function render(state, highlightId = null) {
       if (!state) return;
 
@@ -1282,64 +1361,79 @@
 
       document.getElementById("familyName").textContent = state.family_name || "Habernthal";
       document.getElementById("dateMeta").textContent = `${state.now.weekday}, ${state.now.date_label} · Dossenheim`;
-      const cueEl = document.getElementById("ambientCue");
-      if (cueEl) {
-        const cueText = state.editorial?.ambient_cue || "";
-        cueEl.textContent = cueText;
-        cueEl.style.display = cueText ? "" : "none";
-      }
       if (state.now?.time) document.getElementById("clockText").textContent = state.now.time;
 
-      // Trams
-      const south = state.trams?.southbound || [];
-      const north = state.trams?.northbound || [];
-      document.getElementById("tramUpdated").textContent = state.trams?.ok ? `Live · ${state.trams.updated_at.slice(0,5)}` : "Reconnecting…";
-
-      if (south.length > 0) {
-        const first = south[0];
-        document.getElementById("tramMin").textContent = first.minutes === 0 ? "Now" : first.minutes;
-        document.getElementById("tramUnit").textContent = first.minutes === 0 ? "" : "min";
-        document.getElementById("tramDest").textContent = `→ ${first.destination}`;
-        const delayTxt = first.delay_min > 1 ? ` · +${first.delay_min}m` : " · On time";
-        document.getElementById("tramSub").textContent = `Departs ${first.clock}${delayTxt}`;
-
-        const pct = Math.max(8, Math.min(93, Math.round(first.progress * 100)));
-        document.getElementById("trackFill").style.width = `${pct}%`;
-        const mover = document.getElementById("tramMover");
-        mover.style.left = `${pct}%`;
-        mover.classList.toggle("arriving", first.minutes <= 3);
-
-        document.getElementById("tramNextList").innerHTML = south.slice(1, 3).map(t => `
-          <span class="dep-chip ${t.delay_min > 2 ? 'delay' : ''}">
-            ${t.minutes} min <small>${t.clock}</small>
-          </span>
-        `).join("");
-      } else {
-        document.getElementById("tramMin").textContent = "—";
-        document.getElementById("tramDest").textContent = "→ Heidelberg";
-        document.getElementById("tramSub").textContent = "No departures right now";
-        document.getElementById("tramNextList").innerHTML = "";
-      }
-
-      document.getElementById("tramNorthTimes").innerHTML = north.length
-        ? north.slice(0, 3).map(t => `<span>${t.minutes === 0 ? 'Now' : t.minutes + ' min'} <small style="color:var(--muted);font-weight:500;">${esc(t.destination.split(' ')[0])}</small></span>`).join(" · ")
-        : "—";
-
-      // Weather, Living Odenwald/Rhine Sky Horizon & Kita Gear
       const w = state.weather || {};
       const sky = state.sky || {};
-      document.getElementById("weatherGlyph").innerHTML = weatherSvg(w.glyph);
-      document.getElementById("weatherTemp").textContent = w.temp_int !== undefined && w.temp_int !== null ? `${w.temp_int}°` : "--°";
-      document.getElementById("weatherMeta").textContent = w.ok
-        ? `${w.label} · ${w.low}°/${w.high}° · ${w.rain_prob}% rain`
-        : "Dossenheim";
-      document.getElementById("weatherSun").textContent = w.sunset ? `Sunset ${w.sunset}` : "";
-      document.getElementById("gearHeadline").textContent = w.gear_headline || "";
-      document.getElementById("gearPills").innerHTML = (w.gear || []).map(g => `<span class="gear-pill">${esc(g)}</span>`).join("");
-      document.getElementById("balconySkyLine").textContent = sky.balcony_note ? `✦ ${sky.balcony_note}` : "";
-      document.getElementById("skyBackdrop").innerHTML = skyBackdropSvg(sky, w);
 
-      // Editorial Living Deck (Salience Director → ranked shared drops, Heidelberg live, watchlist & sky)
+      // Calm ambient masthead whisper (living-room tone: weather + sunset + balcony planet, zero urgency)
+      const cueEl = document.getElementById("ambientCue");
+      if (cueEl) {
+        if (isDoorSurface) {
+          const cueText = state.editorial?.ambient_cue || "";
+          cueEl.textContent = cueText;
+          cueEl.style.display = cueText ? "" : "none";
+        } else {
+          const parts = [];
+          if (w.ok && w.temp_int !== undefined) parts.push(`${w.temp_int}° ${w.label}`);
+          if (w.sunset) parts.push(`Sunset ${w.sunset}`);
+          const topPlanet = (sky.planets || [])[0];
+          if (topPlanet) parts.push(`<strong>✦ ${esc(topPlanet.name)} ${esc(topPlanet.spot_hint)}</strong>`);
+          cueEl.innerHTML = parts.join(" · ");
+          cueEl.style.display = parts.length ? "" : "none";
+        }
+      }
+
+      // Mount Multi-Stream Live World Wall on TV (/frame)
+      if (!isDoorSurface && Array.isArray(state.live_windows?.active)) {
+        currentLiveActive = state.live_windows.active;
+        for (let i = 0; i < 3; i++) {
+          if (currentLiveActive[i]) mountStreamSlot(i, currentLiveActive[i]);
+        }
+      }
+
+      // Doorway-only: RNV Line 5 & Gear
+      if (isDoorSurface) {
+        const south = state.trams?.southbound || [];
+        const north = state.trams?.northbound || [];
+        document.getElementById("tramUpdated").textContent = state.trams?.ok ? `Live · ${state.trams.updated_at.slice(0,5)}` : "Reconnecting…";
+
+        if (south.length > 0) {
+          const first = south[0];
+          document.getElementById("tramMin").textContent = first.minutes === 0 ? "Now" : first.minutes;
+          document.getElementById("tramUnit").textContent = first.minutes === 0 ? "" : "min";
+          document.getElementById("tramDest").textContent = `→ ${first.destination}`;
+          const delayTxt = first.delay_min > 1 ? ` · +${first.delay_min}m` : " · On time";
+          document.getElementById("tramSub").textContent = `Departs ${first.clock}${delayTxt}`;
+          const pct = Math.max(8, Math.min(93, Math.round(first.progress * 100)));
+          document.getElementById("trackFill").style.width = `${pct}%`;
+          const mover = document.getElementById("tramMover");
+          mover.style.left = `${pct}%`;
+          mover.classList.toggle("arriving", first.minutes <= 3);
+          document.getElementById("tramNextList").innerHTML = south.slice(1, 3).map(t => `
+            <span class="dep-chip ${t.delay_min > 2 ? 'delay' : ''}">${t.minutes} min <small>${t.clock}</small></span>
+          `).join("");
+        } else {
+          document.getElementById("tramMin").textContent = "—";
+          document.getElementById("tramDest").textContent = "→ Heidelberg";
+          document.getElementById("tramSub").textContent = "No departures right now";
+          document.getElementById("tramNextList").innerHTML = "";
+        }
+        document.getElementById("tramNorthTimes").innerHTML = north.length
+          ? north.slice(0, 3).map(t => `<span>${t.minutes === 0 ? 'Now' : t.minutes + ' min'} <small style="color:var(--muted);font-weight:500;">${esc(t.destination.split(' ')[0])}</small></span>`).join(" · ")
+          : "—";
+
+        document.getElementById("weatherGlyph").innerHTML = weatherSvg(w.glyph);
+        document.getElementById("weatherTemp").textContent = w.temp_int !== undefined && w.temp_int !== null ? `${w.temp_int}°` : "--°";
+        document.getElementById("weatherMeta").textContent = w.ok ? `${w.label} · ${w.low}°/${w.high}° · ${w.rain_prob}% rain` : "Dossenheim";
+        document.getElementById("weatherSun").textContent = w.sunset ? `Sunset ${w.sunset}` : "";
+        document.getElementById("gearHeadline").textContent = w.gear_headline || "";
+        document.getElementById("gearPills").innerHTML = (w.gear || []).map(g => `<span class="gear-pill">${esc(g)}</span>`).join("");
+        document.getElementById("balconySkyLine").textContent = sky.balcony_note ? `✦ ${sky.balcony_note}` : "";
+        document.getElementById("skyBackdrop").innerHTML = skyBackdropSvg(sky, w);
+      }
+
+      // Editorial Watchlist & Discovery Cinema Deck (TV /frame)
       const editorialDeck = Array.isArray(state.editorial?.deck) && state.editorial.deck.length
         ? state.editorial.deck
         : (Array.isArray(state.discovery) && state.discovery.length ? state.discovery : []);
@@ -1402,14 +1496,14 @@
       document.getElementById("sleepsLabel").textContent = sleeps === 0 ? "it's here!" : (sleeps === 1 ? "sleep" : "sleeps");
       const dotCount = Math.min(sleeps, 12);
       document.getElementById("sleepsDots").innerHTML = Array.from({ length: dotCount }, () => `<span class="sleep-dot"></span>`).join("")
-        + (sleeps > 12 ? `<span style="font-size:1.4vh;color:var(--muted);font-weight:600;margin-left:0.3vw;">+${sleeps - 12}</span>` : "");
+        + (sleeps > 12 ? `<span style="font-size:1.35vh;color:var(--muted);font-weight:600;margin-left:0.3vw;">+${sleeps - 12}</span>` : "");
 
-      // Shared Family Notes
+      // Shared Family Board
       const activeNotes = (state.notes || []).filter(n => !n.done).slice(0, 4);
       document.getElementById("notesCount").textContent = `${activeNotes.length} active`;
       const list = document.getElementById("notesList");
       if (activeNotes.length === 0) {
-        list.innerHTML = `<div style="padding:3vh 1vw;color:var(--muted);font-size:1.8vh;text-align:center;">All clear at the door — enjoy a calm day.</div>`;
+        list.innerHTML = `<div style="padding:3vh 1vw;color:var(--muted);font-size:1.8vh;text-align:center;">All clear on the board — enjoy the evening.</div>`;
       } else {
         list.innerHTML = activeNotes.map(n => {
           const fresh = highlightId && n.id === highlightId ? "fresh" : "";
@@ -1438,50 +1532,16 @@
       const p = Math.max(0.03, Math.min(0.97, Number(sky.day_progress ?? 0.72)));
       const phase = sky.phase || "day";
       const isNight = phase === "night" || phase === "twilight";
-      // Quadratic Bézier point along the solar arc across the right side of the card
       const t = p;
       const x0 = 260, y0 = 132, cx = 430, cy = 12, x1 = 590, y1 = 132;
       const ox = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1;
       const oy = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1;
       const orbColor = phase === "golden" ? "#E27D52" : isNight ? "#E4B254" : "#E8B959";
-
-      const stars = isNight ? `
-        <g fill="var(--ochre)">
-          <circle class="sky-twinkle" cx="310" cy="24" r="1.4"/>
-          <circle class="sky-twinkle" cx="390" cy="18" r="1.1" style="animation-delay:1.2s"/>
-          <circle class="sky-twinkle" cx="475" cy="30" r="1.5" style="animation-delay:2.1s"/>
-          <circle class="sky-twinkle" cx="545" cy="22" r="1.2" style="animation-delay:0.6s"/>
-          <circle class="sky-twinkle" cx="510" cy="54" r="1.0" style="animation-delay:3.0s"/>
-        </g>` : "";
-
-      const clouds = `
-        <g class="sky-drift" opacity="0.14" fill="var(--ink)">
-          <ellipse cx="470" cy="48" rx="46" ry="12"/>
-          <ellipse cx="496" cy="44" rx="28" ry="10"/>
-        </g>
-        <g class="sky-drift-slow" opacity="0.1" fill="var(--ink)">
-          <ellipse cx="345" cy="64" rx="38" ry="9"/>
-        </g>`;
-
       return `<svg viewBox="0 0 620 150" preserveAspectRatio="none" width="100%" height="100%" fill="none">
-        <defs>
-          <radialGradient id="orbGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="${orbColor}" stop-opacity="0.55"/>
-            <stop offset="100%" stop-color="${orbColor}" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        ${stars}
-        ${clouds}
-        <!-- Real daylight arc across Dossenheim / Odenwald sky -->
+        <defs><radialGradient id="orbGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${orbColor}" stop-opacity="0.55"/><stop offset="100%" stop-color="${orbColor}" stop-opacity="0"/></radialGradient></defs>
         <path d="M ${x0} ${y0} Q ${cx} ${cy} ${x1} ${y1}" stroke="var(--hairline)" stroke-width="1.4" stroke-dasharray="4 5" opacity="0.7"/>
-        ${!isNight ? `
-          <circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="22" fill="url(#orbGlow)"/>
-          <circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="5.5" fill="${orbColor}"/>
-        ` : `
-          <circle cx="540" cy="36" r="18" fill="url(#orbGlow)"/>
-          <circle cx="540" cy="36" r="4.2" fill="var(--ochre)" opacity="0.85"/>
-        `}
-        <!-- Subtle Odenwald ridge & Rhine horizon silhouette -->
+        ${!isNight ? `<circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="22" fill="url(#orbGlow)"/><circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="5.5" fill="${orbColor}"/>`
+                   : `<circle cx="540" cy="36" r="18" fill="url(#orbGlow)"/><circle cx="540" cy="36" r="4.2" fill="var(--ochre)" opacity="0.85"/>`}
         <path d="M 0 150 L 0 132 Q 110 116 215 128 T 410 120 Q 515 104 620 126 L 620 150 Z" fill="var(--ink)" opacity="0.06"/>
       </svg>`;
     }
@@ -1510,8 +1570,9 @@
         if (photo) {
           if (item.image_url) {
             const safeUrl = String(item.image_url).replace(/"/g, "%22");
+            photo.classList.remove("has-img");
             photo.style.backgroundImage = `url("${safeUrl}")`;
-            photo.classList.add("has-img");
+            requestAnimationFrame(() => photo.classList.add("has-img"));
           } else {
             photo.classList.remove("has-img");
           }
@@ -1550,129 +1611,13 @@
       }, DISC_INTERVAL_MS);
     }
 
-    // Live 720p Heidelberg Altstadt HLS Video Window (with resilient fallback)
-    let hlsPlayer = null;
-    let liveCamStarted = false;
-    let camMode = "heidelberg"; // toggles between "heidelberg" (720p HLS) and "altebruecke" (Neckar still)
-
-    function refreshFallbackPoster() {
-      const video = document.getElementById("liveCamVideo");
-      if (!video) return;
-      const base = camMode === "altebruecke"
-        ? "/api/livecam/altebruecke.jpg"
-        : "/api/livecam/heidelberg/poster.jpg";
-      video.setAttribute("poster", `${base}?t=${Date.now()}`);
-    }
-
-    function stopLiveHls() {
-      if (hlsPlayer) {
-        try { hlsPlayer.destroy(); } catch (e) {}
-        hlsPlayer = null;
-      }
-      const video = document.getElementById("liveCamVideo");
-      if (video) {
-        try { video.pause(); } catch (e) {}
-        video.removeAttribute("src");
-        try { video.load(); } catch (e) {}
-      }
-    }
-
-    function initLiveCam() {
-      if (isDoorSurface) return; // zero video decoding on Front-Door Pi Zero 2 W lens
-      const video = document.getElementById("liveCamVideo");
-      const label = document.getElementById("camLabel");
-      if (!video) return;
-      video.muted = true;
-      video.playsInline = true;
-
-      if (camMode === "altebruecke") {
-        stopLiveHls();
-        if (label) label.textContent = "Live · Alte Brücke & Neckar";
-        refreshFallbackPoster();
-        return;
-      }
-
-      if (label) label.textContent = "Live · Heidelberg Altstadt";
-      const streamUrl = "/api/livecam/heidelberg/stream.m3u8";
-      stopLiveHls();
-      refreshFallbackPoster();
-
-      if (window.Hls && window.Hls.isSupported()) {
-        hlsPlayer = new window.Hls({
-          lowLatencyMode: false,
-          liveSyncDurationCount: 3,
-          liveMaxLatencyDurationCount: 7,
-          maxBufferLength: 14,
-          backBufferLength: 8,
-          enableWorker: true,
-        });
-        hlsPlayer.loadSource(streamUrl);
-        hlsPlayer.attachMedia(video);
-        hlsPlayer.on(window.Hls.Events.MANIFEST_PARSED, () => {
-          video.play().catch(() => {});
-        });
-        hlsPlayer.on(window.Hls.Events.ERROR, (_, data) => {
-          if (!data || !data.fatal) return;
-          if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
-            setTimeout(() => {
-              if (hlsPlayer && camMode === "heidelberg") hlsPlayer.startLoad();
-            }, 3000);
-          } else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) {
-            hlsPlayer.recoverMediaError();
-          } else {
-            stopLiveHls();
-            refreshFallbackPoster();
-            setTimeout(() => {
-              if (camMode === "heidelberg") initLiveCam();
-            }, 25000);
-          }
-        });
-      } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
-        video.src = streamUrl;
-        video.play().catch(() => {});
-      }
-    }
-
-    // Periodic health check: refresh poster if paused/altebruecke, nudge playback if stalled
-    if (!isDoorSurface) {
-      setInterval(() => {
-        const video = document.getElementById("liveCamVideo");
-        if (!video) return;
-        if (camMode === "altebruecke") {
-          refreshFallbackPoster();
-          return;
-        }
-        if (video.paused || video.readyState < 2) {
-          refreshFallbackPoster();
-          video.play().catch(() => {});
-        }
-      }, 60000);
-    }
-
-    // Optional tap on live camera card cycles Heidelberg Altstadt (720p stream) <-> Alte Brücke
-    const camCard = document.querySelector(".live-window-card");
-    if (camCard && !isDoorSurface) {
-      camCard.style.cursor = "pointer";
-      camCard.addEventListener("click", () => {
-        camMode = camMode === "heidelberg" ? "altebruecke" : "heidelberg";
-        initLiveCam();
-      });
-    }
-
-    window.addEventListener("load", () => {
-      if (!isDoorSurface && !liveCamStarted) {
-        liveCamStarted = true;
-        initLiveCam();
-      }
-    });
-
     let ws = null;
     function connectWs() {
       const proto = location.protocol === "https:" ? "wss:" : "ws:";
       ws = new WebSocket(`${proto}//${location.host}/ws`);
       ws.onopen = () => {
         document.getElementById("liveDot").classList.remove("offline");
-        document.getElementById("liveText").textContent = "Live";
+        document.getElementById("liveText").textContent = isDoorSurface ? "Doorway" : "Live · 3 Windows";
       };
       ws.onmessage = (ev) => {
         try {

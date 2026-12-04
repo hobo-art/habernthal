@@ -92,6 +92,14 @@ class TasteStore:
                 title = m_title.group(1).strip() if m_title else stripped[5:].split("—")[0].strip()
                 parts = stripped.split("—", 1)
                 detail = re.sub(r"\*\*", "", parts[1]).strip() if len(parts) > 1 else "From your TV Watchlist"
+                art = ""
+                low_t = title.lower()
+                if "cliff booth" in low_t:
+                    art = "/static/art/cliff_booth.jpg"
+                elif "dune" in low_t:
+                    art = "/static/art/dune_three.jpg"
+                elif "harry potter" in low_t:
+                    art = "/static/art/hp_hbo.jpg"
                 out.append(
                     {
                         "id": f"watchlist-{re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')}",
@@ -101,6 +109,7 @@ class TasteStore:
                         "target_date": target.isoformat(),
                         "category_label": "WATCHLIST RADAR",
                         "badge_override": "",
+                        "image_url": art,
                         "tags": ["watchlist", "cinema", "tv"],
                         "boost": 13,
                     }

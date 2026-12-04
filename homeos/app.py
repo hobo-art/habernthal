@@ -33,7 +33,7 @@ from services.ai import (
 from services.discovery import DiscoveryEngine
 from services.feeds import BERLIN, FeedCache
 from services.hardware import get_bus_status, pull_watch_metrics, tv_wake
-from services.livecam import LiveCamProxy
+from services.livecam import VALID_CHANNEL_SETTINGS, LiveCamProxy
 from services.salience import direct_editorial
 from services.sky import SkyEngine
 
@@ -165,6 +165,7 @@ def init_db() -> None:
 
         for k, v in (
             ("theme_mode", "auto"),
+            ("live_channel", "remix"),
             ("explorer_offset", "0"),
             ("spark_offset", "0"),
             ("family_name", "Habernthal"),
@@ -392,6 +393,8 @@ async def build_state(force_feeds: bool = False) -> dict[str, Any]:
     exp_offset = int(settings.get("explorer_offset", "0") or 0)
     spark_offset = int(settings.get("spark_offset", "0") or 0)
     theme_mode = settings.get("theme_mode", "auto")
+    live_channel = settings.get("live_channel", "remix")
+    asyncio.create_task(livecam.refresh_youtube_ids_if_needed())
 
     now = dt.datetime.now(BERLIN)
     resolved_theme = theme_mode
@@ -447,6 +450,8 @@ async def build_state(force_feeds: bool = False) -> dict[str, Any]:
         "family_name": settings.get("family_name", "Habernthal"),
         "theme_mode": theme_mode,
         "resolved_theme": resolved_theme,
+        "live_channel": live_channel,
+        "live_windows": livecam.build_live_payload(live_channel, is_day_local=bool(weather.get("is_day", True))),
         "trams": trams,
         "weather": weather,
         "sky": sky,
@@ -826,14 +831,24 @@ async def api_next_spark():
 
 class SettingsUpdate(BaseModel):
     theme_mode: str | None = None
+    live_channel: str | None = None
 
 
 @app.post("/api/settings")
 async def api_update_settings(payload: SettingsUpdate):
+    toast = ""
     if payload.theme_mode in ("auto", "day", "twilight"):
         set_setting("theme_mode", payload.theme_mode)
-    state = await broadcast_state(event="state")
-    return {"ok": True, "theme_mode": state["theme_mode"], "resolved_theme": state["resolved_theme"]}
+    if payload.live_channel in VALID_CHANNEL_SETTINGS:
+        set_setting("live_channel", payload.live_channel)
+        toast = f"📺 Live window: {payload.live_channel}"
+    state = await broadcast_state(event="state", toast=toast)
+    return {
+        "ok": True,
+        "theme_mode": state["theme_mode"],
+        "resolved_theme": state["resolved_theme"],
+        "live_channel": state["live_channel"],
+    }
 
 
 @app.post("/internal/transcribe")
@@ -1035,31 +1050,35 @@ async def api_open_on_tv():
     return res
 
 
-@app.get("/api/livecam/heidelberg/poster.jpg")
-async def api_livecam_poster():
+@app.get("/api/livecam/{cam_id}/poster.jpg")
+async def api_livecam_poster(cam_id: str):
     try:
-        data = await livecam.get_poster()
+        data = await livecam.get_poster(cam_id)
         return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Unknown camera")
     except Exception as exc:
         raise HTTPException(status_code=502, detail=str(exc))
 
 
-@app.get("/api/livecam/heidelberg/stream.m3u8")
-async def api_livecam_m3u8():
+@app.get("/api/livecam/{cam_id}/stream.m3u8")
+async def api_livecam_m3u8(cam_id: str):
     try:
-        text = await livecam.get_media_playlist()
+        text = await livecam.get_media_playlist(cam_id)
         return Response(
             content=text,
             media_type="application/vnd.apple.mpegurl",
             headers={"Cache-Control": "no-store"},
         )
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Unknown camera")
     except Exception as exc:
         raise HTTPException(status_code=502, detail=str(exc))
 
 
-@app.get("/api/livecam/heidelberg/seg/{seg_id}")
-async def api_livecam_segment(seg_id: str):
-    data = await livecam.get_segment(seg_id)
+@app.get("/api/livecam/{cam_id}/seg/{seg_id}")
+async def api_livecam_segment(cam_id: str, seg_id: str):
+    data = await livecam.get_segment(seg_id, cam_id=cam_id)
     if not data:
         raise HTTPException(status_code=404, detail="Segment expired")
     return Response(content=data, media_type="video/mp2t", headers={"Cache-Control": "public, max-age=30"})

@@ -543,6 +543,13 @@
     <!-- Pane 2: Frame Controls -->
     <section class="pane" id="pane-wall">
       <div class="card">
+        <div class="eyebrow"><span>Live World Windows on TV</span><span id="liveWinNow">Auto Remix</span></div>
+        <div class="mini-sub" id="liveWinSub" style="margin-top:0;margin-bottom:10px;">3 live streams running simultaneously</div>
+        <div class="action-row" id="livePresetRow" style="margin-top:0;flex-wrap:wrap;"></div>
+        <div class="action-row" id="liveChanRow" style="margin-top:8px;flex-wrap:wrap;"></div>
+      </div>
+
+      <div class="card">
         <div class="eyebrow"><span>Frame Atmosphere</span><span id="themeNow">Auto</span></div>
         <div class="action-row" style="margin-top:6px;">
           <button class="soft-btn" id="th-auto" onclick="setTheme('auto')">Auto Sun</button>
@@ -663,6 +670,27 @@
         document.getElementById(`th-${m}`).classList.toggle("active", state.theme_mode === m);
       });
 
+      // Live World Windows channel remote
+      const lw = state.live_windows || {};
+      const curChan = lw.selected || state.live_channel || "remix";
+      const activeNames = (lw.active || []).map(c => c.short).join(" · ");
+      const lwNow = document.getElementById("liveWinNow");
+      const lwSub = document.getElementById("liveWinSub");
+      if (lwNow) lwNow.textContent = curChan;
+      if (lwSub && activeNames) lwSub.textContent = `Live now: ${activeNames}`;
+      const pRow = document.getElementById("livePresetRow");
+      if (pRow && Array.isArray(lw.presets)) {
+        pRow.innerHTML = lw.presets.map(p => `
+          <button class="soft-btn ${curChan === p.id ? 'active' : ''}" style="flex:1 1 30%;min-width:96px;" onclick="setLiveChannel('${esc(p.id)}')">${esc(p.emoji)} ${esc(p.label)}</button>
+        `).join("");
+      }
+      const cRow = document.getElementById("liveChanRow");
+      if (cRow && Array.isArray(lw.channels)) {
+        cRow.innerHTML = lw.channels.map(c => `
+          <button class="soft-btn ${curChan === c.id ? 'active' : ''}" style="flex:1 1 28%;min-width:92px;padding:9px 8px;font-size:12.5px;" onclick="setLiveChannel('${esc(c.id)}')">${esc(c.emoji)} ${esc(c.short)}</button>
+        `).join("");
+      }
+
       // Explorer
       const exp = state.explorer || {};
       document.getElementById("expFit").textContent = exp.weather_fit || "";
@@ -769,6 +797,15 @@
         body: JSON.stringify({ theme_mode: mode }),
       });
       toast(`Frame set to ${mode}`);
+    }
+
+    async function setLiveChannel(ch) {
+      const r = await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ live_channel: ch }),
+      });
+      if (r.ok) toast(`TV live windows → ${ch}`);
     }
 
     async function spinExplorer() {

@@ -40,6 +40,7 @@ horizon:
     target_date: "2026-12-06"
     category_label: "SPECIAL POP-UP"
     badge_override: "FINAL WEEKEND"
+    image_url: "/static/art/hp_market.jpg"
     tags: [harry potter, family, weihnachtsmarkt, munich]
     boost: 22
 
@@ -50,6 +51,7 @@ horizon:
     target_date: "2026-12-17"
     category_label: "CINEMA RADAR"
     badge_override: ""
+    image_url: "/static/art/dune_three.jpg"
     tags: [dune, imax, cinema, sci-fi]
     boost: 18
 
@@ -60,5 +62,6 @@ horizon:
     target_date: "2026-12-25"
     category_label: "ON THE HORIZON"
     badge_override: ""
+    image_url: "/static/art/hp_hbo.jpg"
     tags: [harry potter, family, tv]
     boost: 14
