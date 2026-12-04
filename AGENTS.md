@@ -12,7 +12,8 @@
 | `wrist_hub/` | Always-on Linux user daemon (`wrist-hub.service`) bridging Watch BLE/AVRCP ↔ TCL 55T8A TV, GNOME/Wayland laptop, T3 Code, Zulip, and local Whisper voice notes |
 | `watch_mods/` | Safe `466×466` watchface builders (`build_hhgg_bin.py`, `render_hhgg_art.py`), firmware recon (`fw_recon.py`, `ats3085_firmware_map.html`), and BLE sniffers |
 | `biometrics/` | Sleep & 24h watch telemetry datasets (`data/`) and interactive HTML trend charts (`reports/`) |
-| `front_room/` | Phase 1 HomeOS 15.6" front-room display (Calendar, Shopping List, live Dossenheim Nord RNV Line 5 trams; Brain = Acer Aspire 7 `LAPTOP-AUJ7GHQJ`) |
+| `brain/` | Stage 1 headless HomeOS Brain (`LAPTOP-AUJ7GHQJ` → `habernthal.local`): Windows `ASPIRE_BACKUP` script, Ubuntu 24.04 LTS Server provisioning, and restore runbook |
+| `front_room/` | Phase 1 HomeOS 15.6" front-room display (Calendar, Shopping List, live Dossenheim Nord RNV Line 5 trams; wireless thin client talking to headless Brain over LAN) |
 | `cassette_radio/` | Retro radio/cassette player DIY for Kerala FM & global community internet radio (€100 budget, standalone Wi-Fi streamer) |
 | `tv/` | TCL 55T8A viewing rules & watchlist (`watchlist.md`) and ADB screen/input helper (`tv_adb.py`) |
 | `docs/` | Apartment layout (`wohnung4-plan.jpg`) and long-term HomeOS architecture (`HOMEOS_TECHNICAL_BLUEPRINT.md`) |
