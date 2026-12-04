@@ -8,6 +8,7 @@ import os
 import sqlite3
 import subprocess
 import tempfile
+import time
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -573,9 +574,14 @@ async def api_open_on_tv():
             logs.append((p.stdout or p.stderr).strip())
         if not TV_ADB_PY.exists():
             return {"ok": False, "detail": "tv_adb.py not found on habernthal", "logs": logs}
-        # Give TV 2s if waking from standby, then open URL in TV Bro
+        py_bin = Path("/home/govind/.local/share/tcl-tv-control/.venv/bin/python")
+        adb_cmd = [str(py_bin), str(TV_ADB_PY)] if py_bin.exists() else [str(TV_ADB_PY)]
+        # Wake from Android TV Ambient screensaver if active, then force-reload TV Bro cleanly
+        subprocess.run([*adb_cmd, "shell", "input", "keyevent", "KEYCODE_WAKEUP"], capture_output=True, text=True, timeout=10)
+        subprocess.run([*adb_cmd, "shell", "am", "force-stop", "com.phlox.tvwebbrowser"], capture_output=True, text=True, timeout=10)
+        fresh_url = f"{TV_FRAME_URL}?v={int(time.time())}"
         p2 = subprocess.run(
-            [str(TV_ADB_PY), "url", TV_FRAME_URL],
+            [*adb_cmd, "url", fresh_url],
             capture_output=True,
             text=True,
             timeout=18,
@@ -583,7 +589,7 @@ async def api_open_on_tv():
         out = (p2.stdout or p2.stderr).strip()
         logs.append(out)
         ok = p2.returncode == 0
-        return {"ok": ok, "url": TV_FRAME_URL, "logs": logs}
+        return {"ok": ok, "url": fresh_url, "logs": logs}
 
     try:
         res = await asyncio.to_thread(_launch)

@@ -826,10 +826,12 @@
 
     function moonSvg(illum) {
       const bright = Math.max(8, Math.min(100, illum || 50));
+      const offset = ((100 - bright) * 0.26).toFixed(1);
       return `<svg viewBox="0 0 48 48" fill="none">
-        <circle cx="24" cy="24" r="18" fill="var(--surface)" stroke="var(--hairline)" stroke-width="1.5"/>
-        <circle cx="24" cy="24" r="16" fill="var(--ochre)" opacity="${(bright / 100 * 0.85 + 0.15).toFixed(2)}"/>
-        <circle cx="${24 + (100 - bright) * 0.24}" cy="22" r="15" fill="var(--surface-elevated)"/>
+        <defs><clipPath id="moonClip"><circle cx="24" cy="24" r="16"/></clipPath></defs>
+        <circle cx="24" cy="24" r="17" fill="var(--surface)" stroke="var(--hairline)" stroke-width="1.2"/>
+        <circle cx="24" cy="24" r="16" fill="var(--ochre)" opacity="${(bright / 100 * 0.7 + 0.3).toFixed(2)}"/>
+        <circle cx="${24 + Number(offset)}" cy="22" r="15.5" fill="var(--surface)" clip-path="url(#moonClip)"/>
       </svg>`;
     }
 
