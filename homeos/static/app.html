@@ -9,8 +9,9 @@
   <meta name="theme-color" content="#F5F1E8" id="themeMeta" />
   <title>Habernthal</title>
   <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
-  <link rel="apple-touch-icon" href="/static/icon.svg" />
+  <link rel="apple-touch-icon" href="/static/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -32,6 +33,7 @@
       --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
+    html.theme-twilight,
     body.theme-twilight {
       --bg: #151412;
       --surface: #1E1C19;
@@ -49,22 +51,89 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
-    html, body {
+    html {
       min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      transition: background 0.4s ease, color 0.4s ease;
+    }
+
+    body {
+      min-height: 100dvh;
       background: var(--bg);
       color: var(--ink);
       font-family: var(--sans);
       -webkit-font-smoothing: antialiased;
-      transition: background 0.5s ease, color 0.5s ease;
+      transition: background 0.4s ease, color 0.4s ease;
     }
 
     .shell {
       max-width: 520px;
       margin: 0 auto;
-      padding: calc(env(safe-area-inset-top, 12px) + 14px) 18px calc(env(safe-area-inset-bottom, 16px) + 128px);
+      padding: calc(env(safe-area-inset-top, 12px) + 14px) 18px calc(env(safe-area-inset-bottom, 16px) + 132px);
       display: flex;
       flex-direction: column;
       gap: 16px;
+    }
+
+    .install-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--accent-soft);
+      border-radius: 18px;
+      padding: 12px 14px;
+    }
+    .install-bar.visible { display: flex; }
+    .install-title { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .install-sub { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+    .install-btn {
+      flex-shrink: 0;
+      border: none;
+      background: var(--accent);
+      color: #FAF7F1;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .install-btn:active { transform: scale(0.96); }
+
+    .frame-preview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .frame-item {
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .frame-item-title {
+      font-family: var(--serif);
+      font-size: 22px;
+      line-height: 1.12;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+    .frame-item-blurb {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.38;
+    }
+    .frame-item-foot {
+      font-size: 12px;
+      color: var(--sage);
+      font-weight: 600;
+      margin-top: 8px;
     }
 
     /* Header */
@@ -430,6 +499,15 @@
       </button>
     </header>
 
+    <!-- 1-Tap PWA Install Bar (auto-hides once installed in standalone mode) -->
+    <div class="install-bar" id="installBar">
+      <div>
+        <div class="install-title">Install Habernthal App</div>
+        <div class="install-sub" id="installSub">Full-screen app + Share links straight to your TV</div>
+      </div>
+      <button class="install-btn" id="installBtn" onclick="triggerInstall()">Install</button>
+    </div>
+
     <!-- Live Glance Strip -->
     <section class="glance-grid">
       <div class="card">
@@ -458,6 +536,8 @@
       </form>
 
       <div id="notesWrap" style="display:flex;flex-direction:column;gap:10px;"></div>
+
+      <div id="editorialWrap" class="frame-preview-list" style="margin-top:4px;"></div>
     </section>
 
     <!-- Pane 2: Frame Controls -->
@@ -553,6 +633,7 @@
     function render(state) {
       currentState = state;
       const isDark = state.resolved_theme === "twilight";
+      document.documentElement.classList.toggle("theme-twilight", isDark);
       document.body.classList.toggle("theme-twilight", isDark);
       document.getElementById("themeMeta").content = isDark ? "#151412" : "#F5F1E8";
 
@@ -616,6 +697,30 @@
             <button class="del-btn" onclick="deleteNote(${n.id})" aria-label="Remove">×</button>
           </div>
         `).join("");
+      }
+
+      // Live on the Frame (editorial highlights — gives phone users a rich, scrollable view of the Living Magazine)
+      const edWrap = document.getElementById("editorialWrap");
+      const deck = (state.editorial?.deck || []).slice(0, 4);
+      if (edWrap && deck.length) {
+        const cue = state.editorial?.ambient_cue || "";
+        edWrap.innerHTML = `
+          <div class="eyebrow" style="margin: 6px 4px 0;">
+            <span>On the Frame Now</span>
+            <span>${esc(cue.slice(0, 32))}</span>
+          </div>
+          ${deck.map(d => `
+            <div class="frame-item">
+              <div class="eyebrow">
+                <span>${esc(d.eyebrow || "HABERNTHAL")}</span>
+                <span>${esc(d.badge || "")}</span>
+              </div>
+              <div class="frame-item-title">${esc(d.title || "")}</div>
+              ${d.blurb ? `<div class="frame-item-blurb">${esc(d.blurb)}</div>` : ""}
+              ${d.footer ? `<div class="frame-item-foot">${esc(d.footer)}</div>` : ""}
+            </div>
+          `).join("")}
+        `;
       }
     }
 
@@ -799,6 +904,41 @@
         } catch (e) {}
       };
       ws.onclose = () => setTimeout(connectWs, 3000);
+    }
+
+    // PWA Service Worker + 1-Tap Android/iOS Install Bar
+    let deferredInstallPrompt = null;
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+    }
+
+    if (!isStandalone) {
+      const bar = document.getElementById("installBar");
+      window.addEventListener("beforeinstallprompt", (ev) => {
+        ev.preventDefault();
+        deferredInstallPrompt = ev;
+        if (bar) bar.classList.add("visible");
+      });
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        if (bar) bar.classList.remove("visible");
+        toast("✨ Habernthal installed — check your home screen!");
+      });
+    }
+
+    async function triggerInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const res = await deferredInstallPrompt.userChoice.catch(() => ({ outcome: "dismissed" }));
+        deferredInstallPrompt = null;
+        if (res.outcome === "accepted") {
+          document.getElementById("installBar")?.classList.remove("visible");
+        }
+      } else {
+        toast("Tap ⋮ (bottom right) → Add to Home screen → Install");
+      }
     }
 
     if (new URLSearchParams(location.search).get("shared") === "1") {
