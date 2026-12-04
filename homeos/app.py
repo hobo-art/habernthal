@@ -19,7 +19,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from services.ai import ai_status, extract_photo_note, parse_note_text, transcribe_audio_file, warmup_async
+from services.ai import ai_status, extract_photo_notes, parse_note_text, parse_voice_smart, transcribe_audio_file, warmup_async
 from services.feeds import BERLIN, FeedCache
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -405,21 +405,28 @@ async def api_voice_note(
     if not transcript:
         raise HTTPException(status_code=422, detail="Didn't catch any words — try speaking a little closer to the mic.")
 
-    parsed = parse_note_text(transcript)
-    note = insert_note(
-        title=parsed["title"],
-        body=parsed["body"],
-        category=parsed["category"],
-        due_label=parsed["due_label"],
-        source="voice",
-        author=author or "Voice",
-    )
-    await broadcast_state(event="note_added", toast=f"🎙️ {note['title']}", highlight_id=note["id"])
+    items = await asyncio.to_thread(parse_voice_smart, transcript)
+    created: list[dict[str, Any]] = []
+    for it in items:
+        created.append(
+            insert_note(
+                title=it["title"],
+                body=it["body"],
+                category=it["category"],
+                due_label=it["due_label"],
+                source="voice",
+                author=author or "Voice",
+            )
+        )
+    primary = created[0]
+    toast_msg = f"🎙️ {primary['title']}" if len(created) == 1 else f"🎙️ Added {len(created)} cards: {primary['title']}"
+    await broadcast_state(event="note_added", toast=toast_msg, highlight_id=primary["id"])
     return {
         "ok": True,
         "transcript": transcript,
         "language": result.get("language", "en"),
-        "note": note,
+        "note": primary,
+        "notes": created,
     }
 
 
@@ -440,27 +447,27 @@ async def api_photo_note(
 
     thumb_name = f"drop_{dt.datetime.now(BERLIN).strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:6]}.jpg"
     try:
-        ocr = await asyncio.to_thread(extract_photo_note, tmp_path, thumb_name)
+        res = await asyncio.to_thread(extract_photo_notes, tmp_path, thumb_name, caption)
     finally:
         tmp_path.unlink(missing_ok=True)
 
-    combined = "\n".join(x for x in [caption.strip(), ocr.get("text", "").strip()] if x)
-    parsed = parse_note_text(combined)
-    if not combined:
-        parsed["title"] = "Pinned Snapshot"
-        parsed["body"] = "Handwritten or visual note saved to the board"
-
-    note = insert_note(
-        title=parsed["title"],
-        body=parsed["body"],
-        category=parsed["category"],
-        due_label=parsed["due_label"],
-        source="photo",
-        author=author or "Photo",
-        image_url=ocr["image_url"],
-    )
-    await broadcast_state(event="note_added", toast=f"📷 {note['title']}", highlight_id=note["id"])
-    return {"ok": True, "ocr_lines": ocr.get("lines", []), "note": note}
+    created: list[dict[str, Any]] = []
+    for idx, it in enumerate(res["items"]):
+        created.append(
+            insert_note(
+                title=it["title"],
+                body=it["body"],
+                category=it["category"],
+                due_label=it["due_label"],
+                source="photo",
+                author=author or "Photo",
+                image_url=res["image_url"] if idx == 0 else "",
+            )
+        )
+    primary = created[0]
+    toast_msg = f"📷 {primary['title']}" if len(created) == 1 else f"📷 Read {len(created)} items from photo"
+    await broadcast_state(event="note_added", toast=toast_msg, highlight_id=primary["id"])
+    return {"ok": True, "engine": res.get("engine"), "note": primary, "notes": created}
 
 
 class NotePatch(BaseModel):
