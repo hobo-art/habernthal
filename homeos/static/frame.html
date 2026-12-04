@@ -568,13 +568,15 @@
       width: 0.65vh;
       height: 0.65vh;
       border-radius: 99px;
-      background: var(--hairline);
-      transition: width 0.35s ease, background 0.35s ease;
+      background: var(--muted);
+      opacity: 0.32;
+      transition: width 0.35s ease, background 0.35s ease, opacity 0.35s ease;
     }
 
     .disc-dot.active {
       width: 1.8vh;
       background: var(--accent);
+      opacity: 1;
     }
 
     .disc-progress {
@@ -1107,12 +1109,16 @@
 
       const iss = sky.next_iss;
       const topPlanet = (sky.planets || [])[0];
+      const issSoon = iss && ["Tonight", "This morning", "Tomorrow"].includes(iss.day_label);
       let skySub = "";
-      if (iss) {
+      if (issSoon) {
         const bal = iss.west_balcony ? "West balcony" : `${iss.from_dir}→${iss.to_dir}`;
         skySub = `🛰 ISS ${iss.day_label} ${iss.time} · ${bal} (${iss.max_el}°)`;
       } else if (topPlanet) {
         skySub = `✦ ${topPlanet.name} · ${topPlanet.spot_hint}`;
+      } else if (iss) {
+        const bal = iss.west_balcony ? "West balcony" : `${iss.from_dir}→${iss.to_dir}`;
+        skySub = `🛰 Next ISS ${iss.day_label} ${iss.time} · ${bal} (${iss.max_el}°)`;
       }
       document.getElementById("sparkSkySub").textContent = skySub;
 

@@ -250,8 +250,8 @@ class SkyEngine:
         passes: list[dict[str, Any]] = []
         cur: dict[str, Any] | None = None
 
-        # Scan next 5 days (7200 minutes) in 1-minute steps (~40ms total in C++ sgp4)
-        for step in range(0, 5 * 24 * 60):
+        # Scan next 8 days in 1-minute steps (~60ms total in C++ sgp4)
+        for step in range(0, 8 * 24 * 60):
             t = now_utc + dt.timedelta(minutes=step)
             jd, fr = jday(t.year, t.month, t.day, t.hour, t.minute, 0)
             err, r, _v = sat.sgp4(jd, fr)
