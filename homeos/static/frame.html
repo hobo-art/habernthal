@@ -1223,7 +1223,11 @@
 
     function destroySlot(idx) {
       if (slotTimers[idx]) {
-        clearInterval(slotTimers[idx]);
+        if (typeof slotTimers[idx].cancel === "function") {
+          slotTimers[idx].cancel();
+        } else {
+          clearInterval(slotTimers[idx]);
+        }
         slotTimers[idx] = null;
       }
       if (hlsPlayers[idx]) {
@@ -1277,21 +1281,34 @@
 
         let front = imgA;
         let back = imgB;
+        let alive = true;
+        slotTimers[idx] = { cancel: () => { alive = false; } };
+        const scheduleNext = (ms) => {
+          if (!alive) return;
+          const tid = setTimeout(loadNext, ms);
+          slotTimers[idx] = { cancel: () => { alive = false; clearTimeout(tid); } };
+        };
         const loadNext = () => {
+          if (!alive) return;
+          const incoming = back;
+          const outgoing = front;
           const url = `${ch.frame_url}?t=${Date.now()}`;
-          back.onload = () => {
-            back.style.zIndex = "2";
-            front.style.zIndex = "1";
-            back.style.opacity = "1";
-            setTimeout(() => { front.style.opacity = "0"; }, 720);
-            const tmp = front;
-            front = back;
-            back = tmp;
+          incoming.onload = () => {
+            if (!alive) return;
+            incoming.style.zIndex = "2";
+            outgoing.style.zIndex = "1";
+            incoming.style.opacity = "1";
+            front = incoming;
+            back = outgoing;
+            setTimeout(() => {
+              if (alive && outgoing !== front) outgoing.style.opacity = "0";
+            }, 720);
+            scheduleNext(4500);
           };
-          back.src = url;
+          incoming.onerror = () => scheduleNext(6000);
+          incoming.src = url;
         };
         loadNext();
-        slotTimers[idx] = setInterval(loadNext, 4500);
         return;
       }
 
