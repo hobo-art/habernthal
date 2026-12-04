@@ -6,12 +6,15 @@ set -euo pipefail
 #
 # Usage:
 #   ./build-and-install.sh                 # build APK only
-#   ./build-and-install.sh 192.168.0.204   # build + adb install + set as TV screensaver
+#   ./build-and-install.sh 192.168.0.204   # build + install + set as TV screensaver
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TV_IP="${1:-}"
 FRAME_URL="${FRAME_URL:-http://192.168.0.56:8080/frame}"
+GRADLE_VERSION="${GRADLE_VERSION:-8.9}"
 APK_OUT="$SCRIPT_DIR/app/build/outputs/apk/debug/app-debug.apk"
+TV_ADB_PY="$SCRIPT_DIR/../tv_adb.py"
+TV_VENV_PY="$HOME/.local/share/tcl-tv-control/.venv/bin/python"
 
 echo "[habernthal-frame] Building native Android TV APK for $FRAME_URL ..."
 if command -v gradle >/dev/null 2>&1 && [[ -n "${ANDROID_HOME:-}" ]]; then
@@ -19,9 +22,25 @@ if command -v gradle >/dev/null 2>&1 && [[ -n "${ANDROID_HOME:-}" ]]; then
 elif command -v docker >/dev/null 2>&1; then
   docker run --rm \
     -v "$SCRIPT_DIR:/work" \
+    -v habernthal-gradle-cache:/root/.gradle \
     -w /work \
+    -e GRADLE_VERSION="$GRADLE_VERSION" \
+    -e HOST_UID="$(id -u)" \
+    -e HOST_GID="$(id -g)" \
     ghcr.io/cirruslabs/android-sdk:34 \
-    bash -lc "gradle assembleDebug -PFRAME_URL='$FRAME_URL'"
+    bash -lc '
+      set -euo pipefail
+      GDIR="/root/.gradle/dist/gradle-${GRADLE_VERSION}"
+      if [[ ! -x "${GDIR}/bin/gradle" ]]; then
+        echo "[habernthal-frame] Downloading Gradle ${GRADLE_VERSION} into Docker cache volume..."
+        mkdir -p /root/.gradle/dist
+        curl -fsSL "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -o /tmp/gradle.zip
+        unzip -q /tmp/gradle.zip -d /root/.gradle/dist
+        rm -f /tmp/gradle.zip
+      fi
+      "${GDIR}/bin/gradle" --no-daemon assembleDebug -PFRAME_URL="'"$FRAME_URL"'"
+      chown -R "${HOST_UID}:${HOST_GID}" /work/.gradle /work/app/build 2>/dev/null || true
+    '
 else
   echo "Error: install Docker (recommended) or local Gradle + Android SDK 34." >&2
   exit 1
@@ -31,10 +50,23 @@ echo "[habernthal-frame] Built: $APK_OUT"
 
 if [[ -n "$TV_IP" ]]; then
   echo "[habernthal-frame] Installing to Google TV at $TV_IP:5555 ..."
-  adb connect "$TV_IP:5555"
-  adb -s "$TV_IP:5555" install -r "$APK_OUT"
-  adb -s "$TV_IP:5555" shell settings put secure screensaver_components de.habernthal.frame/.FrameDreamService
-  adb -s "$TV_IP:5555" shell settings put secure screensaver_enabled 1
-  adb -s "$TV_IP:5555" shell am start -n de.habernthal.frame/.FrameActivity
+  if [[ -x "$TV_VENV_PY" && -f "$TV_ADB_PY" && -f "$HOME/.local/share/tcl-tv-control/adbkey" ]]; then
+    TV_HOST="$TV_IP" "$TV_VENV_PY" "$TV_ADB_PY" install "$APK_OUT"
+    TV_HOST="$TV_IP" "$TV_VENV_PY" "$TV_ADB_PY" shell settings put secure screensaver_components de.habernthal.frame/.FrameDreamService
+    TV_HOST="$TV_IP" "$TV_VENV_PY" "$TV_ADB_PY" shell settings put secure screensaver_enabled 1
+    TV_HOST="$TV_IP" "$TV_VENV_PY" "$TV_ADB_PY" shell am start -n de.habernthal.frame/.FrameActivity
+  elif command -v adb >/dev/null 2>&1; then
+    if [[ -f "$HOME/.local/share/tcl-tv-control/adbkey" ]]; then
+      export ADB_VENDOR_KEYS="$HOME/.local/share/tcl-tv-control/adbkey"
+    fi
+    adb connect "$TV_IP:5555"
+    adb -s "$TV_IP:5555" install -r "$APK_OUT"
+    adb -s "$TV_IP:5555" shell settings put secure screensaver_components de.habernthal.frame/.FrameDreamService
+    adb -s "$TV_IP:5555" shell settings put secure screensaver_enabled 1
+    adb -s "$TV_IP:5555" shell am start -n de.habernthal.frame/.FrameActivity
+  else
+    echo "Error: neither tv_adb.py venv nor host adb found. Copy $APK_OUT to habernthal.local to install." >&2
+    exit 1
+  fi
   echo "[habernthal-frame] Installed & set as native Google TV DreamService!"
 fi

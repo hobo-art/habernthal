@@ -1,10 +1,11 @@
 #!/home/govind/.local/share/tcl-tv-control/.venv/bin/python
+import os
 import sys
 from pathlib import Path
 from adb_shell.adb_device import AdbDeviceTcp
 from adb_shell.auth.sign_pythonrsa import PythonRSASigner
 
-HOST = "192.168.0.204"
+HOST = os.environ.get("TV_HOST", "192.168.0.204")
 KEY = Path.home() / ".local/share/tcl-tv-control/adbkey"
 
 
@@ -45,6 +46,12 @@ def main():
             url = sys.argv[2]
             pkg = sys.argv[3] if len(sys.argv) > 3 else "com.phlox.tvwebbrowser"
             print(dev.shell(f"am start -a android.intent.action.VIEW -p {pkg} -d '{url}'"))
+        elif cmd == "install":
+            apk = Path(sys.argv[2]).expanduser().resolve()
+            remote = f"/data/local/tmp/{apk.name}"
+            dev.push(str(apk), remote)
+            print(dev.shell(f"pm install -r '{remote}'", read_timeout_s=60.0))
+            dev.shell(f"rm -f '{remote}'")
         else:
             print("Unknown cmd:", cmd, file=sys.stderr)
             sys.exit(2)
