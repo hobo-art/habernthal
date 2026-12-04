@@ -9,7 +9,7 @@ TARGET_DIR="${HOME}/aspire-windows-backup"
 
 echo "=== Habernthal Stage 1: Restore & Verify ASPIRE_BACKUP ==="
 
-DEV=$(blkid -L ASPIRE_BACKUP || true)
+DEV=$(blkid -L ASPIRE_BACK || blkid -L ASPIRE_BACKUP || true)
 if [[ -z "$DEV" ]]; then
   echo "ERROR: No partition labeled ASPIRE_BACKUP found. Check 'lsblk -f'." >&2
   exit 1

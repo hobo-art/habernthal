@@ -70,11 +70,11 @@ $maxShrinkGB = [math]::Round(($cPart.Size - $supported.SizeMin) / 1GB, 2)
 
 Write-Host "C: current size:     $currentGB GB"
 Write-Host "C: minimum size:     $minGB GB"
-Write-Host "Max shrinkable now:  $maxShrinkGB GB (requested ASPIRE_BACKUP: $PartitionSizeGB GB)"
+Write-Host "Max shrinkable now:  $maxShrinkGB GB (requested ASPIRE_BACK: $PartitionSizeGB GB)"
 
-$existingBackup = Get-Volume -FileSystemLabel 'ASPIRE_BACKUP' -ErrorAction SilentlyContinue
+$existingBackup = Get-Volume -FileSystemLabel 'ASPIRE_BACK' -ErrorAction SilentlyContinue
 if ($existingBackup) {
-    Write-Host "Existing ASPIRE_BACKUP volume detected on drive $($existingBackup.DriveLetter): ($([math]::Round($existingBackup.Size / 1GB, 2)) GB)" -ForegroundColor Green
+    Write-Host "Existing ASPIRE_BACK volume detected on drive $($existingBackup.DriveLetter): ($([math]::Round($existingBackup.Size / 1GB, 2)) GB)" -ForegroundColor Green
 }
 
 if ($CheckOnly) {
@@ -85,7 +85,7 @@ if ($CheckOnly) {
     exit 0
 }
 
-# 3. Create ASPIRE_BACKUP partition if not already present
+# 3. Create ASPIRE_BACK partition if not already present
 if (-not $existingBackup) {
     if ($maxShrinkGB -lt ($PartitionSizeGB + 2)) {
         Write-Host "Turning off hibernation (hiberfil.sys) to free contiguous tail space..." -ForegroundColor Yellow
@@ -102,20 +102,20 @@ if (-not $existingBackup) {
     }
 
     $targetCSize = $cPart.Size - ($PartitionSizeGB * 1GB)
-    Write-Host "`n[3/5] Shrinking C: by $PartitionSizeGB GB and creating exFAT ASPIRE_BACKUP..." -ForegroundColor Yellow
+    Write-Host "`n[3/5] Shrinking C: by $PartitionSizeGB GB and creating exFAT ASPIRE_BACK..." -ForegroundColor Yellow
     Resize-Partition -DriveLetter C -Size $targetCSize
 
     $newPart = New-Partition -DiskNumber $cPart.DiskNumber -UseMaximumSize -AssignDriveLetter
-    $vol = Format-Volume -Partition $newPart -FileSystem exFAT -NewFileSystemLabel 'ASPIRE_BACKUP' -Confirm:$false
+    $vol = Format-Volume -Partition $newPart -FileSystem exFAT -NewFileSystemLabel 'ASPIRE_BACK' -Confirm:$false
     $driveLetter = $vol.DriveLetter
 } else {
     $driveLetter = $existingBackup.DriveLetter
     if (-not $driveLetter) {
-        $p = Get-Partition | Where-Object { ($_ | Get-Volume -ErrorAction SilentlyContinue).FileSystemLabel -eq 'ASPIRE_BACKUP' } | Select-Object -First 1
+        $p = Get-Partition | Where-Object { ($_ | Get-Volume -ErrorAction SilentlyContinue).FileSystemLabel -eq 'ASPIRE_BACK' } | Select-Object -First 1
         $p | Add-PartitionAccessPath -AssignDriveLetter
         $driveLetter = (Get-Partition -DiskNumber $p.DiskNumber -PartitionNumber $p.PartitionNumber).DriveLetter
     }
-    Write-Host "`n[3/5] Reusing existing ASPIRE_BACKUP on ${driveLetter}:..." -ForegroundColor Green
+    Write-Host "`n[3/5] Reusing existing ASPIRE_BACK on ${driveLetter}:..." -ForegroundColor Green
 }
 
 $destRoot = "${driveLetter}:\Aspire7_Backup"
