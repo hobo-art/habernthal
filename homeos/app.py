@@ -16,13 +16,14 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from services.ai import ai_status, extract_photo_notes, parse_note_text, parse_voice_smart, transcribe_audio_file, warmup_async
 from services.discovery import DiscoveryEngine
 from services.feeds import BERLIN, FeedCache
+from services.livecam import LiveCamProxy
 from services.sky import SkyEngine
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -36,6 +37,7 @@ TV_FRAME_URL = os.environ.get("HOMEOS_TV_FRAME_URL", "http://192.168.0.56:8080/f
 feeds = FeedCache()
 sky_engine = SkyEngine()
 discovery_engine = DiscoveryEngine()
+livecam = LiveCamProxy()
 
 
 def get_db() -> sqlite3.Connection:
@@ -733,6 +735,45 @@ async def api_open_on_tv():
     except Exception as exc:
         return JSONResponse({"ok": False, "detail": str(exc)}, status_code=200)
     return res
+
+
+@app.get("/api/livecam/heidelberg/poster.jpg")
+async def api_livecam_poster():
+    try:
+        data = await livecam.get_poster()
+        return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+
+@app.get("/api/livecam/heidelberg/stream.m3u8")
+async def api_livecam_m3u8():
+    try:
+        text = await livecam.get_media_playlist()
+        return Response(
+            content=text,
+            media_type="application/vnd.apple.mpegurl",
+            headers={"Cache-Control": "no-store"},
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+
+@app.get("/api/livecam/heidelberg/seg/{seg_id}")
+async def api_livecam_segment(seg_id: str):
+    data = await livecam.get_segment(seg_id)
+    if not data:
+        raise HTTPException(status_code=404, detail="Segment expired")
+    return Response(content=data, media_type="video/mp2t", headers={"Cache-Control": "public, max-age=30"})
+
+
+@app.get("/api/livecam/altebruecke.jpg")
+async def api_livecam_alte():
+    try:
+        data = await livecam.get_alte_bruecke()
+        return Response(content=data, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
 
 
 @app.websocket("/ws")

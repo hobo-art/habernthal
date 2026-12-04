@@ -163,7 +163,7 @@
 
     .col-right {
       display: grid;
-      grid-template-rows: auto 1fr;
+      grid-template-rows: 1.04fr 1fr;
       gap: 1.8vh;
       min-height: 0;
     }
@@ -780,6 +780,162 @@
       border: 1px solid var(--hairline);
     }
 
+    /* Discovery Event Photo Backdrop */
+    .disc-photo {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .disc-photo.has-img { opacity: 0.24; }
+
+    .disc-photo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(20, 18, 15, 0.35) 0%, var(--surface-elevated) 92%);
+    }
+
+    .explorer-card > :not(.disc-photo) {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Cinematic Live Visual Window (Heidelberg Altstadt 720p Live Video + Sleeps Glass Overlay) */
+    .live-window-card {
+      position: relative;
+      padding: 0;
+      overflow: hidden;
+      background: #14120F;
+      border: 1px solid var(--hairline);
+    }
+
+    .live-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: contrast(1.04) saturate(1.06);
+    }
+
+    .live-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(15, 13, 11, 0.42) 0%,
+        rgba(15, 13, 11, 0.04) 36%,
+        rgba(15, 13, 11, 0.16) 56%,
+        rgba(15, 13, 11, 0.86) 100%
+      );
+      pointer-events: none;
+    }
+
+    .cam-top-bar {
+      position: absolute;
+      top: 1.5vh;
+      left: 1.4vw;
+      right: 1.4vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .cam-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5vw;
+      padding: 0.45vh 0.9vw;
+      border-radius: 999px;
+      background: rgba(18, 16, 14, 0.58);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #F4EFE6;
+      font-size: 1.25vh;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .cam-dot {
+      width: 0.85vh;
+      height: 0.85vh;
+      border-radius: 50%;
+      background: #5FD18A;
+      box-shadow: 0 0 0 0.35vh rgba(95, 209, 138, 0.25);
+      animation: camPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes camPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.65; transform: scale(0.9); }
+    }
+
+    .cam-sleeps-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 1.6vh 1.6vw 1.5vh;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1vw;
+      z-index: 2;
+      color: #F5F0E7;
+    }
+
+    .cam-sleeps-overlay .eyebrow {
+      color: rgba(245, 240, 231, 0.72);
+      margin-bottom: 0.2vh;
+    }
+
+    .cam-sleeps-overlay .sleeps-title {
+      color: #FAF6EE;
+      font-size: 3.3vh;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .cam-sleeps-overlay .sleeps-sub {
+      color: rgba(245, 240, 231, 0.8);
+      font-size: 1.5vh;
+    }
+
+    .cam-sleeps-overlay .sleeps-dots { margin-top: 0.7vh; }
+
+    .cam-sleeps-overlay .sleeps-num {
+      font-size: 7.4vh;
+      color: #F28B63;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+    }
+
+    .cam-sleeps-overlay .sleeps-label {
+      color: rgba(245, 240, 231, 0.82);
+    }
+
+    .mobile-app-link {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #FAF7F1;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -799,7 +955,64 @@
       pointer-events: none;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Portrait Phone Responsive Mode (clean scrollable view + 1-tap jump to /app) */
+    @media (max-width: 820px) {
+      html, body { height: auto; overflow-y: auto; overflow-x: hidden; }
+      .frame { height: auto; min-height: 100vh; padding: 14px; gap: 14px; }
+      .masthead { flex-wrap: wrap; gap: 8px; padding-bottom: 10px; }
+      .brand { font-size: 28px; }
+      .date-meta { font-size: 13px; }
+      .clock { font-size: 28px; }
+      .live-pill { font-size: 11px; }
+      .mobile-app-link { display: inline-flex; }
+      .canvas { grid-template-columns: 1fr; height: auto; gap: 14px; }
+      .col-left, .col-right { display: flex; flex-direction: column; gap: 14px; }
+      .col-right { order: -1; }
+      .card { border-radius: 18px; padding: 16px; overflow: visible; }
+      .live-window-card { height: 220px; padding: 0; overflow: hidden; }
+      .cam-pill { font-size: 10.5px; padding: 4px 10px; gap: 6px; }
+      .cam-dot { width: 7px; height: 7px; }
+      .cam-sleeps-overlay { padding: 12px 14px; }
+      .cam-sleeps-overlay .sleeps-title { font-size: 22px; }
+      .cam-sleeps-overlay .sleeps-sub { font-size: 12.5px; }
+      .cam-sleeps-overlay .sleeps-num { font-size: 42px; }
+      .cam-sleeps-overlay .sleeps-label { font-size: 10px; }
+      .eyebrow { font-size: 11px; margin-bottom: 8px; }
+      .tram-hero { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .line-badge { width: 34px; height: 34px; font-size: 18px; border-radius: 9px; }
+      .tram-big-min { font-size: 40px; }
+      .tram-unit { font-size: 14px; }
+      .tram-dest { font-size: 16px; }
+      .tram-sub { font-size: 12.5px; }
+      .dep-chip { font-size: 12px; padding: 5px 10px; }
+      .tram-north-row { flex-direction: column; align-items: flex-start; gap: 4px; font-size: 12.5px; }
+      .weather-card { grid-template-columns: 1fr; gap: 12px; overflow: hidden; }
+      .weather-left { border-right: none; border-bottom: 1px solid var(--hairline); padding-right: 0; padding-bottom: 10px; }
+      .weather-glyph { width: 38px; height: 38px; }
+      .weather-temp { font-size: 42px; }
+      .weather-meta { font-size: 13px; white-space: normal; }
+      .gear-headline { font-size: 21px; }
+      .gear-pill { font-size: 12.5px; padding: 4px 10px; }
+      .balcony-sky-line { font-size: 12.5px; white-space: normal; }
+      .duo { grid-template-columns: 1fr; gap: 14px; }
+      .explorer-card { overflow: hidden; min-height: 175px; }
+      .explorer-title { font-size: 22px; }
+      .explorer-blurb { font-size: 13.5px; }
+      .explorer-foot { font-size: 12px; white-space: normal; }
+      .disc-badge { font-size: 10.5px; padding: 3px 8px; }
+      .spark-ml { font-size: 28px; }
+      .spark-pair { font-size: 14px; }
+      .moon-glyph { width: 38px; height: 38px; }
+      .spark-quest { font-size: 13px; }
+      .spark-sky-sub { font-size: 12px; }
+      .note-title { font-size: 15px; }
+      .note-body { font-size: 13px; }
+      .note-meta { font-size: 11px; }
+      .note-item { padding: 12px; gap: 10px; grid-template-columns: 4px 1fr auto; }
+    }
   </style>
+  <script src="/static/hls.light.min.js" defer></script>
 </head>
 <body class="theme-day">
   <div class="frame">
@@ -809,6 +1022,7 @@
         <div class="date-meta" id="dateMeta">Dossenheim</div>
       </div>
       <div class="clock-group">
+        <a class="mobile-app-link" href="/app">📱 Phone App</a>
         <div class="live-pill">
           <span class="live-dot" id="liveDot"></span>
           <span id="liveText">Live</span>
@@ -891,6 +1105,7 @@
         <!-- Bottom Duo: Live Discovery & Horizon Carousel + Word, Moon & Sky -->
         <div class="duo">
           <article class="card explorer-card">
+            <div class="disc-photo" id="discPhoto" aria-hidden="true"></div>
             <div class="disc-body" id="discBody">
               <div class="eyebrow">
                 <span id="explorerEyebrow">Heidelberg Live</span>
@@ -928,18 +1143,28 @@
         </div>
       </section>
 
-      <!-- Right Column: How Many Sleeps + Live Family Notes -->
+      <!-- Right Column: Live Heidelberg Window (+ Sleeps) & Shared Family Board -->
       <section class="col-right">
-        <article class="card sleeps-card">
-          <div>
-            <div class="eyebrow" style="margin-bottom:0.4vh;"><span>How Many Sleeps?</span></div>
-            <div class="sleeps-title" id="sleepsTitle">Nikolaus Morning</div>
-            <div class="sleeps-sub" id="sleepsSub">Polish boots by the door</div>
-            <div class="sleeps-dots" id="sleepsDots"></div>
+        <article class="card live-window-card" aria-label="Live Heidelberg Altstadt camera">
+          <video class="live-video" id="liveCamVideo" autoplay muted playsinline loop poster="/api/livecam/heidelberg/poster.jpg"></video>
+          <div class="live-vignette"></div>
+          <div class="cam-top-bar">
+            <div class="cam-pill">
+              <span class="cam-dot"></span>
+              <span id="camLabel">Live · Heidelberg Altstadt</span>
+            </div>
           </div>
-          <div class="sleeps-num-wrap">
-            <div class="sleeps-num" id="sleepsNum">2</div>
-            <div class="sleeps-label" id="sleepsLabel">sleeps</div>
+          <div class="cam-sleeps-overlay">
+            <div>
+              <div class="eyebrow"><span>How Many Sleeps?</span></div>
+              <div class="sleeps-title" id="sleepsTitle">Nikolaus Morning</div>
+              <div class="sleeps-sub" id="sleepsSub">Polish boots by the door</div>
+              <div class="sleeps-dots" id="sleepsDots"></div>
+            </div>
+            <div class="sleeps-num-wrap">
+              <div class="sleeps-num" id="sleepsNum">2</div>
+              <div class="sleeps-label" id="sleepsLabel">sleeps</div>
+            </div>
           </div>
         </article>
 
@@ -1086,7 +1311,7 @@
             blurb: state.explorer?.blurb || "",
             footer: state.explorer?.transit ? `${state.explorer.area} · ${state.explorer.transit}` : "",
           }];
-      const deckSig = deck.map(d => `${d.id}:${d.title}`).join("|");
+      const deckSig = deck.map(d => `${d.id}:${d.title}:${d.image_url || ""}`).join("|");
       const deckChanged = deckSig !== lastDeckSig;
       discoveryDeck = deck;
       if (deckChanged) {
@@ -1235,6 +1460,16 @@
         const foot = document.getElementById("explorerFoot");
         foot.textContent = item.footer || "";
         foot.className = `explorer-foot ${item.kind === "radar" ? "is-radar" : ""}`;
+        const photo = document.getElementById("discPhoto");
+        if (photo) {
+          if (item.image_url) {
+            const safeUrl = String(item.image_url).replace(/"/g, "%22");
+            photo.style.backgroundImage = `url("${safeUrl}")`;
+            photo.classList.add("has-img");
+          } else {
+            photo.classList.remove("has-img");
+          }
+        }
         document.getElementById("discDots").innerHTML = discoveryDeck.map((_, i) =>
           `<span class="disc-dot ${i === (discIndex % discoveryDeck.length) ? "active" : ""}"></span>`
         ).join("");
@@ -1268,6 +1503,119 @@
         renderDiscoverySlide(true);
       }, DISC_INTERVAL_MS);
     }
+
+    // Live 720p Heidelberg Altstadt HLS Video Window (with resilient fallback)
+    let hlsPlayer = null;
+    let liveCamStarted = false;
+    let camMode = "heidelberg"; // toggles between "heidelberg" (720p HLS) and "altebruecke" (Neckar still)
+
+    function refreshFallbackPoster() {
+      const video = document.getElementById("liveCamVideo");
+      if (!video) return;
+      const base = camMode === "altebruecke"
+        ? "/api/livecam/altebruecke.jpg"
+        : "/api/livecam/heidelberg/poster.jpg";
+      video.setAttribute("poster", `${base}?t=${Date.now()}`);
+    }
+
+    function stopLiveHls() {
+      if (hlsPlayer) {
+        try { hlsPlayer.destroy(); } catch (e) {}
+        hlsPlayer = null;
+      }
+      const video = document.getElementById("liveCamVideo");
+      if (video) {
+        try { video.pause(); } catch (e) {}
+        video.removeAttribute("src");
+        try { video.load(); } catch (e) {}
+      }
+    }
+
+    function initLiveCam() {
+      const video = document.getElementById("liveCamVideo");
+      const label = document.getElementById("camLabel");
+      if (!video) return;
+      video.muted = true;
+      video.playsInline = true;
+
+      if (camMode === "altebruecke") {
+        stopLiveHls();
+        if (label) label.textContent = "Live · Alte Brücke & Neckar";
+        refreshFallbackPoster();
+        return;
+      }
+
+      if (label) label.textContent = "Live · Heidelberg Altstadt";
+      const streamUrl = "/api/livecam/heidelberg/stream.m3u8";
+      stopLiveHls();
+      refreshFallbackPoster();
+
+      if (window.Hls && window.Hls.isSupported()) {
+        hlsPlayer = new window.Hls({
+          lowLatencyMode: false,
+          liveSyncDurationCount: 3,
+          liveMaxLatencyDurationCount: 7,
+          maxBufferLength: 14,
+          backBufferLength: 8,
+          enableWorker: true,
+        });
+        hlsPlayer.loadSource(streamUrl);
+        hlsPlayer.attachMedia(video);
+        hlsPlayer.on(window.Hls.Events.MANIFEST_PARSED, () => {
+          video.play().catch(() => {});
+        });
+        hlsPlayer.on(window.Hls.Events.ERROR, (_, data) => {
+          if (!data || !data.fatal) return;
+          if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
+            setTimeout(() => {
+              if (hlsPlayer && camMode === "heidelberg") hlsPlayer.startLoad();
+            }, 3000);
+          } else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) {
+            hlsPlayer.recoverMediaError();
+          } else {
+            stopLiveHls();
+            refreshFallbackPoster();
+            setTimeout(() => {
+              if (camMode === "heidelberg") initLiveCam();
+            }, 25000);
+          }
+        });
+      } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+        video.src = streamUrl;
+        video.play().catch(() => {});
+      }
+    }
+
+    // Periodic health check: refresh poster if paused/altebruecke, nudge playback if stalled
+    setInterval(() => {
+      const video = document.getElementById("liveCamVideo");
+      if (!video) return;
+      if (camMode === "altebruecke") {
+        refreshFallbackPoster();
+        return;
+      }
+      if (video.paused || video.readyState < 2) {
+        refreshFallbackPoster();
+        video.play().catch(() => {});
+      }
+    }, 60000);
+
+    // Optional tap on live camera card cycles Heidelberg Altstadt (720p stream) <-> Alte Brücke
+    const camCard = document.querySelector(".live-window-card");
+    if (camCard) {
+      camCard.style.cursor = "pointer";
+      camCard.addEventListener("click", () => {
+        camMode = camMode === "heidelberg" ? "altebruecke" : "heidelberg";
+        initLiveCam();
+      });
+    }
+
+    window.addEventListener("load", () => {
+      if (!liveCamStarted) {
+        liveCamStarted = true;
+        initLiveCam();
+      }
+    });
 
     let ws = null;
     function connectWs() {

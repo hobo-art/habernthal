@@ -161,6 +161,8 @@ class DiscoveryEngine:
 
                 if key not in grouped:
                     badge, tone = _event_when_badge(start_dt, today)
+                    img_obj = ev.get("image") or {}
+                    img_url = img_obj.get("url", "") if isinstance(img_obj, dict) else ""
                     grouped[key] = {
                         "key": key,
                         "id": f"hd-{ev.get('id')}",
@@ -177,6 +179,7 @@ class DiscoveryEngine:
                         "blurb": desc[:155].rsplit(" ", 1)[0] + ("…" if len(desc) > 155 else ""),
                         "extra_times": [],
                         "url": ev.get("url", ""),
+                        "image_url": img_url,
                     }
                 else:
                     # Record additional showtime cleanly
@@ -269,6 +272,7 @@ class DiscoveryEngine:
                     "title": title,
                     "blurb": blurb,
                     "footer": f"{ev['venue']} · {ev['transit']}{extra}",
+                    "image_url": ev.get("image_url", ""),
                 }
             )
 
