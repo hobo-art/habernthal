@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Habernthal — Ambient Frame</title>
+  <title>Habernthal — Un-Clocked Living Frame</title>
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Malayalam:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #F5F1E8;
@@ -28,31 +28,33 @@
       --ochre-soft: rgba(185, 126, 36, 0.15);
       --plum: #6B4D6E;
       --plum-soft: rgba(107, 77, 110, 0.14);
+      --cyan: #5BC4E8;
       --shadow: 0 1.2vh 3.4vh rgba(31, 29, 26, 0.06);
       --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
       --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ml: "Noto Sans Malayalam", "Plus Jakarta Sans", sans-serif;
     }
 
     body.theme-twilight {
-      --bg: #11100F;
-      --bg-glow: radial-gradient(ellipse 78% 68% at 14% 10%, rgba(235, 116, 56, 0.17), transparent 58%),
-                 radial-gradient(ellipse 72% 76% at 88% 88%, rgba(72, 128, 186, 0.15), transparent 60%),
-                 radial-gradient(ellipse 55% 45% at 52% 48%, rgba(196, 124, 52, 0.07), transparent 65%),
-                 #11100F;
-      --surface: rgba(31, 28, 25, 0.88);
-      --surface-elevated: rgba(28, 25, 22, 0.82);
-      --hairline: rgba(255, 232, 204, 0.12);
+      --bg: #0D0C0B;
+      --bg-glow: radial-gradient(ellipse 78% 68% at 14% 10%, rgba(235, 116, 56, 0.15), transparent 58%),
+                 radial-gradient(ellipse 72% 76% at 88% 88%, rgba(72, 128, 186, 0.13), transparent 60%),
+                 #0D0C0B;
+      --surface: rgba(26, 23, 20, 0.86);
+      --surface-elevated: rgba(24, 21, 18, 0.80);
+      --hairline: rgba(255, 232, 204, 0.13);
       --ink: #F7F1E7;
-      --muted: #ABA192;
+      --muted: #B0A595;
       --accent: #F08A5D;
-      --accent-soft: rgba(240, 138, 93, 0.19);
+      --accent-soft: rgba(240, 138, 93, 0.20);
       --sage: #6FC49D;
       --sage-soft: rgba(111, 196, 157, 0.17);
       --ochre: #F0BC62;
       --ochre-soft: rgba(240, 188, 98, 0.18);
-      --plum: #C69ED0;
-      --plum-soft: rgba(198, 158, 208, 0.18);
-      --shadow: 0 1.8vh 4.8vh rgba(0, 0, 0, 0.48);
+      --plum: #C8A2D4;
+      --plum-soft: rgba(200, 162, 212, 0.18);
+      --shadow: 0 1.8vh 4.8vh rgba(0, 0, 0, 0.52);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -68,19 +70,1048 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Subtle archival grain */
+    /* Subtle tactile film grain */
     body::before {
       content: "";
       position: fixed;
       inset: 0;
       pointer-events: none;
-      opacity: 0.025;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
       z-index: 999;
     }
 
-    /* Proportional 100vh Cinema Living-Room Frame */
-    .frame {
+    body:not(.surface-door) .door-surface { display: none !important; }
+    body.surface-door .tv-instrument { display: none !important; }
+
+    /* =====================================================================
+       55-INCH TV INSTRUMENT: 4 FULL-BLEED UN-CLOCKED CHANNELS
+       ===================================================================== */
+    .tv-instrument {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #0A0908;
+      color: #F7F1E7;
+    }
+
+    .tv-channel {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1;
+    }
+
+    .tv-channel.active {
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 5;
+    }
+
+    /* ---------------- CH 01: LIVING WINDOW (FULL-BLEED) ---------------- */
+    .win-backdrop {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 85% 75% at 42% 35%, #123e73 0%, #0a203e 54%, #080a0f 100%);
+      overflow: hidden;
+    }
+
+    .win-media {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .win-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: contrast(1.04) saturate(1.12);
+    }
+
+    /* True 16:9 edge-to-edge overscan on YouTube embeds so zero badges/watermarks show */
+    .win-iframe {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 128%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      min-width: 128%;
+      min-height: 128%;
+      transform: translate(-50%, -43%);
+      border: 0;
+      pointer-events: none;
+    }
+
+    .win-dust {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      opacity: 0.55;
+      z-index: 2;
+    }
+
+    .win-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      background:
+        linear-gradient(180deg, rgba(8, 9, 12, 0.80) 0%, rgba(8, 9, 12, 0.16) 24%, rgba(8, 9, 12, 0.08) 56%, rgba(10, 9, 8, 0.88) 92%, rgba(10, 9, 8, 0.96) 100%),
+        radial-gradient(ellipse 68% 60% at 24% 48%, rgba(8, 10, 14, 0.42) 0%, transparent 72%),
+        radial-gradient(ellipse 38% 26% at 92% 6%, rgba(8, 9, 12, 0.72) 0%, transparent 74%);
+    }
+
+    .win-hud {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      padding: 3.1vh 3.2vw 2.4vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Top Floating Horizon */
+    .top-horizon {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: start;
+      gap: 2vw;
+    }
+
+    .brand-lock {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45vh;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: baseline;
+      gap: 1.1vw;
+    }
+
+    .brand-mark {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 5.5vh;
+      line-height: 0.94;
+      letter-spacing: -0.015em;
+      color: #F7F1E7;
+      text-shadow: 0 4px 22px rgba(0, 0, 0, 0.5);
+    }
+
+    .brand-mark span { color: #F0BC62; }
+
+    .evening-phase {
+      font-family: var(--mono);
+      font-size: 1.32vh;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #F0BC62;
+      padding: 0.4vh 0.8vw;
+      border-radius: 999px;
+      background: rgba(12, 11, 10, 0.56);
+      border: 1px solid rgba(240, 188, 98, 0.30);
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-family: var(--mono);
+      font-size: 1.38vh;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(247, 241, 231, 0.72);
+    }
+
+    .live-badge-row {
+      margin-top: 0.65vh;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55vw;
+      width: fit-content;
+      padding: 0.42vh 0.85vw;
+      border-radius: 999px;
+      background: rgba(10, 11, 14, 0.52);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(247, 241, 231, 0.14);
+      font-family: var(--mono);
+      font-size: 1.22vh;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(247, 241, 231, 0.86);
+    }
+
+    .led-dot {
+      width: 0.82vh;
+      height: 0.82vh;
+      border-radius: 50%;
+      background: #6FC49D;
+      box-shadow: 0 0 1.2vh rgba(111, 196, 157, 0.85);
+      animation: softBreath 3.2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes softBreath {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.84); }
+    }
+
+    /* Center Wohnung 4 Horizon Arc */
+    .horizon-compass {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2vh;
+      padding-top: 0.3vh;
+    }
+
+    .horizon-compass svg {
+      width: 24vw;
+      max-width: 420px;
+      height: 7.4vh;
+      overflow: visible;
+    }
+
+    .horizon-caption {
+      font-family: var(--mono);
+      font-size: 1.15vh;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(240, 188, 98, 0.86);
+    }
+
+    /* Right Unhurried Clock + Kochi Tether */
+    .clock-corner {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.45vh;
+    }
+
+    .tv-clock {
+      font-family: var(--serif);
+      font-size: 6.8vh;
+      line-height: 0.86;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: #F7F1E7;
+      text-shadow: 0 4px 22px rgba(0, 0, 0, 0.55);
+    }
+
+    .dual-world {
+      font-family: var(--mono);
+      font-size: 1.32vh;
+      letter-spacing: 0.05em;
+      color: rgba(247, 241, 231, 0.74);
+    }
+
+    .dual-world strong {
+      color: #F0BC62;
+      font-weight: 600;
+    }
+
+    .unclocked-note {
+      font-size: 1.38vh;
+      font-style: italic;
+      color: rgba(247, 241, 231, 0.62);
+      max-width: 26vw;
+    }
+
+    /* Middle Floating "Tonight's Sideways Spark" Whisper */
+    .spark-whisper-wrap {
+      max-width: 54vw;
+      padding: 1.8vh 0;
+      transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .spark-whisper-wrap.fading {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .whisper-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65vw;
+      font-family: var(--mono);
+      font-size: 1.28vh;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #F0BC62;
+      margin-bottom: 1.15vh;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+    }
+
+    .whisper-firefly {
+      width: 0.85vh;
+      height: 0.85vh;
+      border-radius: 50%;
+      background: #F0BC62;
+      box-shadow: 0 0 1.4vh rgba(240, 188, 98, 0.9);
+      animation: softBreath 3.8s ease-in-out infinite;
+    }
+
+    .whisper-prompt {
+      font-family: var(--serif);
+      font-size: 4.35vh;
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+      color: #FBF6EE;
+      text-shadow: 0 4px 28px rgba(0, 0, 0, 0.78), 0 1px 4px rgba(0, 0, 0, 0.85);
+    }
+
+    .whisper-sub {
+      margin-top: 1.15vh;
+      font-size: 1.72vh;
+      font-style: italic;
+      color: rgba(247, 241, 231, 0.78);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Bottom Tactile Shelf — ZERO Empty Voids */
+    .bottom-shelf {
+      display: flex;
+      flex-direction: column;
+      gap: 1.45vh;
+    }
+
+    .shelf-cards {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.4vw;
+    }
+
+    .stubs-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 1.15vw;
+      min-width: 0;
+      flex-wrap: nowrap;
+    }
+
+    .ticket-stub {
+      position: relative;
+      background: rgba(18, 16, 14, 0.74);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(247, 241, 231, 0.16);
+      border-radius: 1.5vh;
+      padding: 1.55vh 1.45vw;
+      min-width: 15vw;
+      max-width: 21vw;
+      box-shadow: 0 1.2vh 3vh rgba(0, 0, 0, 0.42);
+    }
+
+    .ticket-stub.sleeps-stub {
+      min-width: 20.5vw;
+      max-width: 25vw;
+      border-color: rgba(240, 188, 98, 0.42);
+      background: linear-gradient(135deg, rgba(240, 138, 93, 0.24) 0%, rgba(18, 16, 14, 0.84) 72%);
+    }
+
+    .ticket-stub.fresh-stub {
+      box-shadow: 0 0 0 2px #F08A5D, 0 1.4vh 3.4vh rgba(240, 138, 93, 0.35);
+      animation: stubGlide 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes stubGlide {
+      0% { opacity: 0; transform: translateY(14px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .stub-kicker {
+      font-family: var(--mono);
+      font-size: 1.15vh;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #F0BC62;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7vw;
+      margin-bottom: 0.45vh;
+    }
+
+    .stub-stamp {
+      width: 2.4vh;
+      height: 2.4vh;
+      flex-shrink: 0;
+    }
+
+    .stub-title {
+      font-family: var(--serif);
+      font-size: 3.05vh;
+      line-height: 1.04;
+      color: #FBF6EE;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stub-sub {
+      font-size: 1.45vh;
+      color: rgba(247, 241, 231, 0.70);
+      margin-top: 0.35vh;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Sleeps Brass Bead Abacus */
+    .bead-abacus {
+      margin-top: 1.15vh;
+      display: flex;
+      align-items: center;
+      gap: 0.9vw;
+    }
+
+    .bead-wire {
+      flex: 1;
+      height: 1px;
+      background: rgba(240, 188, 98, 0.38);
+      display: flex;
+      align-items: center;
+      gap: 0.65vw;
+    }
+
+    .brass-bead {
+      width: 1.25vh;
+      height: 1.25vh;
+      border-radius: 50%;
+      background: #F0BC62;
+      box-shadow: 0 0 1.2vh rgba(240, 188, 98, 0.8);
+      flex-shrink: 0;
+    }
+
+    .bead-count {
+      font-family: var(--serif);
+      font-size: 3.6vh;
+      line-height: 0.85;
+      color: #F08A5D;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 2vh rgba(240, 138, 93, 0.45);
+    }
+
+    /* Dialect & Moon Corner Card */
+    .dialect-pill {
+      background: rgba(16, 15, 14, 0.76);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(247, 241, 231, 0.16);
+      border-radius: 1.5vh;
+      padding: 1.45vh 1.55vw;
+      display: flex;
+      align-items: center;
+      gap: 1.25vw;
+      flex-shrink: 0;
+      box-shadow: 0 1.2vh 3vh rgba(0, 0, 0, 0.42);
+    }
+
+    .dialect-text { text-align: right; }
+
+    .ml-glyph {
+      font-family: var(--ml);
+      font-size: 3.35vh;
+      font-weight: 700;
+      line-height: 1.15;
+      color: #F08A5D;
+    }
+
+    .ml-word {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 2.55vh;
+      line-height: 1.05;
+      color: #FBF6EE;
+    }
+
+    .ml-meaning {
+      font-family: var(--mono);
+      font-size: 1.22vh;
+      color: rgba(247, 241, 231, 0.68);
+      margin-top: 0.25vh;
+    }
+
+    .moon-orb {
+      width: 5.6vh;
+      height: 5.6vh;
+      flex-shrink: 0;
+    }
+
+    /* Hairline Sub-Etha Footer */
+    .subetha-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.8vw;
+      padding-top: 1.1vh;
+      border-top: 1px solid rgba(247, 241, 231, 0.14);
+      font-family: var(--mono);
+      font-size: 1.32vh;
+      color: rgba(247, 241, 231, 0.78);
+    }
+
+    .subetha-line {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .subetha-line b {
+      color: #F0BC62;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+
+    .spine-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 1vw;
+      flex-shrink: 0;
+      color: #6FC49D;
+    }
+
+    .freq-chip {
+      color: rgba(247, 241, 231, 0.65);
+      padding-left: 0.9vw;
+      border-left: 1px solid rgba(247, 241, 231, 0.16);
+    }
+
+    /* ---------------- CH 02: EXHIBITION PLATE (MUSEUM POSTER) ---------------- */
+    .plate-bg-wrap {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #12100E;
+    }
+
+    .plate-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 35%;
+      opacity: 0;
+      transform: scale(1.02);
+      transition: opacity 1.1s ease, transform 24s linear;
+    }
+
+    .plate-bg-img.visible {
+      opacity: 1;
+      transform: scale(1.09);
+    }
+
+    .plate-scrim {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(100deg, rgba(10, 9, 8, 0.92) 0%, rgba(10, 9, 8, 0.62) 42%, rgba(10, 9, 8, 0.14) 76%, rgba(10, 9, 8, 0.32) 100%),
+        linear-gradient(180deg, rgba(10, 9, 8, 0.45) 0%, transparent 22%, rgba(10, 9, 8, 0.86) 100%);
+    }
+
+    .plate-hud {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      padding: 3.6vh 3.8vw 2.8vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .plate-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .plate-pill {
+      font-family: var(--mono);
+      font-size: 1.38vh;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #F0BC62;
+      padding: 0.6vh 1.2vw;
+      border-radius: 999px;
+      background: rgba(14, 13, 12, 0.66);
+      border: 1px solid rgba(240, 188, 98, 0.38);
+    }
+
+    .plate-center {
+      max-width: 56vw;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .plate-center.fading {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .plate-eyebrow {
+      font-family: var(--mono);
+      font-size: 1.45vh;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #F08A5D;
+      margin-bottom: 1.2vh;
+    }
+
+    .plate-title {
+      font-family: var(--serif);
+      font-size: 8.6vh;
+      line-height: 0.96;
+      letter-spacing: -0.02em;
+      color: #FBF6EE;
+      text-shadow: 0 6px 32px rgba(0, 0, 0, 0.65);
+    }
+
+    .plate-blurb {
+      margin-top: 2vh;
+      font-size: 2.35vh;
+      line-height: 1.44;
+      color: rgba(247, 241, 231, 0.86);
+      max-width: 46vw;
+    }
+
+    .plate-foot-meta {
+      margin-top: 2vh;
+      font-family: var(--mono);
+      font-size: 1.55vh;
+      color: #6FC49D;
+      letter-spacing: 0.05em;
+    }
+
+    .plate-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 1.4vh;
+      border-top: 1px solid rgba(247, 241, 231, 0.14);
+    }
+
+    .gallery-pips {
+      display: flex;
+      gap: 0.65vw;
+      align-items: center;
+    }
+
+    .gallery-pip {
+      width: 0.9vh;
+      height: 0.9vh;
+      border-radius: 99px;
+      background: rgba(247, 241, 231, 0.28);
+      transition: all 0.4s ease;
+    }
+
+    .gallery-pip.active {
+      width: 3.2vh;
+      background: #F0BC62;
+      box-shadow: 0 0 1.4vh rgba(240, 188, 98, 0.7);
+    }
+
+    /* ---------------- CH 03: WOHNUNG 4 OBSERVATORY ---------------- */
+    .obs-stage {
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle at 26% 52%, rgba(240, 188, 98, 0.11), transparent 46%),
+        radial-gradient(circle at 76% 24%, rgba(111, 196, 157, 0.09), transparent 44%),
+        #0C0C0B;
+      padding: 3.1vh 3.2vw 2.4vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 2.2vh;
+    }
+
+    .obs-grid {
+      display: grid;
+      grid-template-columns: 1.42fr 0.82fr;
+      gap: 2.2vw;
+      min-height: 0;
+    }
+
+    .obs-blueprint {
+      position: relative;
+      border: 1px solid rgba(247, 241, 231, 0.12);
+      border-radius: 2vh;
+      background: rgba(16, 15, 14, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5vh 1.5vw;
+      overflow: hidden;
+    }
+
+    .obs-blueprint svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .wifi-ring {
+      transform-origin: 215px 150px;
+      animation: wifiPulse 4.6s ease-out infinite;
+    }
+
+    .wifi-ring.r2 { animation-delay: 1.5s; }
+    .wifi-ring.r3 { animation-delay: 3.0s; }
+
+    @keyframes wifiPulse {
+      0% { opacity: 0.75; transform: scale(0.45); }
+      100% { opacity: 0; transform: scale(1.65); }
+    }
+
+    .obs-sidebar {
+      display: grid;
+      grid-template-rows: 1fr 1fr 1fr;
+      gap: 2vh;
+      min-height: 0;
+    }
+
+    .obs-panel {
+      background: rgba(20, 18, 16, 0.84);
+      border: 1px solid rgba(247, 241, 231, 0.13);
+      border-radius: 1.8vh;
+      padding: 2.2vh 1.7vw;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    .obs-kicker {
+      font-family: var(--mono);
+      font-size: 1.2vh;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(247, 241, 231, 0.56);
+      margin-bottom: 0.65vh;
+    }
+
+    .obs-big {
+      font-family: var(--serif);
+      font-size: 4.4vh;
+      line-height: 1;
+      color: #FBF6EE;
+    }
+
+    .obs-big span {
+      font-family: var(--mono);
+      font-size: 1.55vh;
+      color: #6FC49D;
+      margin-left: 0.7vw;
+    }
+
+    .obs-detail {
+      font-family: var(--mono);
+      font-size: 1.32vh;
+      color: rgba(247, 241, 231, 0.72);
+      margin-top: 0.65vh;
+      line-height: 1.42;
+    }
+
+    .obs-meta {
+      margin-top: 1vh;
+      padding-top: 0.9vh;
+      border-top: 1px solid rgba(247, 241, 231, 0.09);
+      font-family: var(--mono);
+      font-size: 1.18vh;
+      letter-spacing: 0.04em;
+      color: rgba(240, 188, 98, 0.82);
+    }
+
+    .spine-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55vw;
+      margin-top: 0.9vh;
+    }
+
+    .spine-pill {
+      font-family: var(--mono);
+      font-size: 1.22vh;
+      padding: 0.45vh 0.8vw;
+      border-radius: 999px;
+      border: 1px solid rgba(247, 241, 231, 0.16);
+      color: rgba(247, 241, 231, 0.72);
+    }
+
+    .spine-pill.live {
+      border-color: rgba(111, 196, 157, 0.45);
+      color: #6FC49D;
+      background: rgba(111, 196, 157, 0.08);
+    }
+
+    /* ---------------- CH 04: LATE-NIGHT TAPE & SUB-ETHA LOUNGE ---------------- */
+    .tape-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #060605;
+      overflow: hidden;
+    }
+
+    .starfield-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .tape-hud {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      padding: 3.5vh 3.8vw 2.6vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 2.4vh;
+    }
+
+    .tape-center {
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      gap: 4vw;
+      align-items: center;
+    }
+
+    .cassette-deck {
+      border: 1px solid rgba(240, 188, 98, 0.34);
+      border-radius: 2.6vh;
+      padding: 2.8vh 2.4vw;
+      background: linear-gradient(155deg, rgba(28, 24, 20, 0.92), rgba(11, 10, 9, 0.96));
+      box-shadow: 0 2.4vh 6vh rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 240, 210, 0.10);
+    }
+
+    .cassette-sticker {
+      background: #F4EDE0;
+      color: #1A1816;
+      border-radius: 1.2vh;
+      padding: 1.6vh 1.6vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2.4vh;
+      border-bottom: 0.5vh solid #C85A32;
+    }
+
+    .sticker-title {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 3.8vh;
+      line-height: 1;
+      font-weight: 700;
+    }
+
+    .sticker-sub {
+      font-family: var(--mono);
+      font-size: 1.2vh;
+      letter-spacing: 0.08em;
+      color: #5C544B;
+      margin-top: 0.35vh;
+    }
+
+    .sticker-badge {
+      font-family: var(--mono);
+      font-size: 1.3vh;
+      font-weight: 700;
+      color: #C85A32;
+      padding: 0.4vh 0.8vw;
+      border: 1px solid rgba(200, 90, 50, 0.35);
+      border-radius: 999px;
+    }
+
+    .cassette-window {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5vw;
+      padding: 2.4vh 2vw;
+      border-radius: 1.6vh;
+      background: rgba(6, 6, 6, 0.86);
+      border: 1px solid rgba(247, 241, 231, 0.12);
+    }
+
+    .tape-reel {
+      width: 11.5vh;
+      height: 11.5vh;
+      animation: spinTape 7.5s linear infinite;
+    }
+
+    .tape-reel.right { animation-duration: 9.8s; }
+
+    @keyframes spinTape {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .tape-center-info {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6vh;
+    }
+
+    .vu-bars {
+      margin-top: 2vh;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 0.45vw;
+      height: 3.4vh;
+    }
+
+    .vu-bar {
+      width: 0.42vw;
+      border-radius: 99px;
+      background: linear-gradient(to top, #C85A32, #F0BC62);
+      opacity: 0.78;
+      animation: vuDance 2.6s ease-in-out infinite;
+    }
+
+    @keyframes vuDance {
+      0%, 100% { height: 22%; opacity: 0.45; }
+      50% { height: 92%; opacity: 0.95; }
+    }
+
+    .night-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2.2vh;
+    }
+
+    .guide-42 {
+      font-family: var(--mono);
+      font-size: 1.45vh;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #F0BC62;
+    }
+
+    .night-big-clock {
+      font-family: var(--serif);
+      font-size: 12.2vh;
+      line-height: 0.84;
+      letter-spacing: -0.025em;
+      color: #FBF6EE;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .night-spark-quote {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 3.35vh;
+      line-height: 1.24;
+      color: rgba(247, 241, 231, 0.88);
+    }
+
+    .night-meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7vw;
+      width: fit-content;
+      padding: 0.85vh 1.25vw;
+      border-radius: 1.1vh;
+      background: rgba(111, 196, 157, 0.09);
+      border: 1px solid rgba(111, 196, 157, 0.28);
+      font-family: var(--mono);
+      font-size: 1.32vh;
+      color: #6FC49D;
+    }
+
+    /* ---------------- BRAUN ANALOG TUNER OVERLAY ---------------- */
+    .tuner-overlay {
+      position: fixed;
+      left: 50%;
+      bottom: 6.4vh;
+      transform: translateX(-50%) translateY(30px);
+      width: 58vw;
+      max-width: 920px;
+      padding: 1.4vh 2vw;
+      border-radius: 999px;
+      background: rgba(14, 13, 12, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(240, 188, 98, 0.35);
+      box-shadow: 0 2vh 5vh rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      gap: 1.6vw;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 600;
+    }
+
+    .tuner-overlay.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .tuner-label {
+      font-family: var(--mono);
+      font-size: 1.35vh;
+      letter-spacing: 0.1em;
+      color: #F0BC62;
+      white-space: nowrap;
+    }
+
+    .tuner-scale {
+      flex: 1;
+      position: relative;
+      height: 2.6vh;
+      display: flex;
+      align-items: center;
+    }
+
+    .tuner-ticks {
+      width: 100%;
+      height: 1.1vh;
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(247, 241, 231, 0.28) 0px,
+        rgba(247, 241, 231, 0.28) 1px,
+        transparent 1px,
+        transparent 12px
+      );
+    }
+
+    .tuner-needle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      border-radius: 99px;
+      background: #F08A5D;
+      box-shadow: 0 0 1.4vh #F08A5D;
+      left: 14%;
+      transition: left 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* =====================================================================
+       DOORWAY SURFACE (/door — 15.6" MATTE THRESHOLD LENS, ZERO VIDEO)
+       ===================================================================== */
+    .door-surface {
       display: grid;
       grid-template-rows: 6.4vh 1fr;
       height: 100vh;
@@ -89,7 +1120,6 @@
       gap: 1.7vh;
     }
 
-    /* Masthead */
     .masthead {
       display: flex;
       align-items: center;
@@ -98,124 +1128,26 @@
       padding-bottom: 1vh;
     }
 
-    .brand-group {
-      display: flex;
-      align-items: baseline;
-      gap: 1.4vw;
-      min-width: 0;
-    }
-
+    .brand-group { display: flex; align-items: baseline; gap: 1.4vw; min-width: 0; }
     .brand {
       font-family: var(--serif);
       font-style: italic;
       font-size: 5vh;
       line-height: 1;
-      letter-spacing: -0.01em;
       background: linear-gradient(110deg, var(--ink) 55%, var(--ochre) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
+    .date-meta { font-size: 1.95vh; color: var(--muted); font-weight: 500; white-space: nowrap; }
+    .ambient-cue { font-size: 1.55vh; color: var(--muted); padding-left: 1.1vw; border-left: 1px solid var(--hairline); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 34vw; }
+    .clock-group { display: flex; align-items: center; gap: 1.3vw; flex-shrink: 0; }
+    .live-pill { display: inline-flex; align-items: center; gap: 0.5vw; padding: 0.45vh 0.85vw; border-radius: 999px; background: var(--surface); border: 1px solid var(--hairline); font-size: 1.3vh; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; }
+    .live-dot { width: 0.9vh; height: 0.9vh; border-radius: 50%; background: var(--sage); }
+    .clock { font-family: var(--serif); font-size: 5.5vh; line-height: 1; font-variant-numeric: tabular-nums; }
 
-    .date-meta {
-      font-size: 1.95vh;
-      color: var(--muted);
-      font-weight: 500;
-      white-space: nowrap;
-    }
-
-    .ambient-cue {
-      font-size: 1.55vh;
-      color: var(--muted);
-      font-weight: 500;
-      max-width: 34vw;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      padding-left: 1.1vw;
-      border-left: 1px solid var(--hairline);
-    }
-    .ambient-cue strong {
-      color: var(--ochre);
-      font-weight: 600;
-    }
-
-    .clock-group {
-      display: flex;
-      align-items: center;
-      gap: 1.3vw;
-      flex-shrink: 0;
-    }
-
-    .live-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5vw;
-      padding: 0.45vh 0.85vw;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      font-size: 1.3vh;
-      color: var(--muted);
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      font-weight: 700;
-    }
-
-    .live-dot {
-      width: 0.9vh;
-      height: 0.9vh;
-      border-radius: 50%;
-      background: var(--sage);
-      box-shadow: 0 0 0 0.4vh var(--sage-soft);
-      animation: camPulse 2.4s ease-in-out infinite;
-    }
-    .live-dot.offline { background: var(--accent); box-shadow: 0 0 0 0.4vh var(--accent-soft); animation: none; }
-
-    .clock {
-      font-family: var(--serif);
-      font-size: 5.5vh;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
-    }
-
-    /* Main Asymmetric Two-Column Living-Room Canvas */
-    .canvas {
-      display: grid;
-      grid-template-columns: 1.48fr 0.88fr;
-      gap: 1.8vw;
-      min-height: 0;
-      height: 100%;
-    }
-
-    .col-left {
-      display: grid;
-      grid-template-rows: 1.52fr 1fr;
-      gap: 1.7vh;
-      min-height: 0;
-    }
-
-    .col-right {
-      display: grid;
-      grid-template-rows: auto 1.35fr 0.78fr;
-      gap: 1.6vh;
-      min-height: 0;
-    }
-
-    /* Surface visibility rules */
-    body:not(.surface-door) .door-only { display: none !important; }
-    body.surface-door .tv-only { display: none !important; }
-
-    /* Doorway (/door) overrides — crisp 15.6" threshold lens, zero video */
-    body.surface-door .canvas {
-      grid-template-columns: 1.32fr 0.96fr;
-    }
-    body.surface-door .col-left {
-      grid-template-rows: 1.32fr 0.96fr;
-    }
-    body.surface-door .col-right {
-      grid-template-rows: 1.25fr 0.72fr;
-    }
+    .door-canvas { display: grid; grid-template-columns: 1.32fr 0.96fr; gap: 1.8vw; min-height: 0; }
+    .door-col-left { display: grid; grid-template-rows: 1.32fr 0.96fr; gap: 1.7vh; min-height: 0; }
+    .door-col-right { display: grid; grid-template-rows: 1.25fr 0.72fr; gap: 1.6vh; min-height: 0; }
 
     .card {
       background: var(--surface-elevated);
@@ -225,814 +1157,423 @@
       box-shadow: var(--shadow);
       min-height: 0;
       overflow: hidden;
-      transition: background 0.8s ease, border-color 0.8s ease;
     }
+    .eyebrow { font-size: 1.28vh; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.9vh; }
 
-    .eyebrow {
-      font-size: 1.28vh;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.8vw;
-      margin-bottom: 0.9vh;
-    }
-
-    /* =====================================================================
-       MULTI-STREAM LIVE WORLD WALL (3 Simultaneous Live Moving Windows!)
-       ===================================================================== */
-    .live-wall {
-      display: grid;
-      grid-template-rows: 1.88fr 1fr;
-      gap: 1.1vh;
-      min-height: 0;
-    }
-
-    .live-sidekicks {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.1vh;
-      min-height: 0;
-    }
-
-    .stream-tile {
-      position: relative;
-      border-radius: 2.2vh;
-      overflow: hidden;
-      background: radial-gradient(circle at 30% 30%, #24211D, #0E0D0C);
-      border: 1px solid rgba(255, 232, 204, 0.14);
-      box-shadow: var(--shadow);
-      min-height: 0;
-      cursor: pointer;
-    }
-
-    .stream-tile.hero-tile {
-      border-color: rgba(240, 188, 98, 0.24);
-    }
-
-    .stream-media {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-    }
-
-    .stream-video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      filter: contrast(1.05) saturate(1.12);
-    }
-
-    .stream-img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      filter: contrast(1.04) saturate(1.1);
-      transition: opacity 0.7s ease;
-    }
-
-    /* True 16:9 edge-to-edge cover on YouTube embeds: zero pillarboxes, crops corner logos cleanly */
-    .stream-iframe {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 112%;
-      height: auto;
-      aspect-ratio: 16 / 9;
-      min-width: 112%;
-      min-height: 112%;
-      transform: translate(-50%, -50%);
-      border: 0;
-      pointer-events: none;
-    }
-
-    .stream-vignette {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: linear-gradient(
-        180deg,
-        rgba(12, 11, 10, 0.42) 0%,
-        rgba(12, 11, 10, 0.00) 28%,
-        rgba(12, 11, 10, 0.00) 70%,
-        rgba(12, 11, 10, 0.56) 100%
-      );
-      z-index: 2;
-    }
-
-    .stream-hud {
-      position: absolute;
-      top: 1.25vh;
-      left: 1.1vw;
-      right: 1.1vw;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.6vw;
-      z-index: 3;
-      pointer-events: none;
-    }
-
-    .stream-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45vw;
-      padding: 0.42vh 0.85vw;
-      border-radius: 999px;
-      background: rgba(14, 13, 12, 0.62);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 240, 220, 0.16);
-      color: #F7F1E7;
-      font-size: 1.22vh;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 78%;
-    }
-
-    .side-tile .stream-pill {
-      font-size: 1.08vh;
-      padding: 0.34vh 0.68vw;
-    }
-
-    .stream-time-pill {
-      padding: 0.38vh 0.72vw;
-      border-radius: 999px;
-      background: rgba(14, 13, 12, 0.54);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 240, 220, 0.12);
-      color: rgba(247, 241, 231, 0.88);
-      font-size: 1.18vh;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.04em;
-      flex-shrink: 0;
-    }
-
-    .side-tile .stream-time-pill {
-      font-size: 1.05vh;
-      padding: 0.3vh 0.58vw;
-    }
-
-    .cam-dot {
-      width: 0.78vh;
-      height: 0.78vh;
-      border-radius: 50%;
-      background: #61E294;
-      box-shadow: 0 0 0 0.32vh rgba(97, 226, 148, 0.28);
-      animation: camPulse 2.4s ease-in-out infinite;
-      flex-shrink: 0;
-    }
-
-    @keyframes camPulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.55; transform: scale(0.88); }
-    }
-
-    /* =====================================================================
-       PROMOTED CINEMA-WIDE WATCHLIST & HEIDELBERG EDITORIAL SPOTLIGHT
-       ===================================================================== */
-    .explorer-card {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 2.3vh 2.1vw 2vh;
-      background: #181614;
-      border-color: rgba(255, 224, 184, 0.16);
-    }
-
-    body.theme-day .explorer-card {
-      background: var(--surface-elevated);
-    }
-
-    .disc-photo {
-      position: absolute;
-      inset: 0;
-      background-size: cover;
-      background-position: center 35%;
-      opacity: 0;
-      transition: opacity 0.85s ease, transform 16s linear;
-      transform: scale(1.0);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .disc-photo.has-img {
-      opacity: 0.78;
-      transform: scale(1.06);
-    }
-
-    /* Rich cinema gradient: deep readable ink on the left, glowing vivid artwork on the right! */
-    .disc-photo::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        100deg,
-        rgba(17, 15, 13, 0.92) 0%,
-        rgba(17, 15, 13, 0.72) 44%,
-        rgba(17, 15, 13, 0.22) 76%,
-        rgba(17, 15, 13, 0.08) 100%
-      );
-    }
-
-    body.theme-day .disc-photo::after {
-      background: linear-gradient(
-        102deg,
-        rgba(248, 244, 236, 0.95) 0%,
-        rgba(248, 244, 236, 0.82) 48%,
-        rgba(248, 244, 236, 0.30) 80%,
-        rgba(248, 244, 236, 0.15) 100%
-      );
-    }
-
-    .explorer-card > :not(.disc-photo) {
-      position: relative;
-      z-index: 1;
-    }
-
-    .disc-body {
-      max-width: 72%;
-      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .disc-body.fading {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-
-    .disc-top-row {
-      display: flex;
-      align-items: center;
-      gap: 0.8vw;
-      margin-bottom: 1.1vh;
-    }
-
-    .disc-eyebrow {
-      font-size: 1.28vh;
-      font-weight: 700;
-      letter-spacing: 0.13em;
-      text-transform: uppercase;
-      color: var(--ochre);
-    }
-
-    .disc-badge {
-      padding: 0.32vh 0.78vw;
-      border-radius: 999px;
-      font-size: 1.22vh;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      background: var(--surface);
-      color: var(--ink);
-      border: 1px solid var(--hairline);
-    }
-    .disc-badge.tone-live { background: var(--accent); color: #FFF9F2; border-color: transparent; box-shadow: 0 0 1.4vh var(--accent-soft); }
-    .disc-badge.tone-soon { background: var(--sage-soft); color: var(--sage); border-color: rgba(111, 196, 157, 0.32); }
-    .disc-badge.tone-radar { background: var(--ochre-soft); color: var(--ochre); border-color: rgba(240, 188, 98, 0.35); }
-
-    .explorer-title {
-      font-family: var(--serif);
-      font-size: 4.5vh;
-      line-height: 1.02;
-      margin-bottom: 0.85vh;
-      color: var(--ink);
-      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
-    }
-
-    body.theme-day .explorer-title { text-shadow: none; }
-
-    .explorer-blurb {
-      font-size: 1.72vh;
-      line-height: 1.42;
-      color: rgba(247, 241, 231, 0.84);
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    body.theme-day .explorer-blurb { color: var(--muted); }
-
-    .explorer-foot-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1vw;
-      padding-top: 1.05vh;
-      border-top: 1px dashed rgba(255, 232, 204, 0.16);
-    }
-
-    body.theme-day .explorer-foot-row { border-top-color: var(--hairline); }
-
-    .explorer-foot {
-      font-size: 1.52vh;
-      color: var(--sage);
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .explorer-foot.is-radar { color: var(--ochre); }
-
-    .disc-dots {
-      display: flex;
-      gap: 0.4vw;
-      flex-shrink: 0;
-    }
-
-    .disc-dot {
-      width: 0.72vh;
-      height: 0.72vh;
-      border-radius: 99px;
-      background: var(--muted);
-      opacity: 0.35;
-      transition: width 0.35s ease, background 0.35s ease, opacity 0.35s ease;
-    }
-
-    .disc-dot.active {
-      width: 2.2vh;
-      background: var(--accent);
-      opacity: 1;
-    }
-
-    .disc-progress {
-      position: absolute;
-      left: 0;
-      bottom: 0;
-      height: 3px;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--ochre));
-      opacity: 0.85;
-    }
-
-    /* =====================================================================
-       RIGHT HEARTH COLUMN: Sleeps Strip + Shared Board + Word & Sky
-       ===================================================================== */
-    .sleeps-hearth {
-      background: linear-gradient(125deg, rgba(240, 138, 93, 0.18) 0%, rgba(240, 188, 98, 0.08) 55%, var(--surface-elevated) 100%);
-      border-color: rgba(240, 168, 98, 0.24);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1vw;
-      padding: 1.75vh 1.7vw;
-    }
-
-    body.theme-day .sleeps-hearth {
-      background: linear-gradient(125deg, rgba(200, 90, 50, 0.11) 0%, rgba(185, 126, 36, 0.08) 55%, var(--surface-elevated) 100%);
-    }
-
-    .sleeps-title {
-      font-family: var(--serif);
-      font-size: 3.55vh;
-      line-height: 1.02;
-    }
-
-    .sleeps-sub {
-      font-size: 1.52vh;
-      color: var(--muted);
-      margin-top: 0.3vh;
-    }
-
-    .sleeps-dots {
-      display: flex;
-      gap: 0.55vw;
-      margin-top: 0.85vh;
-      flex-wrap: wrap;
-      max-width: 22vw;
-    }
-
-    .sleep-dot {
-      width: 1.15vh;
-      height: 1.15vh;
-      border-radius: 50%;
-      background: var(--ochre);
-      box-shadow: 0 0 1.2vh rgba(240, 188, 98, 0.55);
-    }
-
-    .sleeps-num-wrap { text-align: right; flex-shrink: 0; }
-
-    .sleeps-num {
-      font-family: var(--serif);
-      font-size: 7.4vh;
-      line-height: 0.82;
-      color: var(--accent);
-      font-variant-numeric: tabular-nums;
-      text-shadow: 0 0 2.4vh rgba(240, 138, 93, 0.28);
-    }
-
-    .sleeps-label {
-      font-size: 1.32vh;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.11em;
-      margin-top: 0.35vh;
-    }
-
-    /* Shared Board */
-    .board-card {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .notes-list {
-      display: flex;
-      flex-direction: column;
-      gap: 1.25vh;
-      overflow: hidden;
-      flex: 1;
-    }
-
-    .note-item {
-      display: grid;
-      grid-template-columns: 0.42vw 1fr auto;
-      gap: 0.95vw;
-      align-items: center;
-      padding: 1.5vh 1.15vw;
-      border-radius: 1.8vh;
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-    }
-
-    .note-item.fresh {
-      animation: noteGlideIn 0.75s cubic-bezier(0.16, 1, 0.3, 1);
-      box-shadow: 0 0 0 2px var(--accent), 0 1.2vh 2.8vh var(--accent-soft);
-    }
-
-    @keyframes noteGlideIn {
-      0% { opacity: 0; transform: translateY(-14px) scale(0.97); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .note-bar {
-      width: 0.38vw;
-      min-width: 4px;
-      height: 100%;
-      min-height: 4.4vh;
-      border-radius: 99px;
-      background: var(--muted);
-    }
-    .cat-kita .note-bar { background: var(--accent); }
-    .cat-shopping .note-bar { background: var(--sage); }
-    .cat-plan .note-bar { background: var(--ochre); }
-    .cat-note .note-bar { background: var(--plum); }
-
-    .note-title {
-      font-size: 2.15vh;
-      font-weight: 600;
-      line-height: 1.22;
-      color: var(--ink);
-    }
-
-    .note-body {
-      font-size: 1.55vh;
-      color: var(--muted);
-      margin-top: 0.32vh;
-      line-height: 1.32;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .note-meta {
-      display: flex;
-      align-items: center;
-      gap: 0.6vw;
-      margin-top: 0.65vh;
-      font-size: 1.28vh;
-      font-weight: 700;
-      color: var(--muted);
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-    }
-
-    .tag-pill {
-      padding: 0.25vh 0.72vw;
-      border-radius: 999px;
-      background: var(--surface-elevated);
-      border: 1px solid var(--hairline);
-      color: var(--ink);
-    }
-    .cat-kita .tag-pill { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
-    .cat-shopping .tag-pill { background: var(--sage-soft); color: var(--sage); border-color: transparent; }
-    .cat-plan .tag-pill { background: var(--ochre-soft); color: var(--ochre); border-color: transparent; }
-
-    .note-thumb {
-      width: 6.4vh;
-      height: 6.4vh;
-      border-radius: 1.1vh;
-      object-fit: cover;
-      border: 1px solid var(--hairline);
-    }
-
-    /* Word, Moon & Balcony Sky Card */
-    .spark-card {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-    }
-
-    .spark-mid {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.9vw;
-    }
-
-    .spark-ml {
-      font-family: var(--serif);
-      font-style: italic;
-      font-size: 4.1vh;
-      line-height: 0.98;
-      color: var(--accent);
-    }
-
-    .spark-pair {
-      font-size: 1.72vh;
-      font-weight: 600;
-      margin-top: 0.35vh;
-    }
-
-    .moon-glyph { width: 5.4vh; height: 5.4vh; flex-shrink: 0; }
-
-    .spark-quest {
-      font-size: 1.45vh;
-      line-height: 1.35;
-      color: var(--muted);
-      padding-top: 0.8vh;
-      border-top: 1px dashed var(--hairline);
-    }
-
-    .spark-sky-sub {
-      margin-top: 0.45vh;
-      font-size: 1.38vh;
-      color: var(--ochre);
-      font-weight: 600;
-    }
-
-    /* =====================================================================
-       DOORWAY-ONLY CARDS (/door): RNV Line 5 Tram + Dossenheim Gear
-       ===================================================================== */
-    .tram-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .tram-hero {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1.2vw;
-    }
-
-    .tram-primary {
-      display: flex;
-      align-items: center;
-      gap: 1.1vw;
-      min-width: 0;
-    }
-
-    .line-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 4.8vh;
-      height: 4.8vh;
-      border-radius: 1.2vh;
-      background: var(--sage);
-      color: #FAF7F1;
-      font-weight: 700;
-      font-size: 2.6vh;
-      flex-shrink: 0;
-    }
-
+    .tram-card { display: flex; flex-direction: column; justify-content: space-between; }
+    .tram-hero { display: flex; align-items: center; justify-content: space-between; gap: 1.2vw; }
+    .tram-primary { display: flex; align-items: center; gap: 1.1vw; min-width: 0; }
+    .line-badge { display: inline-flex; align-items: center; justify-content: center; width: 4.8vh; height: 4.8vh; border-radius: 1.2vh; background: var(--sage); color: #FAF7F1; font-weight: 700; font-size: 2.6vh; flex-shrink: 0; }
     .tram-big-wrap { display: flex; align-items: baseline; gap: 0.5vw; flex-shrink: 0; }
     .tram-big-min { font-family: var(--serif); font-size: 7.4vh; line-height: 0.88; font-variant-numeric: tabular-nums; }
-    .tram-unit { font-size: 2.2vh; color: var(--muted); font-weight: 500; }
+    .tram-unit { font-size: 2.2vh; color: var(--muted); }
     .tram-info { min-width: 0; padding-left: 0.5vw; border-left: 1px solid var(--hairline); }
     .tram-dest { font-size: 2.15vh; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tram-sub { font-size: 1.65vh; color: var(--muted); margin-top: 0.25vh; white-space: nowrap; }
-    .tram-next-list { display: flex; gap: 0.7vw; flex-wrap: nowrap; justify-content: flex-end; flex-shrink: 0; }
-
-    .dep-chip {
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 999px;
-      padding: 0.65vh 1vw;
-      font-size: 1.65vh;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      color: var(--ink);
-      white-space: nowrap;
-    }
-    .dep-chip small { color: var(--muted); font-weight: 500; margin-left: 0.3vw; }
-    .dep-chip.delay { border-color: rgba(200, 90, 50, 0.4); color: var(--accent); }
-
+    .tram-sub { font-size: 1.65vh; color: var(--muted); margin-top: 0.25vh; }
+    .tram-next-list { display: flex; gap: 0.7vw; }
+    .dep-chip { background: var(--surface); border: 1px solid var(--hairline); border-radius: 999px; padding: 0.65vh 1vw; font-size: 1.65vh; font-weight: 600; font-variant-numeric: tabular-nums; }
     .track-wrap { position: relative; height: 5.4vh; margin: 0.3vh 0; }
     .track-line { position: absolute; left: 0.6vw; right: 1vw; bottom: 1.1vh; height: 0.4vh; background: var(--hairline); border-radius: 99px; }
-    .track-fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, var(--sage-soft), var(--sage)); border-radius: 99px; transition: width 1.6s cubic-bezier(0.22, 1, 0.36, 1); }
+    .track-fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, var(--sage-soft), var(--sage)); border-radius: 99px; transition: width 1.6s ease; }
     .track-stop { position: absolute; right: 0.4vw; bottom: 0.35vh; width: 1.9vh; height: 1.9vh; border-radius: 50%; background: var(--surface-elevated); border: 0.45vh solid var(--accent); }
-    .tram-mover { position: absolute; bottom: 1.6vh; transform: translateX(-50%); transition: left 1.8s cubic-bezier(0.22, 1, 0.36, 1); }
+    .tram-mover { position: absolute; bottom: 1.6vh; transform: translateX(-50%); transition: left 1.8s ease; }
     .tram-mover svg { width: 6.8vh; height: 3.2vh; display: block; }
-    .tram-mover.arriving svg { animation: gentleBob 1.2s ease-in-out infinite; }
-    @keyframes gentleBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+    .tram-north-row { display: flex; align-items: center; justify-content: space-between; padding-top: 0.9vh; border-top: 1px dashed var(--hairline); font-size: 1.65vh; color: var(--muted); }
+    .tram-north-times { display: flex; gap: 0.9vw; font-weight: 600; color: var(--ink); }
 
-    .tram-north-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 0.9vh;
-      border-top: 1px dashed var(--hairline);
-      font-size: 1.65vh;
-      color: var(--muted);
-    }
-    .tram-north-times { display: flex; gap: 0.9vw; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
-
-    .weather-card {
-      position: relative;
-      display: grid;
-      grid-template-columns: auto 1fr;
-      align-items: center;
-      gap: 1.8vw;
-      overflow: hidden;
-    }
-    .sky-backdrop { position: absolute; inset: 0; pointer-events: none; opacity: 0.72; z-index: 0; }
-    .weather-card > :not(.sky-backdrop) { position: relative; z-index: 1; }
+    .weather-card { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 1.8vw; }
     .weather-left { display: flex; align-items: center; gap: 1.1vw; padding-right: 1.6vw; border-right: 1px solid var(--hairline); }
-    .weather-glyph { width: 5.4vh; height: 5.4vh; flex-shrink: 0; }
-    .weather-temp { font-family: var(--serif); font-size: 6.1vh; line-height: 0.88; font-variant-numeric: tabular-nums; }
-    .weather-meta { font-size: 1.48vh; color: var(--muted); margin-top: 0.35vh; white-space: nowrap; }
+    .weather-glyph { width: 5.4vh; height: 5.4vh; }
+    .weather-temp { font-family: var(--serif); font-size: 6.1vh; line-height: 0.88; }
+    .weather-meta { font-size: 1.48vh; color: var(--muted); margin-top: 0.35vh; }
     .gear-headline { font-family: var(--serif); font-size: 2.95vh; line-height: 1.06; margin-bottom: 0.75vh; }
     .gear-pills { display: flex; flex-wrap: wrap; gap: 0.55vw; }
-    .gear-pill { padding: 0.45vh 0.9vw; border-radius: 999px; background: var(--surface); border: 1px solid var(--hairline); font-size: 1.45vh; font-weight: 600; color: var(--ink); }
-    .balcony-sky-line { margin-top: 0.8vh; font-size: 1.42vh; color: var(--ochre); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gear-pill { padding: 0.45vh 0.9vw; border-radius: 999px; background: var(--surface); border: 1px solid var(--hairline); font-size: 1.45vh; font-weight: 600; }
+    .balcony-sky-line { margin-top: 0.8vh; font-size: 1.42vh; color: var(--ochre); font-weight: 600; }
 
-    .mobile-app-link {
-      display: none;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--accent);
-      color: #FAF7F1;
-      text-decoration: none;
-      font-size: 12.5px;
-      font-weight: 600;
-    }
+    .board-card { display: flex; flex-direction: column; }
+    .notes-list { display: flex; flex-direction: column; gap: 1.25vh; overflow: hidden; flex: 1; }
+    .note-item { display: grid; grid-template-columns: 0.42vw 1fr auto; gap: 0.95vw; align-items: center; padding: 1.4vh 1.15vw; border-radius: 1.8vh; background: var(--surface); border: 1px solid var(--hairline); }
+    .note-bar { width: 0.38vw; min-width: 4px; height: 100%; min-height: 4.2vh; border-radius: 99px; background: var(--ochre); }
+    .note-title { font-size: 2.05vh; font-weight: 600; }
+    .note-body { font-size: 1.5vh; color: var(--muted); margin-top: 0.25vh; }
+    .note-meta { font-size: 1.2vh; color: var(--muted); text-transform: uppercase; margin-top: 0.45vh; }
+
+    .spark-card { display: flex; flex-direction: column; justify-content: space-between; }
+    .spark-mid { display: flex; align-items: center; justify-content: space-between; gap: 0.9vw; }
+    .spark-ml { font-family: var(--serif); font-style: italic; font-size: 4.1vh; color: var(--accent); line-height: 1; }
+    .spark-pair { font-size: 1.72vh; font-weight: 600; margin-top: 0.35vh; }
+    .moon-glyph { width: 5.4vh; height: 5.4vh; }
+    .spark-quest { font-size: 1.45vh; color: var(--muted); padding-top: 0.8vh; border-top: 1px dashed var(--hairline); }
+    .spark-sky-sub { margin-top: 0.45vh; font-size: 1.38vh; color: var(--ochre); font-weight: 600; }
 
     /* Toast */
     .toast {
       position: fixed;
-      bottom: 2.8vh;
+      top: 3vh;
       left: 50%;
-      transform: translateX(-50%) translateY(90px);
-      background: var(--ink);
-      color: var(--bg);
-      padding: 1.35vh 2.2vw;
+      transform: translateX(-50%) translateY(-80px);
+      background: rgba(247, 241, 231, 0.95);
+      color: #141210;
+      padding: 1.1vh 2vw;
       border-radius: 999px;
-      font-size: 1.9vh;
-      font-weight: 600;
-      box-shadow: 0 2vh 4vh rgba(0, 0, 0, 0.32);
+      font-size: 1.75vh;
+      font-weight: 700;
+      box-shadow: 0 2vh 4vh rgba(0, 0, 0, 0.42);
       opacity: 0;
-      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
       z-index: 1000;
       pointer-events: none;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Portrait Phone Responsive Mode */
+    /* Mobile quick-view responsiveness */
     @media (max-width: 820px) {
-      html, body { height: auto; overflow-y: auto; overflow-x: hidden; }
-      .frame { height: auto; min-height: 100vh; padding: 14px; gap: 14px; grid-template-rows: auto 1fr; }
-      .masthead { flex-wrap: wrap; gap: 8px; padding-bottom: 10px; }
-      .brand { font-size: 28px; }
-      .date-meta { font-size: 13px; }
-      .ambient-cue { display: none; }
-      .clock { font-size: 28px; }
-      .live-pill { font-size: 11px; padding: 4px 10px; }
-      .mobile-app-link { display: inline-flex; }
-      .canvas { grid-template-columns: 1fr; height: auto; gap: 14px; }
-      .col-left, .col-right { display: flex; flex-direction: column; gap: 14px; }
-      .live-wall { display: flex; flex-direction: column; gap: 10px; }
-      .hero-tile { height: 220px; }
-      .side-tile { height: 120px; }
-      .stream-pill { font-size: 10.5px; padding: 4px 9px; }
-      .stream-time-pill { font-size: 10px; padding: 3px 7px; }
-      .card { border-radius: 18px; padding: 16px; }
-      .explorer-card { min-height: 200px; }
-      .disc-body { max-width: 100%; }
-      .explorer-title { font-size: 26px; }
-      .explorer-blurb { font-size: 13.5px; }
-      .explorer-foot { font-size: 12px; }
-      .sleeps-title { font-size: 24px; }
-      .sleeps-sub { font-size: 13px; }
-      .sleeps-num { font-size: 46px; }
-      .note-title { font-size: 15px; }
-      .note-body { font-size: 13px; }
-      .note-meta { font-size: 11px; }
-      .note-item { padding: 12px; gap: 10px; grid-template-columns: 4px 1fr auto; }
-      .spark-ml { font-size: 30px; }
-      .spark-pair { font-size: 14px; }
-      .moon-glyph { width: 40px; height: 40px; }
-      .spark-quest { font-size: 13px; }
-      .spark-sky-sub { font-size: 12px; }
+      .top-horizon { grid-template-columns: 1fr auto; }
+      .horizon-compass { display: none; }
+      .spark-whisper-wrap { max-width: 92vw; }
+      .whisper-prompt { font-size: 24px; }
+      .shelf-cards { flex-direction: column; align-items: stretch; }
+      .stubs-row { overflow-x: auto; }
+      .ticket-stub { min-width: 190px; max-width: 240px; }
+      .plate-center { max-width: 90vw; }
+      .plate-title { font-size: 38px; }
+      .obs-grid, .tape-center { grid-template-columns: 1fr; }
     }
   </style>
   <script src="/static/hls.light.min.js" defer></script>
 </head>
 <body class="theme-twilight surface-tv">
-  <div class="frame">
+
+  <!-- ===================================================================
+       55-INCH LIVING ROOM TV INSTRUMENT (/frame)
+       =================================================================== -->
+  <div class="tv-instrument" id="tvInstrument">
+
+    <!-- CH 01 · LIVING WINDOW (Full-Bleed + Floating Optics + Sideways Spark) -->
+    <section class="tv-channel active" id="ch-window">
+      <div class="win-backdrop">
+        <div class="win-media" id="winMedia"></div>
+        <canvas class="win-dust" id="dustCanvas"></canvas>
+        <div class="win-vignette"></div>
+      </div>
+
+      <div class="win-hud">
+        <header class="top-horizon">
+          <div class="brand-lock">
+            <div class="brand-row">
+              <div class="brand-mark" id="tvBrand">Habernthal<span>.</span></div>
+              <div class="evening-phase" id="eveningPhase">THE UNHURRIED FIFTH</div>
+            </div>
+            <div class="brand-sub" id="tvDateSub">FRI 4 DEC · DOSSENHEIM</div>
+            <div class="live-badge-row" onclick="cycleChannel(1)" title="Click or press Left/Right to tune">
+              <span class="led-dot" id="tvLiveDot"></span>
+              <span id="winSourceLabel">LIVE · CONNECTING…</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Wohnung 4 West-Balcony & Celestial Horizon Arc -->
+          <div class="horizon-compass">
+            <svg id="horizonSvg" viewBox="0 0 340 62" fill="none"></svg>
+            <div class="horizon-caption" id="horizonCaption">WOHNUNG 4 HORIZON ARC</div>
+          </div>
+
+          <div class="clock-corner">
+            <div class="tv-clock" id="tvClock">--:--</div>
+            <div class="dual-world" id="dualWorld">Dossenheim --° · Kochi --:--</div>
+            <div class="unclocked-note" id="unclockedNote">No progress required on a Friday evening.</div>
+          </div>
+        </header>
+
+        <!-- Floating Off-Script Spark / Conversation Starter -->
+        <div class="spark-whisper-wrap" id="whisperWrap" onclick="nextLocalWonder()">
+          <div class="whisper-kicker">
+            <span class="whisper-firefly"></span>
+            <span id="whisperKind">OFF-SCRIPT ARC</span>
+          </div>
+          <div class="whisper-prompt" id="whisperPrompt">Every hero in a book has a neat three-act character arc. What is a small, gloriously pointless detour worth taking this weekend?</div>
+          <div class="whisper-sub" id="whisperSub">No progress required on a Friday evening.</div>
+        </div>
+
+        <!-- Zero-Void Tactile Bottom Shelf -->
+        <div class="bottom-shelf">
+          <div class="shelf-cards">
+            <div class="stubs-row" id="stubsRow">
+              <!-- Sleeps Bead Abacus + Active Stamped Ticket Stubs injected here -->
+            </div>
+
+            <!-- Real Malayalam Script + Moon Card -->
+            <div class="dialect-pill">
+              <div class="dialect-text">
+                <div class="ml-glyph" id="tvMlScript">കാറ്റ്</div>
+                <div class="ml-word" id="tvMlWord">Kattu</div>
+                <div class="ml-meaning" id="tvMlMeaning">der Wind · Wind</div>
+              </div>
+              <div class="moon-orb" id="tvMoonOrb"></div>
+            </div>
+          </div>
+
+          <footer class="subetha-footer">
+            <div class="subetha-line" id="subEthaFooter"><b>SUB-ETHA:</b> Friday evening protocol: abandon all progress metrics; consult your towel.</div>
+            <div class="spine-right">
+              <span id="tramWhisper">LINE 5 · --</span>
+              <span class="freq-chip" id="freqChip">CH 01 · 92.4 MHz</span>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </section>
+
+    <!-- CH 02 · EXHIBITION PLATE (Museum-Grade Cinema & Horizon Gallery) -->
+    <section class="tv-channel" id="ch-plate">
+      <div class="plate-bg-wrap">
+        <img class="plate-bg-img" id="plateImgA" alt="" />
+        <img class="plate-bg-img" id="plateImgB" alt="" />
+        <div class="plate-scrim"></div>
+      </div>
+
+      <div class="plate-hud">
+        <div class="plate-top">
+          <div class="plate-pill" id="plateBadge">ON THE HORIZON</div>
+          <div class="tv-clock" id="plateClock" style="font-size:4.6vh;">--:--</div>
+        </div>
+
+        <div class="plate-center" id="plateBody" onclick="advancePlate()">
+          <div class="plate-eyebrow" id="plateEyebrow">CINEMA RADAR</div>
+          <div class="plate-title" id="plateTitle">Loading…</div>
+          <div class="plate-blurb" id="plateBlurb"></div>
+          <div class="plate-foot-meta" id="plateFootMeta"></div>
+        </div>
+
+        <div class="plate-bottom">
+          <div class="gallery-pips" id="galleryPips"></div>
+          <div style="font-family:var(--mono);font-size:1.28vh;color:rgba(247,241,231,0.68);">
+            HABERNTHAL CURATION · CH 02 · 97.8 MHz
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CH 03 · WOHNUNG 4 OBSERVATORY (Live Spatial & Cosmic Blueprint) -->
+    <section class="tv-channel" id="ch-observatory">
+      <div class="obs-stage">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <div class="brand-mark" style="font-size:4.4vh;">Wohnung 4 <span>Observatory</span></div>
+          <div style="font-family:var(--mono);font-size:1.35vh;color:rgba(247,241,231,0.68);">
+            49.4508° N, 8.6717° E · 94.68 m² · DOSSENHEIM · <span id="obsClock" style="color:#F0BC62;">--:--</span>
+          </div>
+        </div>
+
+        <div class="obs-grid">
+          <div class="obs-blueprint">
+            <svg viewBox="0 0 540 310" fill="none">
+              <defs>
+                <linearGradient id="westGlow" x1="94" y1="155" x2="8" y2="155" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#F0BC62" stop-opacity="0.46"/>
+                  <stop offset="100%" stop-color="#F0BC62" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+
+              <!-- West Glass Balcony View Cone (200-340 deg) -->
+              <path d="M 94 155 L 8 42 L 8 268 Z" fill="url(#westGlow)"/>
+              <text x="16" y="34" fill="rgba(240,188,98,0.75)" font-size="9" font-family="monospace">RHINE PLAIN · WEST 200°–340°</text>
+
+              <!-- Balkon -->
+              <rect x="64" y="92" width="32" height="126" stroke="#F0BC62" stroke-width="1.8" fill="rgba(240,188,98,0.08)"/>
+              <text x="80" y="158" fill="#F0BC62" font-size="9.5" font-family="monospace" text-anchor="middle" transform="rotate(-90 80 158)">WEST BALKON</text>
+
+              <!-- Wohnraum 35.43 m2 -->
+              <rect x="96" y="68" width="176" height="172" stroke="rgba(247,241,231,0.58)" stroke-width="1.8" fill="rgba(247,241,231,0.025)"/>
+              <text x="184" y="94" fill="rgba(247,241,231,0.82)" font-size="11" font-family="monospace" text-anchor="middle">WOHNRAUM · 35.43 m²</text>
+
+              <!-- 55" TCL TV on north wall -->
+              <rect x="134" y="71" width="58" height="5" rx="2" fill="#5BC4E8"/>
+              <text x="163" y="60" fill="#5BC4E8" font-size="9.5" font-family="monospace" text-anchor="middle">55" TCL FRAME</text>
+
+              <!-- IchWill Wi-Fi Wave Ripples from habernthal.local -->
+              <circle class="wifi-ring" cx="215" cy="150" r="26" stroke="#6FC49D" stroke-width="1.2"/>
+              <circle class="wifi-ring r2" cx="215" cy="150" r="26" stroke="#6FC49D" stroke-width="1.0"/>
+              <circle class="wifi-ring r3" cx="215" cy="150" r="26" stroke="#6FC49D" stroke-width="0.9"/>
+              <circle cx="215" cy="150" r="4.5" fill="#6FC49D"/>
+              <text x="215" y="190" fill="#6FC49D" font-size="9" font-family="monospace" text-anchor="middle">habernthal.local</text>
+
+              <!-- Flur & Diele -->
+              <rect x="272" y="68" width="166" height="42" stroke="rgba(247,241,231,0.40)" stroke-width="1.4" fill="rgba(247,241,231,0.02)"/>
+              <text x="355" y="93" fill="rgba(247,241,231,0.58)" font-size="10" font-family="monospace" text-anchor="middle">FLUR &amp; DIELE → /door</text>
+
+              <!-- Bad 1 -->
+              <rect x="272" y="110" width="44" height="130" stroke="rgba(247,241,231,0.32)" stroke-width="1.2" fill="rgba(91,196,232,0.04)"/>
+              <text x="294" y="178" fill="rgba(247,241,231,0.42)" font-size="9" font-family="monospace" text-anchor="middle">BAD</text>
+
+              <!-- Schlafen -->
+              <rect x="316" y="110" width="88" height="130" stroke="rgba(247,241,231,0.42)" stroke-width="1.4"/>
+              <text x="360" y="178" fill="rgba(247,241,231,0.60)" font-size="10" font-family="monospace" text-anchor="middle">SCHLAFEN</text>
+
+              <!-- Kind + Toniebox -->
+              <rect x="404" y="110" width="92" height="130" stroke="rgba(247,241,231,0.48)" stroke-width="1.4" fill="rgba(240,138,93,0.04)"/>
+              <text x="450" y="166" fill="rgba(247,241,231,0.82)" font-size="11" font-family="monospace" text-anchor="middle">KIND</text>
+              <text x="450" y="184" fill="#F08A5D" font-size="8.5" font-family="monospace" text-anchor="middle">Toniebox · Mayavi</text>
+
+              <!-- Live Planet Ray -->
+              <g id="obsPlanetRay"></g>
+
+              <!-- Live RNV Line 5 Track -->
+              <line x1="24" y1="278" x2="365" y2="278" stroke="rgba(111,196,157,0.36)" stroke-width="2.5" stroke-linecap="round"/>
+              <line id="obsTrackFill" x1="24" y1="278" x2="180" y2="278" stroke="#6FC49D" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="240" cy="278" r="5.5" fill="#0C0C0B" stroke="#F08A5D" stroke-width="2.2"/>
+              <rect id="obsTramCar" x="150" y="269" width="26" height="11" rx="4" fill="#6FC49D"/>
+              <text id="obsTramLabel" x="195" y="299" fill="rgba(247,241,231,0.75)" font-size="9.5" font-family="monospace" text-anchor="middle">DOSSENHEIM, NORD · RNV LINE 5</text>
+            </svg>
+          </div>
+
+          <div class="obs-sidebar">
+            <div class="obs-panel">
+              <div>
+                <div class="obs-kicker">RNV LINE 5 · DOSSENHEIM, NORD</div>
+                <div class="obs-big" id="obsTramBig">-- min<span>→ HEIDELBERG</span></div>
+                <div class="obs-detail" id="obsTramSub">Checking real-time departures…</div>
+              </div>
+              <div class="obs-meta" id="obsTramMeta">OEG loop · Dossenheim → Bismarckplatz</div>
+            </div>
+
+            <div class="obs-panel">
+              <div>
+                <div class="obs-kicker">CELESTIAL &amp; ORBITAL WATCH</div>
+                <div class="obs-big" id="obsSkyBig" style="font-size:3.5vh;">Scanning sky…</div>
+                <div class="obs-detail" id="obsSkySub"></div>
+              </div>
+              <div class="obs-meta" id="obsSkyMeta">West glass balcony · 200°–340°</div>
+            </div>
+
+            <div class="obs-panel">
+              <div>
+                <div class="obs-kicker">HABERNTHAL SPINE &amp; RADIO</div>
+                <div class="spine-pills" id="obsSpinePills"></div>
+              </div>
+              <div class="obs-meta" id="obsSpineMeta">IchWill · habernthal.local · Local-first, zero cloud</div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="subetha-footer">
+          <div class="subetha-line" id="obsSubEtha"><b>SPATIAL PULSE:</b> Wohnung 4 · Odenwald East · Rhine Plain West.</div>
+          <div class="spine-right"><span>ICHWILL · CH 03 · 101.2 MHz</span></div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- CH 04 · LATE-NIGHT TAPE & SUB-ETHA LOUNGE -->
+    <section class="tv-channel" id="ch-tape">
+      <div class="tape-stage">
+        <canvas class="starfield-canvas" id="starfieldCanvas"></canvas>
+
+        <div class="tape-hud">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="guide-42">DON'T PANIC · HABERNTHAL NIGHT FREQUENCY</span>
+            <span style="font-family:var(--mono);font-size:1.3vh;color:rgba(247,241,231,0.58);">42 · CH 04 · 106.4 MHz</span>
+          </div>
+
+          <div class="tape-center">
+            <div class="cassette-deck">
+              <div class="cassette-sticker">
+                <div>
+                  <div class="sticker-title">Akashvani Kochi · FM</div>
+                  <div class="sticker-sub">MUSE M-152 RC · ESP32-S3 AUX · 48 KERALA &amp; GLOBAL STREAMS</div>
+                </div>
+                <div class="sticker-badge">SIDE A</div>
+              </div>
+
+              <div class="cassette-window">
+                <svg class="tape-reel" viewBox="0 0 64 64" fill="none">
+                  <circle cx="32" cy="32" r="28" stroke="rgba(240,188,98,0.48)" stroke-width="2"/>
+                  <circle cx="32" cy="32" r="15" stroke="#F7F1E7" stroke-width="2"/>
+                  <circle cx="32" cy="32" r="5" fill="#F0BC62"/>
+                  <line x1="32" y1="17" x2="32" y2="7" stroke="#F7F1E7" stroke-width="2.2"/>
+                  <line x1="45" y1="39.5" x2="54" y2="44.5" stroke="#F7F1E7" stroke-width="2.2"/>
+                  <line x1="19" y1="39.5" x2="10" y2="44.5" stroke="#F7F1E7" stroke-width="2.2"/>
+                </svg>
+
+                <div class="tape-center-info">
+                  <div class="ml-glyph" id="tapeMlGlyph" style="font-size:4.4vh;">കാറ്റ്</div>
+                  <div style="font-family:var(--mono);font-size:1.3vh;color:rgba(247,241,231,0.72);" id="tapeKochiClock">KOCHI · --:--</div>
+                  <div style="font-family:var(--mono);font-size:1.12vh;color:#F0BC62;" id="tapeKochiVibe">Warm Kerala night</div>
+                </div>
+
+                <svg class="tape-reel right" viewBox="0 0 64 64" fill="none">
+                  <circle cx="32" cy="32" r="28" stroke="rgba(240,188,98,0.48)" stroke-width="2"/>
+                  <circle cx="32" cy="32" r="15" stroke="#F7F1E7" stroke-width="2"/>
+                  <circle cx="32" cy="32" r="5" fill="#F0BC62"/>
+                  <line x1="32" y1="17" x2="32" y2="7" stroke="#F7F1E7" stroke-width="2.2"/>
+                  <line x1="45" y1="39.5" x2="54" y2="44.5" stroke="#F7F1E7" stroke-width="2.2"/>
+                  <line x1="19" y1="39.5" x2="10" y2="44.5" stroke="#F7F1E7" stroke-width="2.2"/>
+                </svg>
+              </div>
+
+              <div class="vu-bars" aria-hidden="true">
+                <div class="vu-bar" style="animation-delay:0.0s;"></div>
+                <div class="vu-bar" style="animation-delay:0.3s;"></div>
+                <div class="vu-bar" style="animation-delay:0.6s;"></div>
+                <div class="vu-bar" style="animation-delay:0.2s;"></div>
+                <div class="vu-bar" style="animation-delay:0.9s;"></div>
+                <div class="vu-bar" style="animation-delay:0.4s;"></div>
+                <div class="vu-bar" style="animation-delay:0.7s;"></div>
+                <div class="vu-bar" style="animation-delay:0.1s;"></div>
+                <div class="vu-bar" style="animation-delay:0.5s;"></div>
+                <div class="vu-bar" style="animation-delay:0.8s;"></div>
+                <div class="vu-bar" style="animation-delay:0.25s;"></div>
+                <div class="vu-bar" style="animation-delay:0.65s;"></div>
+              </div>
+            </div>
+
+            <div class="night-col">
+              <div class="night-big-clock" id="tapeClock">--:--</div>
+              <div style="font-family:var(--mono);font-size:1.35vh;letter-spacing:0.14em;color:#F0BC62;text-transform:uppercase;" id="tapeTimeFrame">THE UNHURRIED FIFTH</div>
+              <div class="night-spark-quote" id="tapeSparkQuote"></div>
+              <div class="night-meta-pill" id="tapeWatchPill">♥ WATCH BLE SYNCED · RAISE-TO-WAKE SHIELD 22:30</div>
+            </div>
+          </div>
+
+          <footer class="subetha-footer">
+            <div class="subetha-line" id="tapeSubEtha"><b>GUIDE ENTRY #42:</b> "Yes, I can hear you, Clem Fandango."</div>
+            <div style="color:rgba(247,241,231,0.58);">BRING YOUR TOWEL</div>
+          </footer>
+        </div>
+      </div>
+    </section>
+
+    <!-- Braun Analog Tuner Overlay (appears briefly on channel change) -->
+    <div class="tuner-overlay" id="tunerOverlay">
+      <div class="tuner-label" id="tunerTitle">CH 01 · LIVING WINDOW</div>
+      <div class="tuner-scale">
+        <div class="tuner-ticks"></div>
+        <div class="tuner-needle" id="tunerNeedle"></div>
+      </div>
+      <div class="tuner-label" id="tunerMhz" style="color:#F7F1E7;">92.4 MHz</div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       15.6" FRONT-DOOR THRESHOLD LENS (/door — ZERO VIDEO OVERHEAD)
+       =================================================================== -->
+  <div class="door-surface">
     <header class="masthead">
       <div class="brand-group">
-        <div class="brand" id="familyName">Habernthal</div>
-        <div class="date-meta" id="dateMeta">Dossenheim</div>
-        <div class="ambient-cue" id="ambientCue"></div>
+        <div class="brand" id="doorFamilyName">Habernthal</div>
+        <div class="date-meta" id="doorDateMeta">Dossenheim</div>
+        <div class="ambient-cue" id="doorAmbientCue"></div>
       </div>
       <div class="clock-group">
-        <a class="mobile-app-link" href="/app">📱 Phone App</a>
         <div class="live-pill">
-          <span class="live-dot" id="liveDot"></span>
-          <span id="liveText">Live · 3 Windows</span>
+          <span class="live-dot" id="doorLiveDot"></span>
+          <span>Doorway</span>
         </div>
-        <div class="clock" id="clockText">--:--</div>
+        <div class="clock" id="doorClock">--:--</div>
       </div>
     </header>
 
-    <main class="canvas">
-      <!-- LEFT STAGE -->
-      <section class="col-left">
-        <!-- TV-ONLY: Multi-Stream Live World Wall (1 Hero + 2 Simultaneous Sidekicks) -->
-        <div class="live-wall tv-only" aria-label="Live global grounding windows">
-          <article class="stream-tile hero-tile" id="liveSlot0" onclick="cycleHeroFromTile(0)">
-            <div class="stream-media" id="liveMedia0"></div>
-            <div class="stream-vignette"></div>
-            <div class="stream-hud">
-              <div class="stream-pill"><span class="cam-dot"></span><span id="liveTitle0">Live · Connecting…</span></div>
-              <div class="stream-time-pill" id="liveTime0"></div>
-            </div>
-          </article>
-
-          <div class="live-sidekicks">
-            <article class="stream-tile side-tile" id="liveSlot1" onclick="promoteSidekick(1)">
-              <div class="stream-media" id="liveMedia1"></div>
-              <div class="stream-vignette"></div>
-              <div class="stream-hud">
-                <div class="stream-pill"><span class="cam-dot"></span><span id="liveTitle1">Live…</span></div>
-                <div class="stream-time-pill" id="liveTime1"></div>
-              </div>
-            </article>
-
-            <article class="stream-tile side-tile" id="liveSlot2" onclick="promoteSidekick(2)">
-              <div class="stream-media" id="liveMedia2"></div>
-              <div class="stream-vignette"></div>
-              <div class="stream-hud">
-                <div class="stream-pill"><span class="cam-dot"></span><span id="liveTitle2">Live…</span></div>
-                <div class="stream-time-pill" id="liveTime2"></div>
-              </div>
-            </article>
-          </div>
-        </div>
-
-        <!-- TV-ONLY: Promoted Cinema-Wide Watchlist & Heidelberg Spotlight -->
-        <article class="card explorer-card tv-only">
-          <div class="disc-photo" id="discPhoto" aria-hidden="true"></div>
-          <div class="disc-body" id="discBody">
-            <div class="disc-top-row">
-              <span class="disc-eyebrow" id="explorerEyebrow">WATCHLIST RADAR</span>
-              <span class="disc-badge" id="explorerFit">LOCAL PICK</span>
-            </div>
-            <div class="explorer-title" id="explorerTitle">Loading…</div>
-            <div class="explorer-blurb" id="explorerBlurb"></div>
-          </div>
-          <div class="explorer-foot-row">
-            <div class="explorer-foot" id="explorerFoot"></div>
-            <div class="disc-dots" id="discDots"></div>
-          </div>
-          <div class="disc-progress" id="discProgress"></div>
-        </article>
-
-        <!-- DOOR-ONLY (/door): RNV Line 5 Living Tram -->
-        <article class="card tram-card door-only">
+    <main class="door-canvas">
+      <section class="door-col-left">
+        <article class="card tram-card">
           <div class="eyebrow">
             <span>Dossenheim, Nord · RNV Line 5</span>
             <span id="tramUpdated">Real-time</span>
@@ -1051,11 +1592,11 @@
             </div>
             <div class="tram-next-list" id="tramNextList"></div>
           </div>
-          <div class="track-wrap" aria-label="Animated tram approaching Dossenheim Nord">
+          <div class="track-wrap">
             <div class="track-line"><div class="track-fill" id="trackFill" style="width: 35%;"></div></div>
-            <div class="track-stop" title="Dossenheim, Nord"></div>
+            <div class="track-stop"></div>
             <div class="tram-mover" id="tramMover" style="left: 35%;">
-              <svg viewBox="0 0 64 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg viewBox="0 0 64 30" fill="none">
                 <path d="M22 5 L32 1 L42 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
                 <rect x="4" y="6" width="54" height="19" rx="7" fill="var(--sage)"/>
                 <rect x="10" y="10" width="12" height="8" rx="2.5" fill="var(--surface-elevated)" opacity="0.92"/>
@@ -1073,9 +1614,7 @@
           </div>
         </article>
 
-        <!-- DOOR-ONLY (/door): Dossenheim Weather & Doorway Gear -->
-        <article class="card weather-card door-only">
-          <div class="sky-backdrop" id="skyBackdrop" aria-hidden="true"></div>
+        <article class="card weather-card">
           <div class="weather-left">
             <div class="weather-glyph" id="weatherGlyph"></div>
             <div>
@@ -1095,49 +1634,32 @@
         </article>
       </section>
 
-      <!-- RIGHT HEARTH COLUMN -->
-      <section class="col-right">
-        <!-- TV-ONLY: Dedicated Glowing "How Many Sleeps?" Hearth Strip -->
-        <article class="card sleeps-hearth tv-only">
-          <div>
-            <div class="eyebrow" style="margin-bottom:0.35vh;"><span>How Many Sleeps?</span></div>
-            <div class="sleeps-title" id="sleepsTitle">Nikolaus Morning</div>
-            <div class="sleeps-sub" id="sleepsSub">Polish boots by the door</div>
-            <div class="sleeps-dots" id="sleepsDots"></div>
-          </div>
-          <div class="sleeps-num-wrap">
-            <div class="sleeps-num" id="sleepsNum">2</div>
-            <div class="sleeps-label" id="sleepsLabel">sleeps</div>
-          </div>
-        </article>
-
-        <!-- Shared Board (Both /frame and /door) -->
+      <section class="door-col-right">
         <article class="card board-card">
           <div class="eyebrow">
-            <span id="boardTitle">Our Week · Shared Board</span>
-            <span id="notesCount">0 active</span>
+            <span>At the Door · Shared Board</span>
+            <span id="doorNotesCount">0 active</span>
           </div>
-          <div class="notes-list" id="notesList"></div>
+          <div class="notes-list" id="doorNotesList"></div>
         </article>
 
-        <!-- Word, Moon & Balcony Sky Card (Both /frame and /door) -->
         <article class="card spark-card">
           <div>
             <div class="eyebrow">
               <span>Word &amp; Sky</span>
-              <span id="moonLabel">Moon</span>
+              <span id="doorMoonLabel">Moon</span>
             </div>
             <div class="spark-mid">
               <div>
-                <div class="spark-ml" id="sparkMl">Vandi</div>
-                <div class="spark-pair" id="sparkPair">Straßenbahn · Tram</div>
+                <div class="spark-ml" id="doorSparkMl">Vandi</div>
+                <div class="spark-pair" id="doorSparkPair">die Straßenbahn · Tram</div>
               </div>
-              <div class="moon-glyph" id="moonGlyph"></div>
+              <div class="moon-glyph" id="doorMoonGlyph"></div>
             </div>
           </div>
           <div class="spark-quest">
-            <div id="sparkQuest"></div>
-            <div class="spark-sky-sub" id="sparkSkySub"></div>
+            <div id="doorSparkQuest"></div>
+            <div class="spark-sky-sub" id="doorSparkSkySub"></div>
           </div>
         </article>
       </section>
@@ -1147,44 +1669,25 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const CAT_LABELS = { kita: "Kita", shopping: "Market", plan: "Plan", note: "Note" };
     const isDoorSurface = location.pathname === "/door" || new URLSearchParams(location.search).get("surface") === "door";
     if (isDoorSurface) {
       document.body.classList.remove("surface-tv");
       document.body.classList.add("surface-door");
       document.title = "Habernthal · Doorway";
-      const bt = document.getElementById("boardTitle");
-      if (bt) bt.textContent = "At the Door · Shared Board";
-      const lt = document.getElementById("liveText");
-      if (lt) lt.textContent = "Doorway";
     }
 
-    function weatherSvg(glyph) {
-      if (glyph === "sun") {
-        return `<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="14" fill="var(--ochre)"/><g stroke="var(--ochre)" stroke-width="3" stroke-linecap="round"><line x1="32" y1="6" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="58"/><line x1="6" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="58" y2="32"/><line x1="14" y1="14" x2="18" y2="18"/><line x1="46" y1="46" x2="50" y2="50"/><line x1="50" y1="14" x2="46" y2="18"/><line x1="18" y1="46" x2="14" y2="50"/></g></svg>`;
-      }
-      if (glyph === "partly") {
-        return `<svg viewBox="0 0 64 64" fill="none"><circle cx="24" cy="24" r="10" fill="var(--ochre)"/><path d="M22 46h24a10 10 0 0 0 1-20 13 13 0 0 0-25-2 9 9 0 0 0 0 22Z" fill="var(--muted)" opacity="0.35"/></svg>`;
-      }
-      if (glyph === "rain" || glyph === "storm") {
-        return `<svg viewBox="0 0 64 64" fill="none"><path d="M18 36h28a10 10 0 0 0 1-20 13 13 0 0 0-25-2 9 9 0 0 0-4 22Z" fill="var(--muted)" opacity="0.4"/><g stroke="var(--sage)" stroke-width="3" stroke-linecap="round"><line x1="22" y1="44" x2="19" y2="54"/><line x1="33" y1="44" x2="30" y2="54"/><line x1="44" y1="44" x2="41" y2="54"/></g></svg>`;
-      }
-      if (glyph === "snow") {
-        return `<svg viewBox="0 0 64 64" fill="none"><path d="M18 36h28a10 10 0 0 0 1-20 13 13 0 0 0-25-2 9 9 0 0 0-4 22Z" fill="var(--muted)" opacity="0.38"/><circle cx="22" cy="48" r="2.8" fill="var(--accent)"/><circle cx="33" cy="52" r="2.8" fill="var(--accent)"/><circle cx="44" cy="47" r="2.8" fill="var(--accent)"/></svg>`;
-      }
-      return `<svg viewBox="0 0 64 64" fill="none"><path d="M18 44h28a10 10 0 0 0 1-20 13 13 0 0 0-25-2 9 9 0 0 0-4 22Z" fill="var(--muted)" opacity="0.42"/></svg>`;
-    }
+    const CHANNELS = [
+      { id: "window", num: "CH 01", name: "LIVING WINDOW", mhz: "92.4 MHz", needle: "14%" },
+      { id: "plate", num: "CH 02", name: "EXHIBITION PLATE", mhz: "97.8 MHz", needle: "38%" },
+      { id: "observatory", num: "CH 03", name: "WOHNUNG 4 OBSERVATORY", mhz: "101.2 MHz", needle: "64%" },
+      { id: "tape", num: "CH 04", name: "NIGHT TAPE & GUIDE", mhz: "106.4 MHz", needle: "88%" },
+    ];
 
-    function moonSvg(illum) {
-      const bright = Math.max(8, Math.min(100, illum || 50));
-      const offset = ((100 - bright) * 0.26).toFixed(1);
-      return `<svg viewBox="0 0 48 48" fill="none">
-        <defs><clipPath id="moonClip"><circle cx="24" cy="24" r="16"/></clipPath></defs>
-        <circle cx="24" cy="24" r="17" fill="var(--surface)" stroke="var(--hairline)" stroke-width="1.2"/>
-        <circle cx="24" cy="24" r="16" fill="var(--ochre)" opacity="${(bright / 100 * 0.7 + 0.3).toFixed(2)}"/>
-        <circle cx="${24 + Number(offset)}" cy="22" r="15.5" fill="var(--surface)" clip-path="url(#moonClip)"/>
-      </svg>`;
-    }
+    let activeChannelId = "window";
+    let isDriftMode = false;
+    let driftTimer = null;
+    let tunerHideTimer = null;
+    let lastState = null;
 
     function esc(s) {
       return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1197,137 +1700,187 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 4000);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3600);
     }
 
-    function updateBerlinClock() {
-      try {
-        const now = new Date();
-        document.getElementById("clockText").textContent = now.toLocaleTimeString("de-DE", {
-          hour: "2-digit",
-          minute: "2-digit",
-          timeZone: "Europe/Berlin",
-        });
-      } catch (e) {}
+    function moonSvg(illum) {
+      const bright = Math.max(8, Math.min(100, illum || 50));
+      const offset = ((100 - bright) * 0.26).toFixed(1);
+      return `<svg viewBox="0 0 48 48" fill="none">
+        <defs><clipPath id="mClip"><circle cx="24" cy="24" r="16"/></clipPath></defs>
+        <circle cx="24" cy="24" r="17" fill="rgba(24,22,20,0.8)" stroke="rgba(247,241,231,0.16)" stroke-width="1.2"/>
+        <circle cx="24" cy="24" r="16" fill="#F0BC62" opacity="${(bright / 100 * 0.72 + 0.28).toFixed(2)}"/>
+        <circle cx="${24 + Number(offset)}" cy="22" r="15.5" fill="#121110" clip-path="url(#mClip)"/>
+      </svg>`;
     }
-    setInterval(updateBerlinClock, 10000);
-    updateBerlinClock();
+
+    function weatherSvg(glyph) {
+      if (glyph === "sun") return `<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="14" fill="var(--ochre)"/></svg>`;
+      if (glyph === "rain" || glyph === "storm") return `<svg viewBox="0 0 64 64" fill="none"><path d="M18 36h28a10 10 0 0 0 1-20 13 13 0 0 0-25-2 9 9 0 0 0-4 22Z" fill="var(--muted)" opacity="0.4"/><g stroke="var(--sage)" stroke-width="3" stroke-linecap="round"><line x1="22" y1="44" x2="19" y2="54"/><line x1="33" y1="44" x2="30" y2="54"/><line x1="44" y1="44" x2="41" y2="54"/></g></svg>`;
+      return `<svg viewBox="0 0 64 64" fill="none"><path d="M18 44h28a10 10 0 0 0 1-20 13 13 0 0 0-25-2 9 9 0 0 0-4 22Z" fill="var(--muted)" opacity="0.45"/></svg>`;
+    }
+
+    // Charming hand-drawn-style SVG stamps for active family ticket stubs
+    function kidStampSvg(title, category) {
+      const t = (title || "").toLowerCase();
+      if (t.includes("bday") || t.includes("birthday") || t.includes("geburtstag")) {
+        return `<svg class="stub-stamp" viewBox="0 0 24 24" fill="none" stroke="#F0BC62" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M4 15.5 Q8 13.5 12 15.5 T20 15.5"/><path d="M12 11 V6 M12 3.5 C13.5 4.8 13.5 6.3 12 6.3 C10.5 6.3 10.5 4.8 12 3.5Z"/></svg>`;
+      }
+      if (t.includes("badminton") || t.includes("tennis") || t.includes("sport") || t.includes("soccer") || t.includes("fußball")) {
+        return `<svg class="stub-stamp" viewBox="0 0 24 24" fill="none" stroke="#6FC49D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="18" r="3"/><path d="M9.5 16 L5.5 6 L12 10 L18.5 6 L14.5 16"/></svg>`;
+      }
+      if (t.includes("nikolaus") || t.includes("boot") || t.includes("stiefel")) {
+        return `<svg class="stub-stamp" viewBox="0 0 24 24" fill="none" stroke="#F08A5D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4 H15 V14 H19 V19 H7 V4 Z"/></svg>`;
+      }
+      if (category === "kita") {
+        return `<svg class="stub-stamp" viewBox="0 0 24 24" fill="none" stroke="#F08A5D" stroke-width="1.9" stroke-linecap="round"><path d="M12 3 L14.5 9 L21 9.5 L16 13.8 L17.5 20 L12 16.5 L6.5 20 L8 13.8 L3 9.5 L9.5 9 Z"/></svg>`;
+      }
+      if (category === "shopping") {
+        return `<svg class="stub-stamp" viewBox="0 0 24 24" fill="none" stroke="#6FC49D" stroke-width="1.9" stroke-linecap="round"><path d="M5 10 H19 L17.5 19 H6.5 Z"/><path d="M9 10 L11 5 M15 10 L13 5"/></svg>`;
+      }
+      return `<svg class="stub-stamp" viewBox="0 0 24 24" fill="none" stroke="#C8A2D4" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 8 V12 L15 14"/></svg>`;
+    }
+
+    // Dynamic Wohnung 4 Horizon Arc (West Balcony 200-340 deg + Moon + Real Planet)
+    function renderHorizonArc(sky, moon) {
+      const svg = document.getElementById("horizonSvg");
+      if (!svg) return;
+      const topPlanet = (sky?.planets || [])[0];
+      const iss = sky?.next_iss;
+      const pLabel = topPlanet ? `${topPlanet.name.toUpperCase()} ${topPlanet.dir} ${topPlanet.el}°` : "CLEAR SKY WATCH";
+      const isSaturn = topPlanet && topPlanet.name === "Saturn";
+      const pX = topPlanet ? (topPlanet.west_balcony ? 115 : 262) : 258;
+      const pY = topPlanet ? Math.max(14, Math.min(34, 38 - topPlanet.el * 0.45)) : 24;
+
+      svg.innerHTML = `
+        <path d="M 18 46 Q 170 4 322 46" stroke="rgba(247,241,231,0.22)" stroke-width="1.5" stroke-dasharray="3 5"/>
+        <!-- West Glass Balcony bracket (200°–340°) -->
+        <path d="M 52 36 Q 116 17 178 21" stroke="#F0BC62" stroke-width="2.8" stroke-linecap="round"/>
+        <!-- Waning/Waxing Moon pin -->
+        <circle cx="102" cy="24" r="5.5" fill="#F7F1E7" opacity="0.9"/>
+        <circle cx="104.5" cy="23" r="4.8" fill="#101319"/>
+        <!-- Top Visible Planet -->
+        ${topPlanet ? `
+          <circle cx="${pX}" cy="${pY}" r="5" fill="#F0BC62"/>
+          ${isSaturn ? `<ellipse cx="${pX}" cy="${pY}" rx="12" ry="3.4" stroke="#F0BC62" stroke-width="1.3" transform="rotate(-14 ${pX} ${pY})"/>` : ""}
+        ` : ""}
+        ${iss && ["Tonight", "Tomorrow"].includes(iss.day_label) ? `<circle cx="195" cy="18" r="3" fill="#5BC4E8"/><text x="195" y="10" fill="#5BC4E8" font-size="8.5" font-family="monospace" text-anchor="middle">ISS ${esc(iss.time)}</text>` : ""}
+        <text x="20" y="59" fill="rgba(247,241,231,0.56)" font-size="9.5" font-family="monospace">W BALCONY 200°–340°</text>
+        <text x="322" y="59" fill="#F0BC62" font-size="9.5" font-family="monospace" text-anchor="end">${esc(pLabel)}</text>
+      `;
+    }
 
     // =====================================================================
-    // MULTI-STREAM LIVE WORLD WALL ENGINE (3 Simultaneous Live Windows)
+    // CHANNEL SWITCHING + BRAUN ANALOG TUNER OVERLAY
     // =====================================================================
-    const hlsPlayers = [null, null, null];
-    const slotTimers = [null, null, null];
-    const slotSignatures = ["", "", ""];
-    let currentLiveActive = [];
+    function showTunerHud(chObj) {
+      const ov = document.getElementById("tunerOverlay");
+      if (!ov || !chObj) return;
+      document.getElementById("tunerTitle").textContent = `${chObj.num} · ${chObj.name}${isDriftMode ? " (DRIFT)" : ""}`;
+      document.getElementById("tunerMhz").textContent = chObj.mhz;
+      document.getElementById("tunerNeedle").style.left = chObj.needle;
+      ov.classList.add("show");
+      clearTimeout(tunerHideTimer);
+      tunerHideTimer = setTimeout(() => ov.classList.remove("show"), 3600);
+    }
 
-    function destroySlot(idx) {
-      if (slotTimers[idx]) {
-        if (typeof slotTimers[idx].cancel === "function") {
-          slotTimers[idx].cancel();
-        } else {
-          clearInterval(slotTimers[idx]);
+    function applyChannel(chId, announce = false) {
+      const target = CHANNELS.find(c => c.id === chId) || CHANNELS[0];
+      const changed = target.id !== activeChannelId;
+      activeChannelId = target.id;
+      CHANNELS.forEach(c => {
+        const el = document.getElementById(`ch-${c.id}`);
+        if (el) el.classList.toggle("active", c.id === activeChannelId);
+      });
+      const chip = document.getElementById("freqChip");
+      if (chip) chip.textContent = `${target.num} · ${target.mhz}${isDriftMode ? " · DRIFT" : ""}`;
+      if (announce && changed) showTunerHud(target);
+    }
+
+    function syncDriftTimer() {
+      clearInterval(driftTimer);
+      driftTimer = null;
+      if (isDriftMode && !isDoorSurface) {
+        driftTimer = setInterval(() => {
+          const idx = CHANNELS.findIndex(c => c.id === activeChannelId);
+          const next = CHANNELS[(idx + 1) % CHANNELS.length];
+          applyChannel(next.id, true);
+        }, 75000);
+      }
+    }
+
+    function cycleChannel(delta) {
+      isDriftMode = false;
+      syncDriftTimer();
+      const idx = CHANNELS.findIndex(c => c.id === activeChannelId);
+      const next = CHANNELS[(idx + delta + CHANNELS.length) % CHANNELS.length];
+      applyChannel(next.id, true);
+      fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ frame_mode: next.id }),
+      }).catch(() => {});
+    }
+
+    // TV Remote D-Pad Controls (Left/Right tune channel, Up sparks a new thought, Down toggles Slow Drift)
+    if (!isDoorSurface) {
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") { e.preventDefault(); cycleChannel(1); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); cycleChannel(-1); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); nextLocalWonder(true); }
+        else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          isDriftMode = !isDriftMode;
+          syncDriftTimer();
+          const cur = CHANNELS.find(c => c.id === activeChannelId) || CHANNELS[0];
+          showTunerHud(cur);
+          showToast(isDriftMode ? "🌊 Slow Drift enabled" : "📌 Channel locked");
+          fetch("/api/settings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ frame_mode: isDriftMode ? "drift" : activeChannelId }),
+          }).catch(() => {});
         }
-        slotTimers[idx] = null;
-      }
-      if (hlsPlayers[idx]) {
-        try { hlsPlayers[idx].destroy(); } catch (e) {}
-        hlsPlayers[idx] = null;
-      }
-      const media = document.getElementById(`liveMedia${idx}`);
-      if (media) media.innerHTML = "";
+      });
     }
 
-    function mountStreamSlot(idx, ch) {
+    // =====================================================================
+    // SINGLE FULL-BLEED LIVING WINDOW STREAM ENGINE (CH 01)
+    // =====================================================================
+    let heroHls = null;
+    let heroSig = "";
+
+    function mountFullBleedWindow(ch) {
       if (isDoorSurface || !ch) return;
-      const titleEl = document.getElementById(`liveTitle${idx}`);
-      const timeEl = document.getElementById(`liveTime${idx}`);
-      if (titleEl) titleEl.textContent = idx === 0 ? `Live · ${ch.title}` : ch.title;
-      if (timeEl) {
-        let localClock = ch.local_time || "";
-        try {
-          if (ch.tz) {
-            localClock = new Date().toLocaleTimeString("en-GB", {
-              hour: "2-digit",
-              minute: "2-digit",
-              timeZone: ch.tz,
-            });
-          }
-        } catch (e) {}
-        timeEl.textContent = localClock ? `${localClock}` : "";
+      const lbl = document.getElementById("winSourceLabel");
+      if (lbl) lbl.textContent = `LIVE · ${ch.title}`;
+
+      const sig = `${ch.id}:${ch.kind}:${ch.youtube_id || ch.stream_url || ""}`;
+      if (sig === heroSig) return;
+      heroSig = sig;
+
+      if (heroHls) {
+        try { heroHls.destroy(); } catch (e) {}
+        heroHls = null;
       }
-
-      const sig = `${idx}:${ch.id}:${ch.kind}:${ch.youtube_id || ch.stream_url || ""}`;
-      if (slotSignatures[idx] === sig) return;
-      slotSignatures[idx] = sig;
-      destroySlot(idx);
-
-      const media = document.getElementById(`liveMedia${idx}`);
+      const media = document.getElementById("winMedia");
       if (!media) return;
-
-      // Sidekick windows (idx > 0): silky double-buffered live frames decoded by habernthal
-      // so the TCL TV's hardware video decoder stays 100% dedicated to the Hero cinema stream!
-      if (idx > 0 && ch.frame_url) {
-        const imgA = document.createElement("img");
-        const imgB = document.createElement("img");
-        imgA.className = "stream-img";
-        imgB.className = "stream-img";
-        imgA.alt = ch.title;
-        imgB.alt = ch.title;
-        imgA.style.opacity = "0";
-        imgB.style.opacity = "0";
-        media.appendChild(imgA);
-        media.appendChild(imgB);
-
-        let front = imgA;
-        let back = imgB;
-        let alive = true;
-        slotTimers[idx] = { cancel: () => { alive = false; } };
-        const scheduleNext = (ms) => {
-          if (!alive) return;
-          const tid = setTimeout(loadNext, ms);
-          slotTimers[idx] = { cancel: () => { alive = false; clearTimeout(tid); } };
-        };
-        const loadNext = () => {
-          if (!alive) return;
-          const incoming = back;
-          const outgoing = front;
-          const url = `${ch.frame_url}?t=${Date.now()}`;
-          incoming.onload = () => {
-            if (!alive) return;
-            incoming.style.zIndex = "2";
-            outgoing.style.zIndex = "1";
-            incoming.style.opacity = "1";
-            front = incoming;
-            back = outgoing;
-            setTimeout(() => {
-              if (alive && outgoing !== front) outgoing.style.opacity = "0";
-            }, 720);
-            scheduleNext(4500);
-          };
-          incoming.onerror = () => scheduleNext(6000);
-          incoming.src = url;
-        };
-        loadNext();
-        return;
-      }
+      media.innerHTML = "";
 
       if (ch.kind === "youtube" && ch.embed_url) {
         const iframe = document.createElement("iframe");
-        iframe.className = "stream-iframe";
+        iframe.className = "win-iframe";
         iframe.src = ch.embed_url;
         iframe.title = ch.title;
         iframe.allow = "autoplay; encrypted-media; picture-in-picture";
         iframe.referrerPolicy = "strict-origin-when-cross-origin";
-        iframe.setAttribute("allowfullscreen", "false");
         media.appendChild(iframe);
         return;
       }
 
       if (ch.kind === "hls" && ch.stream_url) {
-        const DARK_POSTER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Crect width='16' height='9' fill='%23121110'/%3E%3C/svg%3E";
         const video = document.createElement("video");
-        video.className = "stream-video";
+        video.className = "win-video";
         video.autoplay = true;
         video.muted = true;
         video.playsInline = true;
@@ -1335,7 +1888,6 @@
         video.setAttribute("muted", "");
         video.setAttribute("autoplay", "");
         video.setAttribute("playsinline", "");
-        video.poster = ch.poster_url ? `${ch.poster_url}?t=${Date.now()}` : DARK_POSTER;
         media.appendChild(video);
 
         const startHls = () => {
@@ -1345,382 +1897,505 @@
               liveSyncDurationCount: 2,
               liveMaxLatencyDurationCount: 6,
               maxBufferLength: 10,
-              backBufferLength: 6,
               enableWorker: true,
             });
-            hlsPlayers[idx] = p;
+            heroHls = p;
             p.loadSource(ch.stream_url);
             p.attachMedia(video);
             p.on(window.Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
-            p.on(window.Hls.Events.FRAG_BUFFERED, () => { if (video.paused) video.play().catch(() => {}); });
             p.on(window.Hls.Events.ERROR, (_, data) => {
               if (!data || !data.fatal) return;
-              if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
-                setTimeout(() => { if (hlsPlayers[idx] === p) p.startLoad(); }, 3500);
-              } else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) {
-                p.recoverMediaError();
-              } else {
-                setTimeout(() => {
-                  if (slotSignatures[idx] === sig) {
-                    slotSignatures[idx] = "";
-                    mountStreamSlot(idx, ch);
-                  }
-                }, 15000);
-              }
+              if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) setTimeout(() => { if (heroHls === p) p.startLoad(); }, 3500);
+              else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) p.recoverMediaError();
             });
           } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
             video.src = ch.stream_url;
             video.play().catch(() => {});
           }
         };
-
-        if (window.Hls) {
-          startHls();
-        } else {
-          window.addEventListener("load", startHls, { once: true });
-        }
+        if (window.Hls) startHls();
+        else window.addEventListener("load", startHls, { once: true });
       }
     }
 
-    async function promoteSidekick(slotIdx) {
-      const ch = currentLiveActive[slotIdx];
-      if (!ch) return;
-      try {
-        await fetch("/api/settings", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ live_channel: ch.id }),
-        });
-      } catch (e) {}
-    }
+    // =====================================================================
+    // SIDEWAYS EVENING SPARK CYCLER (NO PROGRESS BARS!)
+    // =====================================================================
+    let wonderDeck = [];
+    let wonderIdx = 0;
+    let wonderTimer = null;
 
-    function cycleHeroFromTile() {
-      // Optional click on hero advances spotlight slide for quick browsing
-      if (discoveryDeck.length > 1) {
-        discIndex = (discIndex + 1) % discoveryDeck.length;
-        renderDiscoverySlide(true);
-        startDiscoveryTimer();
-      }
-    }
-
-    // Periodic HLS stall nudge + local world-clock tick
-    if (!isDoorSurface) {
-      setInterval(() => {
-        for (let i = 0; i < 3; i++) {
-          const ch = currentLiveActive[i];
-          if (ch && ch.tz) {
-            const timeEl = document.getElementById(`liveTime${i}`);
-            if (timeEl) {
-              try {
-                timeEl.textContent = new Date().toLocaleTimeString("en-GB", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  timeZone: ch.tz,
-                });
-              } catch (e) {}
-            }
-          }
-          const vid = document.querySelector(`#liveMedia${i} video`);
-          if (vid && (vid.paused || vid.readyState < 2)) {
-            vid.play().catch(() => {});
-          }
-        }
-      }, 30000);
-    }
-
-    function render(state, highlightId = null) {
-      if (!state) return;
-
-      document.body.classList.toggle("theme-twilight", state.resolved_theme === "twilight");
-      document.body.classList.toggle("theme-day", state.resolved_theme !== "twilight");
-
-      document.getElementById("familyName").textContent = state.family_name || "Habernthal";
-      document.getElementById("dateMeta").textContent = `${state.now.weekday}, ${state.now.date_label} · Dossenheim`;
-      if (state.now?.time) document.getElementById("clockText").textContent = state.now.time;
-
-      const w = state.weather || {};
-      const sky = state.sky || {};
-
-      // Calm ambient masthead whisper (living-room tone: weather + sunset + balcony planet, zero urgency)
-      const cueEl = document.getElementById("ambientCue");
-      if (cueEl) {
-        if (isDoorSurface) {
-          const cueText = state.editorial?.ambient_cue || "";
-          cueEl.textContent = cueText;
-          cueEl.style.display = cueText ? "" : "none";
-        } else {
-          const parts = [];
-          if (w.ok && w.temp_int !== undefined) parts.push(`${w.temp_int}° ${w.label}`);
-          if (w.sunset) parts.push(`Sunset ${w.sunset}`);
-          const topPlanet = (sky.planets || [])[0];
-          if (topPlanet) parts.push(`<strong>✦ ${esc(topPlanet.name)} ${esc(topPlanet.spot_hint)}</strong>`);
-          cueEl.innerHTML = parts.join(" · ");
-          cueEl.style.display = parts.length ? "" : "none";
-        }
-      }
-
-      // Mount Multi-Stream Live World Wall on TV (/frame)
-      if (!isDoorSurface && Array.isArray(state.live_windows?.active)) {
-        currentLiveActive = state.live_windows.active;
-        for (let i = 0; i < 3; i++) {
-          if (currentLiveActive[i]) mountStreamSlot(i, currentLiveActive[i]);
-        }
-      }
-
-      // Doorway-only: RNV Line 5 & Gear
-      if (isDoorSurface) {
-        const south = state.trams?.southbound || [];
-        const north = state.trams?.northbound || [];
-        document.getElementById("tramUpdated").textContent = state.trams?.ok ? `Live · ${state.trams.updated_at.slice(0,5)}` : "Reconnecting…";
-
-        if (south.length > 0) {
-          const first = south[0];
-          document.getElementById("tramMin").textContent = first.minutes === 0 ? "Now" : first.minutes;
-          document.getElementById("tramUnit").textContent = first.minutes === 0 ? "" : "min";
-          document.getElementById("tramDest").textContent = `→ ${first.destination}`;
-          const delayTxt = first.delay_min > 1 ? ` · +${first.delay_min}m` : " · On time";
-          document.getElementById("tramSub").textContent = `Departs ${first.clock}${delayTxt}`;
-          const pct = Math.max(8, Math.min(93, Math.round(first.progress * 100)));
-          document.getElementById("trackFill").style.width = `${pct}%`;
-          const mover = document.getElementById("tramMover");
-          mover.style.left = `${pct}%`;
-          mover.classList.toggle("arriving", first.minutes <= 3);
-          document.getElementById("tramNextList").innerHTML = south.slice(1, 3).map(t => `
-            <span class="dep-chip ${t.delay_min > 2 ? 'delay' : ''}">${t.minutes} min <small>${t.clock}</small></span>
-          `).join("");
-        } else {
-          document.getElementById("tramMin").textContent = "—";
-          document.getElementById("tramDest").textContent = "→ Heidelberg";
-          document.getElementById("tramSub").textContent = "No departures right now";
-          document.getElementById("tramNextList").innerHTML = "";
-        }
-        document.getElementById("tramNorthTimes").innerHTML = north.length
-          ? north.slice(0, 3).map(t => `<span>${t.minutes === 0 ? 'Now' : t.minutes + ' min'} <small style="color:var(--muted);font-weight:500;">${esc(t.destination.split(' ')[0])}</small></span>`).join(" · ")
-          : "—";
-
-        document.getElementById("weatherGlyph").innerHTML = weatherSvg(w.glyph);
-        document.getElementById("weatherTemp").textContent = w.temp_int !== undefined && w.temp_int !== null ? `${w.temp_int}°` : "--°";
-        document.getElementById("weatherMeta").textContent = w.ok ? `${w.label} · ${w.low}°/${w.high}° · ${w.rain_prob}% rain` : "Dossenheim";
-        document.getElementById("weatherSun").textContent = w.sunset ? `Sunset ${w.sunset}` : "";
-        document.getElementById("gearHeadline").textContent = w.gear_headline || "";
-        document.getElementById("gearPills").innerHTML = (w.gear || []).map(g => `<span class="gear-pill">${esc(g)}</span>`).join("");
-        document.getElementById("balconySkyLine").textContent = sky.balcony_note ? `✦ ${sky.balcony_note}` : "";
-        document.getElementById("skyBackdrop").innerHTML = skyBackdropSvg(sky, w);
-      }
-
-      // Editorial Watchlist & Discovery Cinema Deck (TV /frame)
-      const editorialDeck = Array.isArray(state.editorial?.deck) && state.editorial.deck.length
-        ? state.editorial.deck
-        : (Array.isArray(state.discovery) && state.discovery.length ? state.discovery : []);
-      const deck = editorialDeck.length
-        ? editorialDeck
-        : [{
-            id: "fallback",
-            kind: "local",
-            eyebrow: "WEEKEND EXPLORER",
-            badge: (state.explorer?.weather_fit || "LOCAL PICK").toUpperCase(),
-            tone: "soon",
-            title: state.explorer?.title || "",
-            blurb: state.explorer?.blurb || "",
-            footer: state.explorer?.transit ? `${state.explorer.area} · ${state.explorer.transit}` : "",
-          }];
-      const deckSig = deck.map(d => `${d.id}:${d.title}:${d.image_url || ""}`).join("|");
-      const deckChanged = deckSig !== lastDeckSig;
-      discoveryDeck = deck;
-      if (!isDoorSurface) {
-        if (deckChanged) {
-          lastDeckSig = deckSig;
-          if (discIndex >= discoveryDeck.length) discIndex = 0;
-          renderDiscoverySlide(false);
-          startDiscoveryTimer();
-        } else if (!discTimer) {
-          renderDiscoverySlide(false);
-          startDiscoveryTimer();
-        }
-      }
-
-      // Word, Moon & Balcony Sky Watch
-      const sp = state.spark || {};
-      document.getElementById("sparkMl").textContent = sp.malayalam || "";
-      document.getElementById("sparkPair").textContent = `${sp.german || ""} · ${sp.english || ""}`;
-      document.getElementById("sparkQuest").textContent = sp.quest ? `Quest: ${sp.quest}` : "";
-      document.getElementById("moonLabel").textContent = sp.moon?.name || "Moon";
-      document.getElementById("moonGlyph").innerHTML = moonSvg(sp.moon?.illumination);
-
-      const iss = sky.next_iss;
-      const topPlanet = (sky.planets || [])[0];
-      const issSoon = iss && ["Tonight", "This morning", "Tomorrow"].includes(iss.day_label);
-      let skySub = "";
-      if (issSoon) {
-        const bal = iss.west_balcony ? "West balcony" : `${iss.from_dir}→${iss.to_dir}`;
-        skySub = `🛰 ISS ${iss.day_label} ${iss.time} · ${bal} (${iss.max_el}°)`;
-      } else if (topPlanet) {
-        skySub = `✦ ${topPlanet.name} · ${topPlanet.spot_hint}`;
-      } else if (iss) {
-        const bal = iss.west_balcony ? "West balcony" : `${iss.from_dir}→${iss.to_dir}`;
-        skySub = `🛰 Next ISS ${iss.day_label} ${iss.time} · ${bal} (${iss.max_el}°)`;
-      }
-      document.getElementById("sparkSkySub").textContent = skySub;
-
-      // How Many Sleeps
-      const cd = state.countdown || {};
-      const sleeps = Number(cd.sleeps || 0);
-      document.getElementById("sleepsTitle").textContent = cd.title || "Next Adventure";
-      document.getElementById("sleepsSub").textContent = cd.subtitle || cd.target_date || "";
-      document.getElementById("sleepsNum").textContent = sleeps === 0 ? "Today" : sleeps;
-      document.getElementById("sleepsLabel").textContent = sleeps === 0 ? "it's here!" : (sleeps === 1 ? "sleep" : "sleeps");
-      const dotCount = Math.min(sleeps, 12);
-      document.getElementById("sleepsDots").innerHTML = Array.from({ length: dotCount }, () => `<span class="sleep-dot"></span>`).join("")
-        + (sleeps > 12 ? `<span style="font-size:1.35vh;color:var(--muted);font-weight:600;margin-left:0.3vw;">+${sleeps - 12}</span>` : "");
-
-      // Shared Family Board
-      const activeNotes = (state.notes || []).filter(n => !n.done).slice(0, 4);
-      document.getElementById("notesCount").textContent = `${activeNotes.length} active`;
-      const list = document.getElementById("notesList");
-      if (activeNotes.length === 0) {
-        list.innerHTML = `<div style="padding:3vh 1vw;color:var(--muted);font-size:1.8vh;text-align:center;">All clear on the board — enjoy the evening.</div>`;
-      } else {
-        list.innerHTML = activeNotes.map(n => {
-          const fresh = highlightId && n.id === highlightId ? "fresh" : "";
-          const srcIcon = n.source === "voice" ? "🎙️ " : n.source === "photo" ? "📷 " : "";
-          const due = n.due_label ? `<span>· ${esc(n.due_label)}</span>` : "";
-          const thumb = n.image_url ? `<img class="note-thumb" src="${esc(n.image_url)}" alt="Flyer snapshot" />` : `<div></div>`;
-          return `
-            <div class="note-item cat-${esc(n.category || 'note')} ${fresh}">
-              <div class="note-bar"></div>
-              <div>
-                <div class="note-title">${srcIcon}${esc(n.title)}</div>
-                ${n.body ? `<div class="note-body">${esc(n.body)}</div>` : ""}
-                <div class="note-meta">
-                  <span class="tag-pill">${CAT_LABELS[n.category] || "Note"}</span>
-                  ${due}
-                </div>
-              </div>
-              ${thumb}
-            </div>
-          `;
-        }).join("");
-      }
-    }
-
-    function skyBackdropSvg(sky, w) {
-      const p = Math.max(0.03, Math.min(0.97, Number(sky.day_progress ?? 0.72)));
-      const phase = sky.phase || "day";
-      const isNight = phase === "night" || phase === "twilight";
-      const t = p;
-      const x0 = 260, y0 = 132, cx = 430, cy = 12, x1 = 590, y1 = 132;
-      const ox = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1;
-      const oy = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1;
-      const orbColor = phase === "golden" ? "#E27D52" : isNight ? "#E4B254" : "#E8B959";
-      return `<svg viewBox="0 0 620 150" preserveAspectRatio="none" width="100%" height="100%" fill="none">
-        <defs><radialGradient id="orbGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${orbColor}" stop-opacity="0.55"/><stop offset="100%" stop-color="${orbColor}" stop-opacity="0"/></radialGradient></defs>
-        <path d="M ${x0} ${y0} Q ${cx} ${cy} ${x1} ${y1}" stroke="var(--hairline)" stroke-width="1.4" stroke-dasharray="4 5" opacity="0.7"/>
-        ${!isNight ? `<circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="22" fill="url(#orbGlow)"/><circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="5.5" fill="${orbColor}"/>`
-                   : `<circle cx="540" cy="36" r="18" fill="url(#orbGlow)"/><circle cx="540" cy="36" r="4.2" fill="var(--ochre)" opacity="0.85"/>`}
-        <path d="M 0 150 L 0 132 Q 110 116 215 128 T 410 120 Q 515 104 620 126 L 620 150 Z" fill="var(--ink)" opacity="0.06"/>
-      </svg>`;
-    }
-
-    let discoveryDeck = [];
-    let lastDeckSig = "";
-    let discIndex = 0;
-    let discTimer = null;
-    const DISC_INTERVAL_MS = 16000;
-
-    function renderDiscoverySlide(animate = true) {
-      if (!discoveryDeck.length) return;
-      const item = discoveryDeck[discIndex % discoveryDeck.length];
-      const body = document.getElementById("discBody");
+    function renderWonderSpark(animate = true) {
+      if (!wonderDeck.length) return;
+      const item = wonderDeck[wonderIdx % wonderDeck.length];
+      const wrap = document.getElementById("whisperWrap");
       const apply = () => {
-        document.getElementById("explorerEyebrow").textContent = item.eyebrow || "HEIDELBERG LIVE";
-        const badge = document.getElementById("explorerFit");
-        badge.textContent = item.badge || "LOCAL PICK";
-        badge.className = `disc-badge tone-${item.tone || "soon"}`;
-        document.getElementById("explorerTitle").textContent = item.title || "";
-        document.getElementById("explorerBlurb").textContent = item.blurb || "";
-        const foot = document.getElementById("explorerFoot");
-        foot.textContent = item.footer || item.reason || "";
-        foot.className = `explorer-foot ${item.kind === "radar" || item.kind === "shared" ? "is-radar" : ""}`;
-        const photo = document.getElementById("discPhoto");
-        if (photo) {
-          if (item.image_url) {
-            const safeUrl = String(item.image_url).replace(/"/g, "%22");
-            photo.classList.remove("has-img");
-            photo.style.backgroundImage = `url("${safeUrl}")`;
-            requestAnimationFrame(() => photo.classList.add("has-img"));
-          } else {
-            photo.classList.remove("has-img");
-          }
-        }
-        document.getElementById("discDots").innerHTML = discoveryDeck.map((_, i) =>
-          `<span class="disc-dot ${i === (discIndex % discoveryDeck.length) ? "active" : ""}"></span>`
-        ).join("");
-        const bar = document.getElementById("discProgress");
-        bar.style.transition = "none";
-        bar.style.width = "0%";
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            bar.style.transition = `width ${DISC_INTERVAL_MS}ms linear`;
-            bar.style.width = "100%";
-          });
-        });
+        document.getElementById("whisperKind").textContent = item.kind || "EVENING SPARK";
+        document.getElementById("whisperPrompt").textContent = item.prompt || "";
+        document.getElementById("whisperSub").textContent = item.whisper || "";
+        const tq = document.getElementById("tapeSparkQuote");
+        if (tq) tq.textContent = `“${item.prompt || ""}”`;
       };
-
-      if (animate) {
-        body.classList.add("fading");
+      if (animate && wrap) {
+        wrap.classList.add("fading");
         setTimeout(() => {
           apply();
-          body.classList.remove("fading");
-        }, 320);
+          wrap.classList.remove("fading");
+        }, 420);
       } else {
         apply();
       }
     }
 
-    function startDiscoveryTimer() {
-      if (discTimer) clearInterval(discTimer);
-      if (discoveryDeck.length <= 1) return;
-      discTimer = setInterval(() => {
-        discIndex = (discIndex + 1) % discoveryDeck.length;
-        renderDiscoverySlide(true);
-      }, DISC_INTERVAL_MS);
+    function nextLocalWonder(syncServer = false) {
+      if (syncServer) {
+        fetch("/api/wonder/next", { method: "POST" }).catch(() => {});
+      }
+      if (!wonderDeck.length) return;
+      wonderIdx = (wonderIdx + 1) % wonderDeck.length;
+      renderWonderSpark(true);
     }
 
-    let ws = null;
-    function connectWs() {
-      const proto = location.protocol === "https:" ? "wss:" : "ws:";
-      ws = new WebSocket(`${proto}//${location.host}/ws`);
-      ws.onopen = () => {
-        document.getElementById("liveDot").classList.remove("offline");
-        document.getElementById("liveText").textContent = isDoorSurface ? "Doorway" : "Live · 3 Windows";
+    function ensureWonderTimer() {
+      if (wonderTimer || isDoorSurface) return;
+      wonderTimer = setInterval(() => nextLocalWonder(false), 55000);
+    }
+
+    // =====================================================================
+    // EXHIBITION PLATE GALLERY (CH 02 — FULL BLEED, ZERO PROGRESS BAR)
+    // =====================================================================
+    let plateDeck = [];
+    let plateIdx = 0;
+    let plateTimer = null;
+    let plateSlotToggle = false;
+    let lastPlateSig = "";
+
+    function renderPlateSlide(animate = true) {
+      if (!plateDeck.length) return;
+      const item = plateDeck[plateIdx % plateDeck.length];
+      const body = document.getElementById("plateBody");
+      const apply = () => {
+        document.getElementById("plateBadge").textContent = item.badge || "ON THE HORIZON";
+        document.getElementById("plateEyebrow").textContent = item.eyebrow || "HABERNTHAL CURATION";
+        document.getElementById("plateTitle").textContent = item.title || "";
+        document.getElementById("plateBlurb").textContent = item.blurb || "";
+        document.getElementById("plateFootMeta").textContent = item.footer || "";
+
+        const imgA = document.getElementById("plateImgA");
+        const imgB = document.getElementById("plateImgB");
+        const nextImg = plateSlotToggle ? imgA : imgB;
+        const prevImg = plateSlotToggle ? imgB : imgA;
+        plateSlotToggle = !plateSlotToggle;
+        if (item.image_url) {
+          nextImg.src = item.image_url;
+          requestAnimationFrame(() => {
+            nextImg.classList.add("visible");
+            prevImg.classList.remove("visible");
+          });
+        }
+
+        document.getElementById("galleryPips").innerHTML = plateDeck.map((_, i) =>
+          `<span class="gallery-pip ${i === (plateIdx % plateDeck.length) ? "active" : ""}"></span>`
+        ).join("");
       };
+      if (animate && body) {
+        body.classList.add("fading");
+        setTimeout(() => {
+          apply();
+          body.classList.remove("fading");
+        }, 380);
+      } else {
+        apply();
+      }
+    }
+
+    function advancePlate() {
+      if (plateDeck.length < 2) return;
+      plateIdx = (plateIdx + 1) % plateDeck.length;
+      renderPlateSlide(true);
+    }
+
+    function ensurePlateTimer() {
+      if (plateTimer || isDoorSurface) return;
+      plateTimer = setInterval(advancePlate, 22000);
+    }
+
+    // =====================================================================
+    // AMBIENT PHOSPHOR DUST (CH 01) & ORBITAL STARFIELD (CH 04)
+    // =====================================================================
+    if (!isDoorSurface) {
+      const dustCanvas = document.getElementById("dustCanvas");
+      const dCtx = dustCanvas.getContext("2d");
+      const starCanvas = document.getElementById("starfieldCanvas");
+      const sCtx = starCanvas.getContext("2d");
+
+      const motes = Array.from({ length: 34 }, (_, i) => ({
+        x: (i * 0.291) % 1,
+        y: (i * 0.617) % 1,
+        r: 0.9 + (i % 4) * 0.55,
+        sp: 0.000018 + (i % 5) * 0.000008,
+        ph: i * 1.3,
+        warm: i % 3 === 0,
+      }));
+
+      const stars = Array.from({ length: 95 }, (_, i) => ({
+        x: ((i * 73.13) % 100) / 100,
+        y: ((i * 39.71) % 100) / 100,
+        r: 0.6 + (i % 3) * 0.55,
+        ph: i * 0.9,
+      }));
+
+      function fitCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        [dustCanvas, starCanvas].forEach(c => {
+          if (!c) return;
+          c.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+          c.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+        });
+      }
+      fitCanvases();
+      window.addEventListener("resize", fitCanvases);
+
+      function animLoop(t) {
+        if (activeChannelId === "window" && dustCanvas) {
+          const w = dustCanvas.width, h = dustCanvas.height;
+          dCtx.clearRect(0, 0, w, h);
+          for (const m of motes) {
+            const x = ((m.x + t * m.sp) % 1) * w;
+            const y = ((m.y + Math.sin(t * 0.0004 + m.ph) * 0.03 + 1) % 1) * h;
+            const a = 0.22 + 0.22 * Math.sin(t * 0.0014 + m.ph);
+            dCtx.fillStyle = m.warm ? `rgba(240, 188, 98, ${a})` : `rgba(180, 224, 255, ${a})`;
+            dCtx.beginPath();
+            dCtx.arc(x, y, m.r, 0, Math.PI * 2);
+            dCtx.fill();
+          }
+        }
+        if (activeChannelId === "tape" && starCanvas) {
+          const w = starCanvas.width, h = starCanvas.height;
+          sCtx.clearRect(0, 0, w, h);
+          for (const s of stars) {
+            const a = 0.25 + 0.5 * Math.abs(Math.sin(t * 0.0007 + s.ph));
+            sCtx.fillStyle = `rgba(247, 241, 231, ${a})`;
+            sCtx.beginPath();
+            sCtx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+            sCtx.fill();
+          }
+          // Signature HHGG watchface orbital ellipse drifting softly behind the night lounge
+          sCtx.save();
+          sCtx.translate(w * 0.52, h * 0.50);
+          sCtx.rotate(-0.22);
+          sCtx.strokeStyle = "rgba(91, 196, 232, 0.16)";
+          sCtx.lineWidth = 1.4;
+          sCtx.beginPath();
+          sCtx.ellipse(0, 0, w * 0.42, h * 0.22, 0, 0, Math.PI * 2);
+          sCtx.stroke();
+          const ang = t * 0.00018;
+          sCtx.fillStyle = "#5BC4E8";
+          sCtx.beginPath();
+          sCtx.arc(Math.cos(ang) * w * 0.42, Math.sin(ang) * h * 0.22, 3.8, 0, Math.PI * 2);
+          sCtx.fill();
+          sCtx.restore();
+        }
+        requestAnimationFrame(animLoop);
+      }
+      requestAnimationFrame(animLoop);
+    }
+
+    // =====================================================================
+    // CLOCK TICKER
+    // =====================================================================
+    function tickClocks() {
+      try {
+        const now = new Date();
+        const berlin = now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
+        ["tvClock", "plateClock", "obsClock", "tapeClock", "doorClock"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = berlin;
+        });
+      } catch (e) {}
+    }
+    setInterval(tickClocks, 10000);
+    tickClocks();
+
+    // =====================================================================
+    // MASTER STATE RENDERER
+    // =====================================================================
+    function render(state, highlightId = null) {
+      if (!state) return;
+      lastState = state;
+
+      document.body.classList.toggle("theme-twilight", state.resolved_theme === "twilight");
+      document.body.classList.toggle("theme-day", state.resolved_theme !== "twilight");
+
+      if (state.now?.time) {
+        ["tvClock", "plateClock", "obsClock", "tapeClock", "doorClock"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = state.now.time;
+        });
+      }
+
+      const w = state.weather || {};
+      const sky = state.sky || {};
+      const sp = state.spark || {};
+      const cd = state.countdown || {};
+      const wonder = state.wonder || {};
+      const trams = state.trams || {};
+      const bus = state.bus || {};
+
+      if (isDoorSurface) {
+        renderDoorSurface(state, w, sky, sp, trams);
+        return;
+      }
+
+      // Sync TV Channel Mode from Backend
+      const fm = state.frame_mode || "window";
+      if (fm === "drift") {
+        if (!isDriftMode) {
+          isDriftMode = true;
+          syncDriftTimer();
+          showTunerHud(CHANNELS.find(c => c.id === activeChannelId) || CHANNELS[0]);
+        }
+      } else {
+        if (isDriftMode) {
+          isDriftMode = false;
+          syncDriftTimer();
+        }
+        applyChannel(fm, true);
+      }
+
+      // 1. Living Window Hero Stream (single edge-to-edge stream!)
+      const heroStream = state.live_windows?.hero || (state.live_windows?.active || [])[0];
+      if (heroStream) mountFullBleedWindow(heroStream);
+
+      // 2. Top Horizon & Dual-World Tether
+      const tf = wonder.time_frame || {};
+      document.getElementById("eveningPhase").textContent = tf.title || "THE UNHURRIED FIFTH";
+      document.getElementById("tapeTimeFrame").textContent = tf.title || "THE UNHURRIED FIFTH";
+      document.getElementById("unclockedNote").textContent = tf.note || "No progress required on a Friday evening.";
+      const tempPart = (w.ok && w.temp_int !== undefined) ? ` · ${w.temp_int}° ${w.label}` : "";
+      document.getElementById("tvDateSub").textContent = `${state.now.weekday}, ${state.now.date_label} · Dossenheim${tempPart}`;
+
+      const kochi = wonder.kochi || {};
+      document.getElementById("dualWorld").innerHTML =
+        `HD <strong>${w.temp_int ?? "--"}°</strong> · ${esc(kochi.city || "Kochi")} <strong>${esc(kochi.time || "--:--")}</strong> (${esc(kochi.temp_hint || "27°")})`;
+      document.getElementById("tapeKochiClock").textContent = `KOCHI · ${kochi.time || "--:--"}`;
+      document.getElementById("tapeKochiVibe").textContent = kochi.vibe || "Warm Kerala night";
+
+      renderHorizonArc(sky, sp.moon);
+
+      // 3. Wonder Sparks (Sideways Questions & Off-Script Character Arcs)
+      const incomingSparks = Array.isArray(wonder.sparks) && wonder.sparks.length ? wonder.sparks : [];
+      if (incomingSparks.length) {
+        const firstChanged = !wonderDeck.length || wonderDeck[0].id !== incomingSparks[0].id;
+        wonderDeck = incomingSparks;
+        if (firstChanged) {
+          wonderIdx = 0;
+          renderWonderSpark(false);
+        }
+        ensureWonderTimer();
+      }
+
+      // 4. Zero-Void Tactile Bottom Shelf (Sleeps Bead Abacus + Active Stamped Stubs)
+      const sleeps = Number(cd.sleeps || 0);
+      const beadCount = Math.min(sleeps, 10);
+      const beadsHtml = Array.from({ length: beadCount }, () => `<span class="brass-bead"></span>`).join("");
+      let stubsHtml = `
+        <div class="ticket-stub sleeps-stub">
+          <div class="stub-kicker">
+            <span>HOW MANY SLEEPS</span>
+            <span>${esc(cd.target_date ? cd.target_date.slice(5) : "")}</span>
+          </div>
+          <div class="stub-title">${esc(cd.title || "Next Adventure")}</div>
+          <div class="stub-sub">${esc(cd.subtitle || "")}</div>
+          <div class="bead-abacus">
+            <div class="bead-wire">${beadsHtml}</div>
+            <span class="bead-count">${sleeps === 0 ? "Now" : sleeps}</span>
+          </div>
+        </div>
+      `;
+
+      const activeNotes = (state.notes || []).filter(n => !n.done).slice(0, 3);
+      stubsHtml += activeNotes.map(n => {
+        const fresh = highlightId && n.id === highlightId ? "fresh-stub" : "";
+        const dueParts = (n.due_label || "").split("·").map(s => s.trim()).filter(Boolean);
+        const kicker = dueParts[0] || (n.category || "NOTE").toUpperCase();
+        const restDue = dueParts.slice(1).join(" · ");
+        const sub = restDue || n.body || n.due_label || "Pinned from phone";
+        return `
+          <div class="ticket-stub ${fresh}">
+            <div class="stub-kicker">
+              <span>${esc(kicker)}</span>
+              ${kidStampSvg(n.title, n.category)}
+            </div>
+            <div class="stub-title">${esc(n.title)}</div>
+            <div class="stub-sub">${esc(sub)}</div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("stubsRow").innerHTML = stubsHtml;
+
+      // 5. Real Malayalam Script + Moon
+      const mlScript = sp.ml_script || sp.malayalam || "കാറ്റ്";
+      document.getElementById("tvMlScript").textContent = mlScript;
+      document.getElementById("tvMlWord").textContent = sp.malayalam || "";
+      document.getElementById("tvMlMeaning").textContent = `${sp.german || ""} · ${sp.english || ""}`;
+      document.getElementById("tvMoonOrb").innerHTML = moonSvg(sp.moon?.illumination);
+      document.getElementById("tapeMlGlyph").textContent = mlScript;
+
+      // 6. Sub-Etha Footnote & Line 5 Whisper
+      const subLine = wonder.sub_etha || "Friday evening protocol: abandon all progress metrics; consult your towel.";
+      document.getElementById("subEthaFooter").innerHTML = `<b>SUB-ETHA:</b> ${esc(subLine)}`;
+      document.getElementById("obsSubEtha").innerHTML = `<b>SPATIAL PULSE:</b> ${esc(subLine)}`;
+      document.getElementById("tapeSubEtha").innerHTML = `<b>GUIDE ENTRY #42:</b> ${esc(subLine)}`;
+
+      const south = trams.southbound || [];
+      const north = trams.northbound || [];
+      document.getElementById("tramWhisper").textContent = south.length
+        ? `LINE 5 → HD ${south[0].minutes === 0 ? "NOW" : south[0].minutes + "m"}`
+        : "LINE 5 · STANDBY";
+
+      // 7. Exhibition Plate Gallery (CH 02)
+      const deck = (Array.isArray(state.editorial?.deck) && state.editorial.deck.length) ? state.editorial.deck : [];
+      const sig = deck.map(d => `${d.id}:${d.title}`).join("|");
+      if (deck.length && sig !== lastPlateSig) {
+        lastPlateSig = sig;
+        plateDeck = deck;
+        if (plateIdx >= plateDeck.length) plateIdx = 0;
+        renderPlateSlide(false);
+        ensurePlateTimer();
+      }
+
+      // 8. Wohnung 4 Observatory (CH 03)
+      if (south.length) {
+        const f = south[0];
+        document.getElementById("obsTramBig").innerHTML = `${f.minutes === 0 ? "Now" : f.minutes + " min"}<span>→ ${esc(f.destination)}</span>`;
+        const nextStr = south.slice(1, 3).map(t => `${t.minutes}m`).join(" · ");
+        const northStr = north.length ? `Northbound Weinheim: ${north[0].minutes}m` : "";
+        document.getElementById("obsTramSub").textContent = [nextStr ? `Next: ${nextStr}` : "", northStr].filter(Boolean).join(" · ");
+        const tm = document.getElementById("obsTramMeta");
+        if (tm) tm.textContent = `Departs ${f.clock || "--:--"}${f.delay_min > 1 ? ` · +${f.delay_min}m delay` : " · On time"} · 11 min to Bismarckplatz`;
+        const pct = Math.max(0.08, Math.min(0.95, f.progress || 0.4));
+        const tx = 24 + pct * 216;
+        const car = document.getElementById("obsTramCar");
+        const fill = document.getElementById("obsTrackFill");
+        if (car) car.setAttribute("x", (tx - 13).toFixed(1));
+        if (fill) fill.setAttribute("x2", tx.toFixed(1));
+        document.getElementById("obsTramLabel").textContent = `DOSSENHEIM, NORD · RNV LINE 5 (${f.minutes}m → HD)`;
+      }
+
+      const iss = sky.next_iss;
+      const topPlanet = (sky.planets || [])[0];
+      if (topPlanet) {
+        document.getElementById("obsSkyBig").innerHTML = `${esc(topPlanet.name)}<span>${esc(topPlanet.dir)} · ${topPlanet.el}°</span>`;
+      } else {
+        document.getElementById("obsSkyBig").textContent = sp.moon?.name || "Clear Night";
+      }
+      document.getElementById("obsSkySub").textContent = iss
+        ? `Next ISS pass: ${iss.day_label} at ${iss.time} (${iss.max_el}° ${iss.from_dir}→${iss.to_dir})`
+        : (sky.balcony_note || "West glass balcony · Rhine plain");
+      const sm = document.getElementById("obsSkyMeta");
+      if (sm) {
+        const moonStr = sp.moon?.name ? `${sp.moon.name} (${sp.moon.illumination ?? "--"}%)` : "Moon Watch";
+        sm.textContent = `${moonStr} · Dossenheim ${w.temp_int ?? "--"}° / Kochi ${kochi.time || "--:--"}`;
+      }
+
+      const pRay = document.getElementById("obsPlanetRay");
+      if (pRay && topPlanet) {
+        pRay.innerHTML = `
+          <line x1="450" y1="240" x2="508" y2="286" stroke="#F0BC62" stroke-width="1.6" stroke-dasharray="4 4"/>
+          <circle cx="512" cy="289" r="5" fill="#F0BC62"/>
+          <text x="486" y="294" fill="#F0BC62" font-size="9.5" font-family="monospace" text-anchor="end">${esc(topPlanet.name.toUpperCase())} ${esc(topPlanet.dir)} ${topPlanet.el}°</text>
+        `;
+      }
+
+      document.getElementById("obsSpinePills").innerHTML = [
+        { lbl: "● Brain GTX 1650", on: true },
+        { lbl: bus.watch_ble ? "● Watch BLE" : "◌ Watch BLE", on: !!bus.watch_ble },
+        { lbl: bus.tv_connected ? "● TCL TLS <20ms" : "◌ TCL TLS", on: !!bus.tv_connected },
+        { lbl: "● Toniebox 2", on: true },
+        { lbl: "◌ Cassette ESP32", on: false },
+      ].map(p => `<span class="spine-pill ${p.on ? "live" : ""}">${esc(p.lbl)}</span>`).join("");
+
+      // 9. Night Tape Lounge watch pill (CH 04)
+      document.getElementById("tapeWatchPill").textContent = bus.watch_ble
+        ? "♥ WATCH BLE SYNCED · RAISE-TO-WAKE SHIELD 22:30"
+        : "◌ WATCH IN HALLWAY RANGE · NIGHT SHIELD ARMED 22:30";
+    }
+
+    // Doorway renderer (/door — 15.6" calm threshold lens)
+    function renderDoorSurface(state, w, sky, sp, trams) {
+      document.getElementById("doorFamilyName").textContent = state.family_name || "Habernthal";
+      document.getElementById("doorDateMeta").textContent = `${state.now.weekday}, ${state.now.date_label} · Dossenheim`;
+      document.getElementById("doorAmbientCue").textContent = state.editorial?.ambient_cue || "";
+
+      const south = trams.southbound || [];
+      const north = trams.northbound || [];
+      document.getElementById("tramUpdated").textContent = trams.ok ? `Live · ${trams.updated_at.slice(0,5)}` : "Reconnecting…";
+      if (south.length) {
+        const f = south[0];
+        document.getElementById("tramMin").textContent = f.minutes === 0 ? "Now" : f.minutes;
+        document.getElementById("tramUnit").textContent = f.minutes === 0 ? "" : "min";
+        document.getElementById("tramDest").textContent = `→ ${f.destination}`;
+        document.getElementById("tramSub").textContent = `Departs ${f.clock}${f.delay_min > 1 ? ` · +${f.delay_min}m` : " · On time"}`;
+        const pct = Math.max(8, Math.min(93, Math.round(f.progress * 100)));
+        document.getElementById("trackFill").style.width = `${pct}%`;
+        document.getElementById("tramMover").style.left = `${pct}%`;
+        document.getElementById("tramNextList").innerHTML = south.slice(1, 3).map(t => `<span class="dep-chip">${t.minutes} min</span>`).join("");
+      }
+      document.getElementById("tramNorthTimes").innerHTML = north.length
+        ? north.slice(0, 3).map(t => `<span>${t.minutes === 0 ? "Now" : t.minutes + " min"}</span>`).join(" · ")
+        : "—";
+
+      document.getElementById("weatherGlyph").innerHTML = weatherSvg(w.glyph);
+      document.getElementById("weatherTemp").textContent = w.temp_int !== undefined ? `${w.temp_int}°` : "--°";
+      document.getElementById("weatherMeta").textContent = w.ok ? `${w.label} · ${w.low}°/${w.high}° · ${w.rain_prob}% rain` : "Dossenheim";
+      document.getElementById("weatherSun").textContent = w.sunset ? `Sunset ${w.sunset}` : "";
+      document.getElementById("gearHeadline").textContent = w.gear_headline || "";
+      document.getElementById("gearPills").innerHTML = (w.gear || []).map(g => `<span class="gear-pill">${esc(g)}</span>`).join("");
+      document.getElementById("balconySkyLine").textContent = sky.balcony_note ? `✦ ${sky.balcony_note}` : "";
+
+      const activeNotes = (state.notes || []).filter(n => !n.done).slice(0, 4);
+      document.getElementById("doorNotesCount").textContent = `${activeNotes.length} active`;
+      document.getElementById("doorNotesList").innerHTML = activeNotes.length
+        ? activeNotes.map(n => `<div class="note-item"><div class="note-bar"></div><div><div class="note-title">${esc(n.title)}</div>${n.body ? `<div class="note-body">${esc(n.body)}</div>` : ""}<div class="note-meta">${esc(n.due_label || n.category || "")}</div></div></div>`).join("")
+        : `<div style="padding:3vh;color:var(--muted);text-align:center;">All clear at the door.</div>`;
+
+      document.getElementById("doorSparkMl").textContent = `${sp.ml_script || ""} ${sp.malayalam || ""}`.trim();
+      document.getElementById("doorSparkPair").textContent = `${sp.german || ""} · ${sp.english || ""}`;
+      document.getElementById("doorSparkQuest").textContent = sp.quest ? `Quest: ${sp.quest}` : "";
+      document.getElementById("doorMoonLabel").textContent = sp.moon?.name || "Moon";
+      document.getElementById("doorMoonGlyph").innerHTML = moonSvg(sp.moon?.illumination);
+      document.getElementById("doorSparkSkySub").textContent = sky.balcony_note ? `✦ ${sky.balcony_note}` : "";
+    }
+
+    // =====================================================================
+    // LIVE WEBSOCKET + REST BOOTSTRAP
+    // =====================================================================
+    async function loadInitial() {
+      try {
+        const res = await fetch("/api/state", { cache: "no-store" });
+        if (res.ok) render(await res.json());
+      } catch (e) {}
+    }
+
+    function connectWs() {
+      const proto = location.protocol === "https:" ? "wss" : "ws";
+      const ws = new WebSocket(`${proto}://${location.host}/ws`);
       ws.onmessage = (ev) => {
         try {
           const msg = JSON.parse(ev.data);
-          if (msg.event === "explorer_changed" && discoveryDeck.length > 1) {
-            discIndex = (discIndex + 1) % discoveryDeck.length;
-            renderDiscoverySlide(true);
-            startDiscoveryTimer();
-          }
-          if (msg.event === "item_shared") {
-            discIndex = 0;
-          }
           if (msg.state) render(msg.state, msg.highlight_id || null);
-          if (msg.event === "item_shared" && !isDoorSurface) {
-            renderDiscoverySlide(true);
-            startDiscoveryTimer();
-          }
           if (msg.toast) showToast(msg.toast);
         } catch (e) {}
       };
-      ws.onclose = () => {
-        document.getElementById("liveDot").classList.add("offline");
-        document.getElementById("liveText").textContent = "Reconnecting";
-        setTimeout(connectWs, 3000);
-      };
+      ws.onclose = () => setTimeout(connectWs, 3000);
+      ws.onerror = () => ws.close();
+      setInterval(() => {
+        if (ws.readyState === WebSocket.OPEN) ws.send("ping");
+      }, 25000);
     }
 
-    fetch("/api/state").then(r => r.json()).then(s => render(s)).catch(() => {});
+    loadInitial();
     connectWs();
   </script>
 </body>

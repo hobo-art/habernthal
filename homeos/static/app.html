@@ -543,8 +543,24 @@
     <!-- Pane 2: Frame Controls -->
     <section class="pane" id="pane-wall">
       <div class="card">
-        <div class="eyebrow"><span>Live World Windows on TV</span><span id="liveWinNow">Auto Remix</span></div>
-        <div class="mini-sub" id="liveWinSub" style="margin-top:0;margin-bottom:10px;">3 live streams running simultaneously</div>
+        <div class="eyebrow"><span>55" Frame Instrument</span><span id="frameModeNow">window</span></div>
+        <div class="mini-sub" id="frameModeSub" style="margin-top:0;margin-bottom:10px;">Un-clocked evening channels (also ← / → on TV remote)</div>
+        <div class="action-row" style="margin-top:0;flex-wrap:wrap;">
+          <button class="soft-btn" id="fm-window" style="flex:1 1 30%;" onclick="setFrameMode('window')">🪼 Window</button>
+          <button class="soft-btn" id="fm-plate" style="flex:1 1 30%;" onclick="setFrameMode('plate')">🎬 Plate</button>
+          <button class="soft-btn" id="fm-observatory" style="flex:1 1 30%;" onclick="setFrameMode('observatory')">🗺️ Observatory</button>
+          <button class="soft-btn" id="fm-tape" style="flex:1 1 44%;" onclick="setFrameMode('tape')">📼 Night Tape</button>
+          <button class="soft-btn" id="fm-drift" style="flex:1 1 44%;" onclick="setFrameMode('drift')">🌊 Slow Drift</button>
+        </div>
+        <div class="action-row" style="margin-top:8px;">
+          <button class="soft-btn primary" onclick="spinWonder()">✦ New Evening Spark</button>
+          <button class="soft-btn" onclick="spinSpark()">കാറ്റ് Next Word</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="eyebrow"><span>Live Backdrop Stream</span><span id="liveWinNow">Auto Remix</span></div>
+        <div class="mini-sub" id="liveWinSub" style="margin-top:0;margin-bottom:10px;">Full-bleed stream behind Living Window</div>
         <div class="action-row" id="livePresetRow" style="margin-top:0;flex-wrap:wrap;"></div>
         <div class="action-row" id="liveChanRow" style="margin-top:8px;flex-wrap:wrap;"></div>
       </div>
@@ -663,6 +679,15 @@
       document.getElementById("wTemp").textContent = w.temp_int !== undefined && w.temp_int !== null ? `${w.temp_int}°` : "--°";
       document.getElementById("wRange").textContent = w.ok ? `${w.low}°/${w.high}°` : "";
       document.getElementById("wGear").textContent = (w.gear || []).slice(0, 3).join(" · ") || w.label || "";
+
+      // Frame Instrument channel buttons
+      const curMode = state.frame_mode || "window";
+      const fmNow = document.getElementById("frameModeNow");
+      if (fmNow) fmNow.textContent = curMode;
+      ["window", "plate", "observatory", "tape", "drift"].forEach(m => {
+        const btn = document.getElementById(`fm-${m}`);
+        if (btn) btn.classList.toggle("active", curMode === m);
+      });
 
       // Theme buttons
       document.getElementById("themeNow").textContent = state.theme_mode;
@@ -799,13 +824,27 @@
       toast(`Frame set to ${mode}`);
     }
 
+    async function setFrameMode(mode) {
+      const r = await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ frame_mode: mode }),
+      });
+      if (r.ok) toast(`📻 55" Frame tuned → ${mode}`);
+    }
+
     async function setLiveChannel(ch) {
       const r = await fetch("/api/settings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ live_channel: ch }),
       });
-      if (r.ok) toast(`TV live windows → ${ch}`);
+      if (r.ok) toast(`📺 Backdrop stream → ${ch}`);
+    }
+
+    async function spinWonder() {
+      const r = await fetch("/api/wonder/next", { method: "POST" });
+      if (r.ok) toast("✦ Fresh Friday spark on 55\" Frame");
     }
 
     async function spinExplorer() {

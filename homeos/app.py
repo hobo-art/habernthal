@@ -36,6 +36,7 @@ from services.hardware import get_bus_status, pull_watch_metrics, tv_wake
 from services.livecam import VALID_CHANNEL_SETTINGS, LiveCamProxy
 from services.salience import direct_editorial
 from services.sky import SkyEngine
+from services.wonder import VALID_FRAME_MODES, build_wonder_payload
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
@@ -166,8 +167,10 @@ def init_db() -> None:
         for k, v in (
             ("theme_mode", "auto"),
             ("live_channel", "remix"),
+            ("frame_mode", "window"),
             ("explorer_offset", "0"),
             ("spark_offset", "0"),
+            ("wonder_offset", "0"),
             ("family_name", "Habernthal"),
         ):
             conn.execute("INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)", (k, v))
@@ -392,8 +395,12 @@ async def build_state(force_feeds: bool = False) -> dict[str, Any]:
     settings = read_settings()
     exp_offset = int(settings.get("explorer_offset", "0") or 0)
     spark_offset = int(settings.get("spark_offset", "0") or 0)
+    wonder_offset = int(settings.get("wonder_offset", "0") or 0)
     theme_mode = settings.get("theme_mode", "auto")
     live_channel = settings.get("live_channel", "remix")
+    frame_mode = settings.get("frame_mode", "window")
+    if frame_mode not in VALID_FRAME_MODES:
+        frame_mode = "window"
     asyncio.create_task(livecam.refresh_youtube_ids_if_needed())
 
     now = dt.datetime.now(BERLIN)
@@ -405,6 +412,7 @@ async def build_state(force_feeds: bool = False) -> dict[str, Any]:
     radar_rows = read_radar()
     shared_items = read_items()
     local_cards = discovery_engine.get_local_cards()
+    countdown = read_countdown()
 
     editorial = direct_editorial(
         now=now,
@@ -435,6 +443,16 @@ async def build_state(force_feeds: bool = False) -> dict[str, Any]:
         editorial["deck"] = discovery_deck
         editorial["hero"] = discovery_deck[0]
 
+    wonder = build_wonder_payload(
+        now=now,
+        weather=weather,
+        sky=sky,
+        trams=trams,
+        countdown=countdown,
+        bus=bus,
+        offset=wonder_offset,
+    )
+
     return {
         "now": {
             "iso": now.isoformat(timespec="seconds"),
@@ -451,14 +469,16 @@ async def build_state(force_feeds: bool = False) -> dict[str, Any]:
         "theme_mode": theme_mode,
         "resolved_theme": resolved_theme,
         "live_channel": live_channel,
+        "frame_mode": frame_mode,
         "live_windows": livecam.build_live_payload(live_channel, is_day_local=bool(weather.get("is_day", True))),
         "trams": trams,
         "weather": weather,
         "sky": sky,
-        "countdown": read_countdown(),
+        "countdown": countdown,
         "explorer": feeds.pick_explorer(weather, exp_offset),
         "discovery": discovery_deck,
         "editorial": editorial,
+        "wonder": wonder,
         "items": shared_items,
         "radar": radar_rows,
         "spark": feeds.pick_spark(spark_offset),
@@ -829,9 +849,28 @@ async def api_next_spark():
     return {"ok": True, "spark": state["spark"]}
 
 
+@app.post("/api/wonder/next")
+async def api_next_wonder():
+    settings = read_settings()
+    cur = int(settings.get("wonder_offset", "0") or 0)
+    set_setting("wonder_offset", str(cur + 1))
+    state = await broadcast_state(event="wonder_changed", toast="✦ New evening spark")
+    return {"ok": True, "wonder": state["wonder"]}
+
+
 class SettingsUpdate(BaseModel):
     theme_mode: str | None = None
     live_channel: str | None = None
+    frame_mode: str | None = None
+
+
+_MODE_LABELS = {
+    "window": "CH 01 · Living Window",
+    "plate": "CH 02 · Exhibition Plate",
+    "observatory": "CH 03 · Wohnung 4 Observatory",
+    "tape": "CH 04 · Night Tape & Guide",
+    "drift": "Slow Drift · Un-Clocked",
+}
 
 
 @app.post("/api/settings")
@@ -842,12 +881,16 @@ async def api_update_settings(payload: SettingsUpdate):
     if payload.live_channel in VALID_CHANNEL_SETTINGS:
         set_setting("live_channel", payload.live_channel)
         toast = f"📺 Live window: {payload.live_channel}"
+    if payload.frame_mode in VALID_FRAME_MODES:
+        set_setting("frame_mode", payload.frame_mode)
+        toast = f"📻 {_MODE_LABELS.get(payload.frame_mode, payload.frame_mode)}"
     state = await broadcast_state(event="state", toast=toast)
     return {
         "ok": True,
         "theme_mode": state["theme_mode"],
         "resolved_theme": state["resolved_theme"],
         "live_channel": state["live_channel"],
+        "frame_mode": state["frame_mode"],
     }
 
 
