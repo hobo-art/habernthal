@@ -1,0 +1,19 @@
+{
+  "name": "Habernthal",
+  "short_name": "Habernthal",
+  "description": "Calm family board, live Dossenheim Line 5 tram, and private voice & flyer drops.",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F1E8",
+  "theme_color": "#F5F1E8",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

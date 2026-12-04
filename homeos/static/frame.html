@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Habernthal — Ambient Frame</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F5F1E8;
+      --surface: #EDE7DA;
+      --surface-elevated: #FAF7F1;
+      --hairline: rgba(31, 29, 26, 0.11);
+      --ink: #1F1D1A;
+      --muted: #70685C;
+      --accent: #C85A32;
+      --accent-soft: rgba(200, 90, 50, 0.12);
+      --sage: #2F6B4F;
+      --sage-soft: rgba(47, 107, 79, 0.12);
+      --ochre: #B97E24;
+      --ochre-soft: rgba(185, 126, 36, 0.13);
+      --plum: #6B4D6E;
+      --plum-soft: rgba(107, 77, 110, 0.12);
+      --shadow: 0 12px 36px rgba(31, 29, 26, 0.05);
+      --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body.theme-twilight {
+      --bg: #151412;
+      --surface: #1E1C19;
+      --surface-elevated: #25221E;
+      --hairline: rgba(242, 236, 225, 0.10);
+      --ink: #F2ECE1;
+      --muted: #9D9587;
+      --accent: #E2875A;
+      --accent-soft: rgba(226, 135, 90, 0.16);
+      --sage: #69B18E;
+      --sage-soft: rgba(105, 177, 142, 0.15);
+      --ochre: #E2AE55;
+      --ochre-soft: rgba(226, 174, 85, 0.16);
+      --plum: #B894BD;
+      --plum-soft: rgba(184, 148, 189, 0.16);
+      --shadow: 0 16px 44px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      transition: background 0.9s ease, color 0.9s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle archival linen paper grain */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      z-index: 999;
+    }
+
+    .frame {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      height: 100vh;
+      width: 100vw;
+      padding: clamp(20px, 2.6vw, 44px) clamp(24px, 3.2vw, 56px);
+      gap: clamp(16px, 2vw, 28px);
+    }
+
+    /* Top Quiet Masthead */
+    .masthead {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--hairline);
+      padding-bottom: clamp(10px, 1.2vw, 18px);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: baseline;
+      gap: 20px;
+    }
+
+    .brand {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(30px, 3.1vw, 48px);
+      letter-spacing: -0.01em;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .date-meta {
+      font-size: clamp(14px, 1.25vw, 20px);
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+
+    .clock-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: clamp(11px, 0.9vw, 14px);
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--sage);
+      box-shadow: 0 0 0 4px var(--sage-soft);
+      transition: background 0.3s ease;
+    }
+    .live-dot.offline { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+
+    .clock {
+      font-family: var(--serif);
+      font-size: clamp(34px, 3.6vw, 56px);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    /* Main Asymmetric Museum Grid */
+    .canvas {
+      display: grid;
+      grid-template-columns: 1.32fr 0.96fr;
+      gap: clamp(18px, 2.2vw, 34px);
+      min-height: 0;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(14px, 1.8vw, 26px);
+      min-height: 0;
+    }
+
+    .card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--hairline);
+      border-radius: clamp(18px, 1.8vw, 28px);
+      padding: clamp(18px, 2vw, 30px);
+      box-shadow: var(--shadow);
+      transition: background 0.8s ease, border-color 0.8s ease, transform 0.4s ease;
+    }
+
+    .eyebrow {
+      font-size: clamp(11px, 0.88vw, 13px);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: clamp(10px, 1.1vw, 16px);
+    }
+
+    /* 1. Living RNV Line 5 Tram Card */
+    .tram-card {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 1.2vw, 18px);
+    }
+
+    .tram-hero {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .tram-primary {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .line-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: clamp(32px, 2.8vw, 44px);
+      height: clamp(32px, 2.8vw, 44px);
+      border-radius: 12px;
+      background: var(--sage);
+      color: #FAF7F1;
+      font-weight: 700;
+      font-size: clamp(18px, 1.6vw, 24px);
+      flex-shrink: 0;
+    }
+
+    .tram-big-min {
+      font-family: var(--serif);
+      font-size: clamp(46px, 5vw, 78px);
+      line-height: 0.92;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .tram-unit {
+      font-size: clamp(16px, 1.4vw, 22px);
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .tram-dest {
+      font-size: clamp(14px, 1.25vw, 19px);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .tram-sub {
+      font-size: clamp(12px, 1vw, 15px);
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .tram-next-list {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .dep-chip {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: clamp(12px, 1.05vw, 16px);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dep-chip small { color: var(--muted); font-weight: 500; }
+    .dep-chip.delay { border-color: rgba(200, 90, 50, 0.35); color: var(--accent); }
+
+    /* Animated Tram Track */
+    .track-wrap {
+      position: relative;
+      height: clamp(44px, 4.4vw, 62px);
+      margin: 2px 0;
+    }
+
+    .track-line {
+      position: absolute;
+      left: 10px;
+      right: 16px;
+      bottom: 10px;
+      height: 3px;
+      background: var(--hairline);
+      border-radius: 99px;
+    }
+
+    .track-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, var(--sage-soft), var(--sage));
+      border-radius: 99px;
+      transition: width 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .track-stop {
+      position: absolute;
+      right: 8px;
+      bottom: 3px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--surface-elevated);
+      border: 4px solid var(--accent);
+    }
+
+    .tram-mover {
+      position: absolute;
+      bottom: 14px;
+      transform: translateX(-50%);
+      transition: left 1.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tram-mover.arriving svg {
+      animation: gentleBob 1.2s ease-in-out infinite;
+    }
+
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2.5px); }
+    }
+
+    .tram-north-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px dashed var(--hairline);
+      font-size: clamp(12px, 1vw, 15px);
+      color: var(--muted);
+    }
+
+    .tram-north-times {
+      display: flex;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 2. Weather & Kita Gear Band */
+    .weather-card {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: clamp(18px, 2vw, 30px);
+    }
+
+    .weather-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-right: clamp(14px, 1.8vw, 26px);
+      border-right: 1px solid var(--hairline);
+    }
+
+    .weather-temp {
+      font-family: var(--serif);
+      font-size: clamp(44px, 4.4vw, 68px);
+      line-height: 0.9;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .weather-meta {
+      font-size: clamp(12px, 1vw, 15px);
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .gear-headline {
+      font-family: var(--serif);
+      font-size: clamp(22px, 2vw, 30px);
+      line-height: 1.12;
+      margin-bottom: 10px;
+    }
+
+    .gear-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .gear-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      font-size: clamp(12px, 1vw, 15px);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* 3. Bottom Left Duo: Weekend Explorer + Word & Moon Spark */
+    .duo {
+      display: grid;
+      grid-template-columns: 1.18fr 0.88fr;
+      gap: clamp(14px, 1.6vw, 24px);
+      flex: 1;
+      min-height: 0;
+    }
+
+    .explorer-card, .spark-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    .explorer-title {
+      font-family: var(--serif);
+      font-size: clamp(24px, 2.2vw, 34px);
+      line-height: 1.08;
+      margin-bottom: 8px;
+    }
+
+    .explorer-blurb {
+      font-size: clamp(12.5px, 1.05vw, 16px);
+      line-height: 1.48;
+      color: var(--muted);
+    }
+
+    .explorer-foot {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--hairline);
+      font-size: clamp(11.5px, 0.95vw, 14px);
+      color: var(--sage);
+      font-weight: 600;
+    }
+
+    .spark-words {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin: 4px 0 10px;
+    }
+
+    .spark-ml {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(28px, 2.6vw, 40px);
+      line-height: 1;
+      color: var(--accent);
+    }
+
+    .spark-pair {
+      font-size: clamp(13px, 1.1vw, 16px);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .spark-quest {
+      font-size: clamp(12px, 0.98vw, 14.5px);
+      line-height: 1.42;
+      color: var(--muted);
+      padding-top: 8px;
+      border-top: 1px dashed var(--hairline);
+    }
+
+    /* Right Column: How Many Sleeps + At The Door Board */
+    .sleeps-card {
+      background: linear-gradient(135deg, var(--surface-elevated), var(--surface));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .sleeps-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sleeps-title {
+      font-family: var(--serif);
+      font-size: clamp(24px, 2.3vw, 36px);
+      line-height: 1.05;
+    }
+
+    .sleeps-sub {
+      font-size: clamp(12px, 1vw, 15px);
+      color: var(--muted);
+    }
+
+    .sleeps-dots {
+      display: flex;
+      gap: 7px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+      max-width: 260px;
+    }
+
+    .sleep-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--ochre);
+      box-shadow: 0 0 10px var(--ochre-soft);
+    }
+
+    .sleeps-num-wrap {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .sleeps-num {
+      font-family: var(--serif);
+      font-size: clamp(50px, 5.2vw, 80px);
+      line-height: 0.88;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sleeps-label {
+      font-size: clamp(12px, 1vw, 15px);
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* Family Notes Rail */
+    .board-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .notes-list {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.1vw, 14px);
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .note-item {
+      display: grid;
+      grid-template-columns: 5px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: clamp(12px, 1.25vw, 18px) clamp(14px, 1.4vw, 20px);
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+    }
+
+    .note-item.fresh {
+      animation: noteGlideIn 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 0 0 2px var(--accent), 0 12px 28px var(--accent-soft);
+    }
+
+    @keyframes noteGlideIn {
+      0% { opacity: 0; transform: translateY(-16px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .note-bar {
+      width: 5px;
+      height: 100%;
+      min-height: 36px;
+      border-radius: 99px;
+      background: var(--muted);
+    }
+    .cat-kita .note-bar { background: var(--accent); }
+    .cat-shopping .note-bar { background: var(--sage); }
+    .cat-plan .note-bar { background: var(--ochre); }
+    .cat-note .note-bar { background: var(--plum); }
+
+    .note-title {
+      font-size: clamp(15px, 1.32vw, 21px);
+      font-weight: 600;
+      line-height: 1.28;
+      color: var(--ink);
+    }
+
+    .note-body {
+      font-size: clamp(12px, 1vw, 15px);
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .note-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: clamp(10.5px, 0.85vw, 13px);
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .tag-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+    }
+    .cat-kita .tag-pill { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .cat-shopping .tag-pill { background: var(--sage-soft); color: var(--sage); border-color: transparent; }
+    .cat-plan .tag-pill { background: var(--ochre-soft); color: var(--ochre); border-color: transparent; }
+
+    .note-thumb {
+      width: clamp(50px, 4.6vw, 68px);
+      height: clamp(50px, 4.6vw, 68px);
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--hairline);
+    }
+
+    /* Live incoming toast ribbon */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 14px 26px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 600;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 1000;
+      pointer-events: none;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Subtle hover link to companion on laptop/desktop */
+    .corner-hint {
+      font-size: 12px;
+      color: var(--muted);
+      text-decoration: none;
+      opacity: 0.65;
+    }
+    .corner-hint:hover { opacity: 1; }
+  </style>
+</head>
+<body class="theme-day">
+  <div class="frame">
+    <header class="masthead">
+      <div class="brand-group">
+        <div class="brand" id="familyName">Habernthal</div>
+        <div class="date-meta" id="dateMeta">Friday, 4 December · Dossenheim</div>
+      </div>
+      <div class="clock-group">
+        <a href="/app" class="corner-hint" title="Open Phone Companion">Companion ↗</a>
+        <div class="live-pill">
+          <span class="live-dot" id="liveDot"></span>
+          <span id="liveText">Live</span>
+        </div>
+        <div class="clock" id="clockText">--:--</div>
+      </div>
+    </header>
+
+    <main class="canvas">
+      <!-- Left Column: Live Tram, Weather/Kita Gear, Explorer & Curiosity -->
+      <section class="col">
+        <!-- RNV Line 5 Living Tram -->
+        <article class="card tram-card">
+          <div class="eyebrow">
+            <span>Dossenheim, Nord · RNV Line 5</span>
+            <span id="tramUpdated">Real-time</span>
+          </div>
+
+          <div class="tram-hero">
+            <div class="tram-primary">
+              <div class="line-badge">5</div>
+              <div>
+                <div style="display:flex;align-items:baseline;gap:8px;">
+                  <span class="tram-big-min" id="tramMin">--</span>
+                  <span class="tram-unit" id="tramUnit">min</span>
+                </div>
+                <div class="tram-dest" id="tramDest">→ Heidelberg</div>
+                <div class="tram-sub" id="tramSub">Checking live departures…</div>
+              </div>
+            </div>
+            <div class="tram-next-list" id="tramNextList"></div>
+          </div>
+
+          <div class="track-wrap" aria-label="Animated tram approaching Dossenheim Nord">
+            <div class="track-line">
+              <div class="track-fill" id="trackFill" style="width: 35%;"></div>
+            </div>
+            <div class="track-stop" title="Dossenheim, Nord"></div>
+            <div class="tram-mover" id="tramMover" style="left: 35%;">
+              <svg width="64" height="30" viewBox="0 0 64 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22 5 L32 1 L42 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
+                <rect x="4" y="6" width="54" height="19" rx="7" fill="var(--sage)"/>
+                <rect x="10" y="10" width="12" height="8" rx="2.5" fill="var(--surface-elevated)" opacity="0.92"/>
+                <rect x="25" y="10" width="14" height="8" rx="2.5" fill="var(--surface-elevated)" opacity="0.92"/>
+                <rect x="42" y="10" width="11" height="8" rx="2.5" fill="var(--surface-elevated)" opacity="0.92"/>
+                <circle cx="56" cy="18" r="2.2" fill="#FFD27D"/>
+                <circle cx="16" cy="26" r="3" fill="var(--ink)"/>
+                <circle cx="46" cy="26" r="3" fill="var(--ink)"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="tram-north-row">
+            <span>Northbound → Schriesheim / Weinheim</span>
+            <div class="tram-north-times" id="tramNorthTimes">--</div>
+          </div>
+        </article>
+
+        <!-- Dossenheim Weather & Kita Gear -->
+        <article class="card weather-card">
+          <div class="weather-left">
+            <div id="weatherGlyph" style="width:54px;height:54px;flex-shrink:0;"></div>
+            <div>
+              <div class="weather-temp" id="weatherTemp">--°</div>
+              <div class="weather-meta" id="weatherMeta">Dossenheim</div>
+            </div>
+          </div>
+          <div>
+            <div class="eyebrow" style="margin-bottom:6px;">
+              <span>Today's Doorway Gear</span>
+              <span id="weatherSun"></span>
+            </div>
+            <div class="gear-headline" id="gearHeadline">Checking outside air…</div>
+            <div class="gear-pills" id="gearPills"></div>
+          </div>
+        </article>
+
+        <!-- Weekend Explorer + Curiosity & Moon Spark -->
+        <div class="duo">
+          <article class="card explorer-card">
+            <div>
+              <div class="eyebrow">
+                <span>Weekend Explorer</span>
+                <span id="explorerFit">Local Pick</span>
+              </div>
+              <div class="explorer-title" id="explorerTitle">Loading…</div>
+              <div class="explorer-blurb" id="explorerBlurb"></div>
+            </div>
+            <div class="explorer-foot" id="explorerFoot"></div>
+          </article>
+
+          <article class="card spark-card">
+            <div>
+              <div class="eyebrow">
+                <span>Word &amp; Moon</span>
+                <span id="moonLabel">Moon</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <div class="spark-words">
+                  <div class="spark-ml" id="sparkMl">Vandi</div>
+                  <div class="spark-pair" id="sparkPair">Straßenbahn · Tram</div>
+                </div>
+                <div id="moonGlyph" style="width:42px;height:42px;flex-shrink:0;"></div>
+              </div>
+            </div>
+            <div class="spark-quest" id="sparkQuest"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Right Column: How Many Sleeps + Live Family Notes -->
+      <section class="col">
+        <article class="card sleeps-card">
+          <div class="sleeps-left">
+            <div class="eyebrow" style="margin-bottom:4px;"><span>How Many Sleeps?</span></div>
+            <div class="sleeps-title" id="sleepsTitle">Nikolaus Morning</div>
+            <div class="sleeps-sub" id="sleepsSub">Polish boots by the door</div>
+            <div class="sleeps-dots" id="sleepsDots"></div>
+          </div>
+          <div class="sleeps-num-wrap">
+            <div class="sleeps-num" id="sleepsNum">2</div>
+            <div class="sleeps-label" id="sleepsLabel">sleeps</div>
+          </div>
+        </article>
+
+        <article class="card board-card">
+          <div class="eyebrow">
+            <span>At the Door · Shared Board</span>
+            <span id="notesCount">0 pinned</span>
+          </div>
+          <div class="notes-list" id="notesList"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CAT_LABELS = { kita: "Kita", shopping: "Market", plan: "Plan", note: "Note" };
+
+    function weatherSvg(glyph) {
+      if (glyph === "sun") {
+        return `<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="14" fill="var(--ochre)"/><g stroke="var(--ochre)" stroke-width="3" stroke-linecap="round"><line x1="32" y1="6" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="58"/><line x1="6" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="58" y2="32"/><line x1="14" y1="14" x2="18" y2="18"/><line x1="46" y1="46" x2="50" y2="50"/><line x1="50" y1="14" x2="46" y2="18"/><line x1="18" y1="46" x2="14" y2="50"/></g></svg>`;
+      }
+      if (glyph === "partly") {
+        return `<svg viewBox="0 0 64 64" fill="none"><circle cx="24" cy="24" r="10" fill="var(--ochre)"/><path d="M22 46h24a10 10 0 0 0 1-20 13 13 0 0 0-25-2 9 9 0 0 0 0 22Z" fill="var(--muted)" opacity="0.35"/></svg>`;
+      }
+      if (glyph === "rain" || glyph === "storm") {
+        return `<svg viewBox="0 0 64 64" fill="none"><path d="M18 36h28a10 10 0 0 0 1-20 13 13 0 0 0-25-2 9 9 0 0 0-4 22Z" fill="var(--muted)" opacity="0.4"/><g stroke="var(--sage)" stroke-width="3" stroke-linecap="round"><line x1="22" y1="44" x2="19" y2="54"/><line x1="33" y1="44" x2="30" y2="54"/><line x1="44" y1="44" x2="41" y2="54"/></g></svg>`;
+      }
+      if (glyph === "snow") {
+        return `<svg viewBox="0 0 64 64" fill="none"><path d="M18 36h28a10 10 0 0 0 1-20 13 13 0 0 0-25-2 9 9 0 0 0-4 22Z" fill="var(--muted)" opacity="0.38"/><circle cx="22" cy="48" r="2.8" fill="var(--accent)"/><circle cx="33" cy="52" r="2.8" fill="var(--accent)"/><circle cx="44" cy="47" r="2.8" fill="var(--accent)"/></svg>`;
+      }
+      return `<svg viewBox="0 0 64 64" fill="none"><path d="M18 44h28a10 10 0 0 0 1-20 13 13 0 0 0-25-2 9 9 0 0 0-4 22Z" fill="var(--muted)" opacity="0.42"/></svg>`;
+    }
+
+    function moonSvg(illum) {
+      const bright = Math.max(8, Math.min(100, illum || 50));
+      return `<svg viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="18" fill="var(--surface)" stroke="var(--hairline)" stroke-width="1.5"/>
+        <circle cx="24" cy="24" r="16" fill="var(--ochre)" opacity="${(bright / 100 * 0.85 + 0.15).toFixed(2)}"/>
+        <circle cx="${24 + (100 - bright) * 0.24}" cy="22" r="15" fill="var(--surface-elevated)"/>
+      </svg>`;
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      if (!msg) return;
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 4200);
+    }
+
+    function updateClockLocal() {
+      const now = new Date();
+      document.getElementById("clockText").textContent = now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    }
+    setInterval(updateClockLocal, 10000);
+    updateClockLocal();
+
+    function render(state, highlightId = null) {
+      if (!state) return;
+
+      // Theme
+      document.body.classList.toggle("theme-twilight", state.resolved_theme === "twilight");
+      document.body.classList.toggle("theme-day", state.resolved_theme !== "twilight");
+
+      // Header
+      document.getElementById("familyName").textContent = state.family_name || "Habernthal";
+      document.getElementById("dateMeta").textContent = `${state.now.weekday}, ${state.now.date_label} · Dossenheim`;
+      document.getElementById("clockText").textContent = state.now.time;
+
+      // Trams
+      const south = state.trams?.southbound || [];
+      const north = state.trams?.northbound || [];
+      document.getElementById("tramUpdated").textContent = state.trams?.ok ? `Live · ${state.trams.updated_at.slice(0,5)}` : "Reconnecting…";
+
+      if (south.length > 0) {
+        const first = south[0];
+        document.getElementById("tramMin").textContent = first.minutes === 0 ? "Now" : first.minutes;
+        document.getElementById("tramUnit").textContent = first.minutes === 0 ? "" : "min";
+        document.getElementById("tramDest").textContent = `→ ${first.destination}`;
+        const delayTxt = first.delay_min > 1 ? ` · +${first.delay_min} min delay` : " · On time";
+        document.getElementById("tramSub").textContent = `Departs ${first.clock}${delayTxt}`;
+
+        const pct = Math.max(8, Math.min(93, Math.round(first.progress * 100)));
+        document.getElementById("trackFill").style.width = `${pct}%`;
+        const mover = document.getElementById("tramMover");
+        mover.style.left = `${pct}%`;
+        mover.classList.toggle("arriving", first.minutes <= 3);
+
+        document.getElementById("tramNextList").innerHTML = south.slice(1, 4).map(t => `
+          <span class="dep-chip ${t.delay_min > 2 ? 'delay' : ''}">
+            ${t.minutes} min <small>${t.clock}</small>
+          </span>
+        `).join("");
+      } else {
+        document.getElementById("tramMin").textContent = "—";
+        document.getElementById("tramDest").textContent = "→ Heidelberg";
+        document.getElementById("tramSub").textContent = "No departures right now";
+        document.getElementById("tramNextList").innerHTML = "";
+      }
+
+      document.getElementById("tramNorthTimes").innerHTML = north.length
+        ? north.slice(0, 3).map(t => `<span>${t.minutes === 0 ? 'Now' : t.minutes + ' min'} <small style="color:var(--muted);font-weight:500;">${esc(t.destination.split(' ')[0])}</small></span>`).join(" · ")
+        : "—";
+
+      // Weather & Kita Gear
+      const w = state.weather || {};
+      document.getElementById("weatherGlyph").innerHTML = weatherSvg(w.glyph);
+      document.getElementById("weatherTemp").textContent = w.temp_int !== undefined && w.temp_int !== null ? `${w.temp_int}°` : "--°";
+      document.getElementById("weatherMeta").textContent = w.ok
+        ? `${w.label} · ${w.low}° / ${w.high}° · ${w.rain_prob}% rain`
+        : "Dossenheim";
+      document.getElementById("weatherSun").textContent = w.sunset ? `Sunset ${w.sunset}` : "";
+      document.getElementById("gearHeadline").textContent = w.gear_headline || "";
+      document.getElementById("gearPills").innerHTML = (w.gear || []).map(g => `<span class="gear-pill">${esc(g)}</span>`).join("");
+
+      // Weekend Explorer
+      const exp = state.explorer || {};
+      document.getElementById("explorerFit").textContent = exp.weather_fit || "Local Pick";
+      document.getElementById("explorerTitle").textContent = exp.title || "";
+      document.getElementById("explorerBlurb").textContent = exp.blurb || "";
+      document.getElementById("explorerFoot").textContent = exp.transit ? `${exp.area} · ${exp.transit}` : "";
+
+      // Word & Moon Spark
+      const sp = state.spark || {};
+      document.getElementById("sparkMl").textContent = sp.malayalam || "";
+      document.getElementById("sparkPair").textContent = `${sp.german || ""} · ${sp.english || ""}`;
+      document.getElementById("sparkQuest").textContent = sp.quest ? `Doorway quest: ${sp.quest}` : "";
+      document.getElementById("moonLabel").textContent = sp.moon?.name || "Moon";
+      document.getElementById("moonGlyph").innerHTML = moonSvg(sp.moon?.illumination);
+
+      // How Many Sleeps
+      const cd = state.countdown || {};
+      const sleeps = Number(cd.sleeps || 0);
+      document.getElementById("sleepsTitle").textContent = cd.title || "Next Adventure";
+      document.getElementById("sleepsSub").textContent = cd.subtitle || cd.target_date || "";
+      document.getElementById("sleepsNum").textContent = sleeps === 0 ? "Today" : sleeps;
+      document.getElementById("sleepsLabel").textContent = sleeps === 0 ? "it's here!" : (sleeps === 1 ? "sleep" : "sleeps");
+      const dotCount = Math.min(sleeps, 14);
+      document.getElementById("sleepsDots").innerHTML = Array.from({ length: dotCount }, () => `<span class="sleep-dot"></span>`).join("")
+        + (sleeps > 14 ? `<span style="font-size:12px;color:var(--muted);font-weight:600;margin-left:4px;">+${sleeps - 14}</span>` : "");
+
+      // Shared Family Notes
+      const activeNotes = (state.notes || []).filter(n => !n.done).slice(0, 5);
+      document.getElementById("notesCount").textContent = `${activeNotes.length} active`;
+      const list = document.getElementById("notesList");
+      if (activeNotes.length === 0) {
+        list.innerHTML = `<div style="padding:28px 12px;color:var(--muted);font-size:16px;text-align:center;">All clear at the door — enjoy a calm day.</div>`;
+      } else {
+        list.innerHTML = activeNotes.map(n => {
+          const fresh = highlightId && n.id === highlightId ? "fresh" : "";
+          const srcIcon = n.source === "voice" ? "🎙️ " : n.source === "photo" ? "📷 " : "";
+          const due = n.due_label ? `<span>· ${esc(n.due_label)}</span>` : "";
+          const thumb = n.image_url ? `<img class="note-thumb" src="${esc(n.image_url)}" alt="Flyer snapshot" />` : `<div></div>`;
+          return `
+            <div class="note-item cat-${esc(n.category || 'note')} ${fresh}">
+              <div class="note-bar"></div>
+              <div>
+                <div class="note-title">${srcIcon}${esc(n.title)}</div>
+                ${n.body ? `<div class="note-body">${esc(n.body)}</div>` : ""}
+                <div class="note-meta">
+                  <span class="tag-pill">${CAT_LABELS[n.category] || "Note"}</span>
+                  ${due}
+                </div>
+              </div>
+              ${thumb}
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    // Live WebSocket with automatic reconnect
+    let ws = null;
+    function connectWs() {
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      ws = new WebSocket(`${proto}//${location.host}/ws`);
+      ws.onopen = () => {
+        document.getElementById("liveDot").classList.remove("offline");
+        document.getElementById("liveText").textContent = "Live";
+      };
+      ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.state) render(msg.state, msg.highlight_id || null);
+          if (msg.toast) showToast(msg.toast);
+        } catch (e) {}
+      };
+      ws.onclose = () => {
+        document.getElementById("liveDot").classList.add("offline");
+        document.getElementById("liveText").textContent = "Reconnecting";
+        setTimeout(connectWs, 3000);
+      };
+    }
+
+    fetch("/api/state").then(r => r.json()).then(s => render(s)).catch(() => {});
+    connectWs();
+  </script>
+</body>
+</html>

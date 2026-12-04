@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Habernthal" />
+  <meta name="theme-color" content="#F5F1E8" id="themeMeta" />
+  <title>Habernthal</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
+  <link rel="apple-touch-icon" href="/static/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F5F1E8;
+      --surface: #ECE6D9;
+      --card: #FAF7F1;
+      --hairline: rgba(31, 29, 26, 0.10);
+      --ink: #1F1D1A;
+      --muted: #70685C;
+      --accent: #C85A32;
+      --accent-soft: rgba(200, 90, 50, 0.13);
+      --sage: #2F6B4F;
+      --sage-soft: rgba(47, 107, 79, 0.12);
+      --ochre: #B97E24;
+      --ochre-soft: rgba(185, 126, 36, 0.14);
+      --serif: "Instrument Serif", Georgia, serif;
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body.theme-twilight {
+      --bg: #151412;
+      --surface: #1E1C19;
+      --card: #25221E;
+      --hairline: rgba(242, 236, 225, 0.10);
+      --ink: #F2ECE1;
+      --muted: #9D9587;
+      --accent: #E2875A;
+      --accent-soft: rgba(226, 135, 90, 0.16);
+      --sage: #69B18E;
+      --sage-soft: rgba(105, 177, 142, 0.15);
+      --ochre: #E2AE55;
+      --ochre-soft: rgba(226, 174, 85, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.5s ease, color 0.5s ease;
+    }
+
+    .shell {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top, 12px) + 14px) 18px calc(env(safe-area-inset-bottom, 16px) + 128px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 32px;
+      line-height: 1;
+    }
+
+    .sub-date {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .tv-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .tv-btn:active { transform: scale(0.96); }
+    .tv-btn.busy { opacity: 0.65; }
+
+    /* Glance Strip (Tram + Weather) */
+    .glance-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 22px;
+      padding: 16px;
+    }
+
+    .eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .big-num {
+      font-family: var(--serif);
+      font-size: 38px;
+      line-height: 0.95;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    /* Segmented Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid var(--hairline);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .pane { display: none; flex-direction: column; gap: 14px; }
+    .pane.active { display: flex; }
+
+    /* Quick Text Composer */
+    .composer {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 18px;
+      padding: 8px 8px 8px 14px;
+    }
+
+    .composer input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      outline: none;
+    }
+    .composer input::placeholder { color: var(--muted); }
+
+    .send-btn {
+      border: none;
+      background: var(--ink);
+      color: var(--bg);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .send-btn:active { transform: scale(0.96); }
+
+    /* Notes List */
+    .note-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: start;
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .note-row.done { opacity: 0.48; }
+
+    .check-btn {
+      width: 24px;
+      height: 24px;
+      margin-top: 1px;
+      border-radius: 50%;
+      border: 2px solid var(--hairline);
+      background: transparent;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: #FAF7F1;
+      font-size: 12px;
+    }
+    .note-row.done .check-btn {
+      background: var(--sage);
+      border-color: var(--sage);
+    }
+
+    .note-title { font-size: 15px; font-weight: 600; line-height: 1.32; }
+    .note-row.done .note-title { text-decoration: line-through; }
+    .note-body { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+    .note-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .pill.kita { background: var(--accent-soft); color: var(--accent); }
+    .pill.shopping { background: var(--sage-soft); color: var(--sage); }
+    .pill.plan { background: var(--ochre-soft); color: var(--ochre); }
+
+    .del-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+
+    .thumb {
+      width: 100%;
+      max-height: 150px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-top: 8px;
+      border: 1px solid var(--hairline);
+    }
+
+    /* Wall / Frame Controls */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .field input {
+      border: 1px solid var(--hairline);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: var(--sans);
+      font-size: 14.5px;
+      outline: none;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .soft-btn {
+      flex: 1;
+      min-width: 110px;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 11px 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+    .soft-btn.primary { background: var(--sage); color: #FAF7F1; border-color: transparent; }
+    .soft-btn.active { background: var(--ink); color: var(--bg); border-color: transparent; }
+    .soft-btn:active { transform: scale(0.97); }
+
+    /* Bottom Floating Tactile Drop Dock (Voice + Camera) */
+    .dock-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 12px 18px calc(env(safe-area-inset-bottom, 12px) + 14px);
+      background: linear-gradient(to top, var(--bg) 72%, transparent);
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .dock {
+      width: 100%;
+      max-width: 484px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .mic-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: none;
+      border-radius: 999px;
+      padding: 16px 22px;
+      background: var(--accent);
+      color: #FAF7F1;
+      font-family: var(--sans);
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(200, 90, 50, 0.30);
+      transition: transform 0.15s ease, background 0.25s ease;
+    }
+    .mic-btn:active { transform: scale(0.97); }
+    .mic-btn.recording {
+      background: #B3261E;
+      animation: pulseRing 1.3s infinite;
+    }
+    .mic-btn.working {
+      background: var(--sage);
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(179, 38, 30, 0.45); }
+      70% { box-shadow: 0 0 0 16px rgba(179, 38, 30, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(179, 38, 30, 0); }
+    }
+
+    .cam-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      padding: 16px 20px;
+      background: var(--card);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+    }
+    .cam-btn:active { transform: scale(0.96); }
+
+    .toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 12px) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      z-index: 200;
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body class="theme-day">
+  <div class="shell">
+    <header class="topbar">
+      <div>
+        <div class="brand" id="brandName">Habernthal</div>
+        <div class="sub-date" id="subDate">Dossenheim · Live</div>
+      </div>
+      <button class="tv-btn" id="tvBtn" onclick="openOnTv()">
+        <span>📺</span>
+        <span>Show on TV</span>
+      </button>
+    </header>
+
+    <!-- Live Glance Strip -->
+    <section class="glance-grid">
+      <div class="card">
+        <div class="eyebrow"><span>Line 5 → HD</span><span id="tramClock"></span></div>
+        <div class="big-num" id="tramMin">--</div>
+        <div class="mini-sub" id="tramNext">Dossenheim, Nord</div>
+      </div>
+      <div class="card">
+        <div class="eyebrow"><span>Dossenheim</span><span id="wRange"></span></div>
+        <div class="big-num" id="wTemp">--°</div>
+        <div class="mini-sub" id="wGear">Checking gear…</div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="drops" onclick="switchTab('drops')">At the Door</button>
+      <button class="tab-btn" data-tab="wall" onclick="switchTab('wall')">Ambient Frame</button>
+    </nav>
+
+    <!-- Pane 1: Drops & Shared Board -->
+    <section class="pane active" id="pane-drops">
+      <form class="composer" onsubmit="submitText(event)">
+        <input id="noteInput" type="text" placeholder="Pin a Kita note, grocery, or weekend plan…" autocomplete="off" />
+        <button class="send-btn" type="submit">Pin</button>
+      </form>
+
+      <div id="notesWrap" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </section>
+
+    <!-- Pane 2: Frame Controls -->
+    <section class="pane" id="pane-wall">
+      <div class="card">
+        <div class="eyebrow"><span>Frame Atmosphere</span><span id="themeNow">Auto</span></div>
+        <div class="action-row" style="margin-top:6px;">
+          <button class="soft-btn" id="th-auto" onclick="setTheme('auto')">Auto Sun</button>
+          <button class="soft-btn" id="th-day" onclick="setTheme('day')">Day Linen</button>
+          <button class="soft-btn" id="th-twilight" onclick="setTheme('twilight')">Twilight</button>
+        </div>
+        <div class="action-row">
+          <a class="soft-btn" href="/frame">Preview Full Frame ↗</a>
+          <button class="soft-btn primary" onclick="openOnTv()">Cast to 55" TV</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="eyebrow"><span>Weekend Explorer on Frame</span><span id="expFit">Local</span></div>
+        <div style="font-family:var(--serif);font-size:25px;line-height:1.1;" id="expTitle">Loading…</div>
+        <div class="mini-sub" id="expMeta"></div>
+        <div class="action-row">
+          <button class="soft-btn primary" onclick="spinExplorer()">🎲 Surprise Us</button>
+          <button class="soft-btn" onclick="spinSpark()">✨ Next Word</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="eyebrow"><span>How Many Sleeps?</span><span id="cdSleeps"></span></div>
+        <div class="field">
+          <label for="cdTitle">Event Name</label>
+          <input id="cdTitle" type="text" placeholder="Nikolaus Morning" />
+        </div>
+        <div class="field">
+          <label for="cdDate">Date</label>
+          <input id="cdDate" type="date" />
+        </div>
+        <div class="field">
+          <label for="cdSub">Short Note (optional)</label>
+          <input id="cdSub" type="text" placeholder="Polish boots by the door" />
+        </div>
+        <div class="action-row">
+          <button class="soft-btn primary" onclick="saveCountdown()">Update Frame Moons</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Floating Tactile Push-to-Talk + Camera Dock -->
+  <div class="dock-wrap">
+    <div class="dock">
+      <button class="mic-btn" id="micBtn" onclick="toggleVoice()">
+        <span id="micIcon">🎙️</span>
+        <span id="micLabel">Tap to Speak</span>
+      </button>
+      <button class="cam-btn" onclick="document.getElementById('photoInput').click()">
+        <span>📷</span>
+        <span>Flyer</span>
+      </button>
+      <input id="photoInput" type="file" accept="image/*" capture="environment" style="display:none;" onchange="uploadPhoto(event)" />
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let currentState = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+    let recTimer = null;
+    let recSec = 0;
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    let toastT = null;
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastT);
+      toastT = setTimeout(() => el.classList.remove("show"), 3600);
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      document.querySelectorAll(".pane").forEach(p => p.classList.toggle("active", p.id === `pane-${name}`));
+    }
+
+    function render(state) {
+      currentState = state;
+      const isDark = state.resolved_theme === "twilight";
+      document.body.classList.toggle("theme-twilight", isDark);
+      document.getElementById("themeMeta").content = isDark ? "#151412" : "#F5F1E8";
+
+      document.getElementById("brandName").textContent = state.family_name || "Habernthal";
+      document.getElementById("subDate").textContent = `${state.now.weekday}, ${state.now.date_label} · ${state.now.time}`;
+
+      const south = state.trams?.southbound || [];
+      if (south.length) {
+        document.getElementById("tramMin").textContent = south[0].minutes === 0 ? "Now" : `${south[0].minutes} min`;
+        document.getElementById("tramClock").textContent = south[0].clock;
+        document.getElementById("tramNext").textContent = south.slice(1, 3).map(t => `${t.minutes}m`).join(" · ")
+          ? `Then in ${south.slice(1, 3).map(t => t.minutes + " min").join(" & ")}`
+          : south[0].destination;
+      } else {
+        document.getElementById("tramMin").textContent = "—";
+        document.getElementById("tramNext").textContent = "Dossenheim, Nord";
+      }
+
+      const w = state.weather || {};
+      document.getElementById("wTemp").textContent = w.temp_int !== undefined && w.temp_int !== null ? `${w.temp_int}°` : "--°";
+      document.getElementById("wRange").textContent = w.ok ? `${w.low}°/${w.high}°` : "";
+      document.getElementById("wGear").textContent = (w.gear || []).slice(0, 3).join(" · ") || w.label || "";
+
+      // Theme buttons
+      document.getElementById("themeNow").textContent = state.theme_mode;
+      ["auto", "day", "twilight"].forEach(m => {
+        document.getElementById(`th-${m}`).classList.toggle("active", state.theme_mode === m);
+      });
+
+      // Explorer
+      const exp = state.explorer || {};
+      document.getElementById("expFit").textContent = exp.weather_fit || "";
+      document.getElementById("expTitle").textContent = exp.title || "";
+      document.getElementById("expMeta").textContent = `${exp.area || ""} · ${exp.transit || ""}`;
+
+      // Countdown form (only overwrite if user isn't actively typing)
+      const cd = state.countdown || {};
+      document.getElementById("cdSleeps").textContent = `${cd.sleeps ?? 0} sleeps`;
+      if (document.activeElement?.id !== "cdTitle") document.getElementById("cdTitle").value = cd.title || "";
+      if (document.activeElement?.id !== "cdDate") document.getElementById("cdDate").value = cd.target_date || "";
+      if (document.activeElement?.id !== "cdSub") document.getElementById("cdSub").value = cd.subtitle || "";
+
+      // Notes
+      const wrap = document.getElementById("notesWrap");
+      const notes = state.notes || [];
+      if (!notes.length) {
+        wrap.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Board is clear — tap the mic or snap a flyer below.</div>`;
+      } else {
+        wrap.innerHTML = notes.map(n => `
+          <div class="note-row ${n.done ? 'done' : ''}">
+            <button class="check-btn" onclick="toggleDone(${n.id}, ${!n.done})" aria-label="Mark done">${n.done ? "✓" : ""}</button>
+            <div>
+              <div class="note-title">${n.source === 'voice' ? '🎙️ ' : n.source === 'photo' ? '📷 ' : ''}${esc(n.title)}</div>
+              ${n.body ? `<div class="note-body">${esc(n.body)}</div>` : ""}
+              ${n.image_url ? `<img class="thumb" src="${esc(n.image_url)}" alt="Snapped flyer" />` : ""}
+              <div class="note-tags">
+                <span class="pill ${esc(n.category)}">${esc(n.category)}</span>
+                ${n.due_label ? `<span class="pill">${esc(n.due_label)}</span>` : ""}
+              </div>
+            </div>
+            <button class="del-btn" onclick="deleteNote(${n.id})" aria-label="Remove">×</button>
+          </div>
+        `).join("");
+      }
+    }
+
+    async function submitText(ev) {
+      ev.preventDefault();
+      const inp = document.getElementById("noteInput");
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = "";
+      const r = await fetch("/api/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      if (r.ok) toast("Pinned to the board");
+    }
+
+    async function toggleDone(id, done) {
+      await fetch(`/api/notes/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ done }),
+      });
+    }
+
+    async function deleteNote(id) {
+      await fetch(`/api/notes/${id}`, { method: "DELETE" });
+    }
+
+    async function setTheme(mode) {
+      await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ theme_mode: mode }),
+      });
+      toast(`Frame set to ${mode}`);
+    }
+
+    async function spinExplorer() {
+      const r = await fetch("/api/explorer/next", { method: "POST" });
+      if (r.ok) toast("New weekend idea on Frame");
+    }
+
+    async function spinSpark() {
+      const r = await fetch("/api/spark/next", { method: "POST" });
+      if (r.ok) toast("New word spark on Frame");
+    }
+
+    async function saveCountdown() {
+      const title = document.getElementById("cdTitle").value.trim();
+      const target_date = document.getElementById("cdDate").value;
+      const subtitle = document.getElementById("cdSub").value.trim();
+      if (!title || !target_date) return toast("Add a title & date first");
+      const r = await fetch("/api/countdown", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, target_date, subtitle }),
+      });
+      if (r.ok) toast("Updated 'How Many Sleeps?' on Frame");
+    }
+
+    async function openOnTv() {
+      const btn = document.getElementById("tvBtn");
+      btn.classList.add("busy");
+      toast("Waking 55\" TV & opening Habernthal Frame…");
+      try {
+        const r = await fetch("/api/tv/frame", { method: "POST" });
+        const d = await r.json();
+        toast(d.ok ? "Habernthal Frame is live on your TV!" : `TV didn't respond yet (${d.detail || 'try waking with remote'})`);
+      } catch (e) {
+        toast("Could not reach TV right now");
+      } finally {
+        btn.classList.remove("busy");
+      }
+    }
+
+    // Push-to-Talk Voice Drop (100% private local Whisper on Habernthal)
+    async function toggleVoice() {
+      const btn = document.getElementById("micBtn");
+      const lbl = document.getElementById("micLabel");
+      const ico = document.getElementById("micIcon");
+
+      if (!isRecording) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          toast("Open via https://habernthal.taileed2aa.ts.net for phone mic access");
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+            ? "audio/webm;codecs=opus"
+            : (MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "");
+          mediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+          audioChunks = [];
+          mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+          mediaRecorder.onstop = async () => {
+            stream.getTracks().forEach(t => t.stop());
+            btn.classList.remove("recording");
+            btn.classList.add("working");
+            ico.textContent = "✨";
+            lbl.textContent = "Transcribing locally…";
+            const ext = (mediaRecorder.mimeType || "").includes("mp4") ? "m4a" : "webm";
+            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+            const fd = new FormData();
+            fd.append("audio", blob, `voice.${ext}`);
+            try {
+              const r = await fetch("/api/notes/voice", { method: "POST", body: fd });
+              const d = await r.json();
+              if (r.ok) {
+                toast(`Pinned: "${d.note.title}"`);
+              } else {
+                toast(d.detail || "Could not transcribe — try again");
+              }
+            } catch (err) {
+              toast("Voice upload failed");
+            } finally {
+              btn.classList.remove("working");
+              ico.textContent = "🎙️";
+              lbl.textContent = "Tap to Speak";
+            }
+          };
+          mediaRecorder.start();
+          isRecording = true;
+          recSec = 0;
+          btn.classList.add("recording");
+          ico.textContent = "⏹";
+          lbl.textContent = "Listening… Tap to Send (0s)";
+          recTimer = setInterval(() => {
+            recSec++;
+            lbl.textContent = `Listening… Tap to Send (${recSec}s)`;
+            if (recSec >= 30) toggleVoice();
+          }, 1000);
+        } catch (err) {
+          toast("Mic permission needed — use the https:// Tailscale link");
+        }
+      } else {
+        clearInterval(recTimer);
+        isRecording = false;
+        if (mediaRecorder && mediaRecorder.state !== "inactive") {
+          mediaRecorder.stop();
+        }
+      }
+    }
+
+    async function uploadPhoto(ev) {
+      const file = ev.target.files?.[0];
+      ev.target.value = "";
+      if (!file) return;
+      toast("Reading flyer locally on Habernthal…");
+      const fd = new FormData();
+      fd.append("photo", file, file.name || "flyer.jpg");
+      try {
+        const r = await fetch("/api/notes/photo", { method: "POST", body: fd });
+        const d = await r.json();
+        toast(r.ok ? `Pinned: "${d.note.title}"` : (d.detail || "Could not read photo"));
+      } catch (e) {
+        toast("Photo upload failed");
+      }
+    }
+
+    // Live WebSocket sync
+    function connectWs() {
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      const ws = new WebSocket(`${proto}//${location.host}/ws`);
+      ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.state) render(msg.state);
+        } catch (e) {}
+      };
+      ws.onclose = () => setTimeout(connectWs, 3000);
+    }
+
+    fetch("/api/state").then(r => r.json()).then(render).catch(() => {});
+    connectWs();
+  </script>
+</body>
+</html>
