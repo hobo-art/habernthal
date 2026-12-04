@@ -6,9 +6,10 @@
     Run in an ELEVATED (Administrator) PowerShell window on LAPTOP-AUJ7GHQJ.
     1. Verifies BitLocker is OFF (aborts safely if encrypted).
     2. Checks C: shrinkable space and creates a clean exFAT partition labeled ASPIRE_BACKUP.
-    3. Copies personal data, dotfiles, Zotero, C:\AIEnhancer, Chrome/Edge/Firefox bookmarks,
+    3. Copies personal data, dotfiles, Zotero, Chrome/Edge/Firefox bookmarks,
        Downloads (excluding Cricket.19.zaxrow.zip and Windows/macOS installers by default),
        and system recovery info (Wi-Fi profiles, hardware summary, app inventory).
+       Skips C:\AIEnhancer, Cricket.19.zaxrow.zip, and .exe/.msi/.dmg installers.
     4. Writes MANIFEST.txt and SHA256SUMS.txt on ASPIRE_BACKUP so Linux can verify every file.
 
 .EXAMPLE
@@ -16,13 +17,13 @@
     .\Prepare-AspireBackup.ps1 -CheckOnly
 
 .EXAMPLE
-    # Create 45 GB ASPIRE_BACKUP partition and copy all recommended files:
-    .\Prepare-AspireBackup.ps1 -PartitionSizeGB 45
+    # Create 40 GB ASPIRE_BACKUP partition and copy all recommended files:
+    .\Prepare-AspireBackup.ps1 -PartitionSizeGB 40
 #>
 
 [CmdletBinding()]
 param(
-    [int]$PartitionSizeGB = 45,
+    [int]$PartitionSizeGB = 40,
     [switch]$IncludeInstallers,
     [switch]$CheckOnly
 )
@@ -175,12 +176,6 @@ foreach ($df in @('.ssh', '.aws', '.azure', '.jupyter', '.ipython')) {
 foreach ($single in @('.gitconfig', '.bash_history')) {
     $src = Join-Path $userHome $single
     if (Test-Path $src) { Copy-Item $src -Destination $dotDir -Force }
-}
-
-# C:\AIEnhancer
-if (Test-Path 'C:\AIEnhancer') {
-    Write-Host "  -> C:\AIEnhancer"
-    Copy-RobocopySafe -Source 'C:\AIEnhancer' -Dest (Join-Path $destRoot 'Root\AIEnhancer')
 }
 
 # Browser bookmarks (Chrome Default & Profile 3, Edge, Firefox)

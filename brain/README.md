@@ -14,7 +14,7 @@ Runbook and provisioning scripts for Stage 1: converting Govind's personal **Ace
 | :--- | :--- | :--- |
 | **Model / BIOS** | Acer Aspire `A715-42G`, Insyde `V1.11` (UEFI + GPT, Secure Boot ON) | Ubuntu 24.04 signed shim boots cleanly with Secure Boot; disable Secure Boot in BIOS (`F2`) if installing unsigned DKMS/NVIDIA modules later |
 | **CPU / GPU** | AMD Ryzen 5 5500U (6c/12t) + Radeon iGPU + NVIDIA GTX 1650 (4 GB CUDA) | Headless `nvidia-headless-550-server` optional for local Whisper/OCR |
-| **Storage** | SK hynix `HFM512GD3JX016N` 512 GB NVMe (476.94 GB, Healthy, 272.9 GB free) | Clean ~25–30 GB personal backup fits comfortably in a **45 GB `exFAT` `ASPIRE_BACKUP`** partition |
+| **Storage** | SK hynix `HFM512GD3JX016N` 512 GB NVMe (476.94 GB, Healthy, 272.9 GB free) | Clean ~21–25 GB personal backup fits comfortably in a **40 GB `exFAT` `ASPIRE_BACKUP`** partition |
 | **RAM** | 1× 8 GB Kingston DDR4-3200 (`P0 CHANNEL A`) + 1 open slot | ~250 MB idle on Ubuntu Server; optional €15–€20 8 GB stick later |
 | **Network** | Intel AX200 (Wi-Fi 6 + BT 5.1) + Realtek PCIe GbE (`r8169`) | Both supported out of the box; use **Ethernet** for installs + real Wake-on-LAN |
 | **Windows Key** | Embedded OA3 OEM key in firmware | Always reinstallable if ever needed later |
@@ -30,11 +30,11 @@ Run [`windows/Prepare-AspireBackup.ps1`](windows/Prepare-AspireBackup.ps1) in an
 # 1. Dry-run first (checks BitLocker + exact C: shrink limit):
 .\Prepare-AspireBackup.ps1 -CheckOnly
 
-# 2. Shrink C: by 45 GB, create exFAT ASPIRE_BACKUP, copy & SHA-256 verify:
-.\Prepare-AspireBackup.ps1 -PartitionSizeGB 45
+# 2. Shrink C: by 40 GB, create exFAT ASPIRE_BACKUP, copy & SHA-256 verify:
+.\Prepare-AspireBackup.ps1 -PartitionSizeGB 40
 ```
 
-- **Included (~25–30 GB):** `Desktop`, `Documents` (minus Tableau logs & game caches), `Downloads` (minus `Cricket.19.zaxrow.zip` & `.exe`/`.msi`/`.dmg` installers), `Pictures`, `Videos`, `Music`, `Zotero`, dotfiles (`.ssh`, `.aws`, `.azure`, `.gitconfig`, `.bash_history`, `.jupyter`, `.ipython`), `C:\AIEnhancer`, Chrome/Edge/Firefox bookmarks, saved Wi-Fi profiles, and app inventory.
+- **Included (~21–25 GB):** `Desktop`, `Documents` (minus Tableau logs & game caches), `Downloads` (minus `Cricket.19.zaxrow.zip` & `.exe`/`.msi`/`.dmg` installers), `Pictures`, `Videos`, `Music`, `Zotero`, dotfiles (`.ssh`, `.aws`, `.azure`, `.gitconfig`, `.bash_history`, `.jupyter`, `.ipython`), Chrome/Edge/Firefox bookmarks, saved Wi-Fi profiles, and app inventory. (`C:\AIEnhancer` skipped per user preference.)
 - *(Safety tip: if you have a spare USB drive/external disk handy, copying `ASPIRE_BACKUP` there as an extra safety net before wiping is great insurance.)*
 
 ### Step 2 — Flash Ubuntu 24.04 LTS Server USB
