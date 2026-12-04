@@ -275,9 +275,19 @@ def direct_editorial(
         _add(ev, base_score=base, reason="Live in Heidelberg" if ev.get("tone") == "live" else "Rhein-Neckar pick")
 
     # 3. Multi-horizon personal & watchlist radar (YAML + tv/watchlist.md + SQLite overrides)
+    yaml_by_title = {str(y.get("title", "")).lower(): dict(y) for y in taste_store.yaml_horizon()}
     merged_horizon: list[dict[str, Any]] = []
     for row in radar_rows:
-        merged_horizon.append(dict(row))
+        item = dict(row)
+        y_match = yaml_by_title.get(str(item.get("title", "")).lower())
+        if y_match:
+            if not item.get("image_url") and y_match.get("image_url"):
+                item["image_url"] = y_match["image_url"]
+            if not item.get("tags") and y_match.get("tags"):
+                item["tags"] = y_match["tags"]
+            if not item.get("boost") and y_match.get("boost"):
+                item["boost"] = y_match["boost"]
+        merged_horizon.append(item)
     existing_h = {str(r.get("title", "")).lower() for r in merged_horizon}
     for y in taste_store.yaml_horizon():
         if str(y.get("title", "")).lower() not in existing_h:
