@@ -99,6 +99,8 @@ def pull_watch_metrics(hours: int = 24, out_path: str = "") -> dict[str, Any]:
 
 _telemetry_cache: dict[str, Any] = {}
 _telemetry_at: float = 0.0
+_gpu_cache: dict[str, Any] = {}
+_gpu_at: float = 0.0
 
 
 def _fmt_uptime(seconds: float) -> str:
@@ -112,9 +114,9 @@ def _fmt_uptime(seconds: float) -> str:
     return f"{rem_m}m"
 
 
-def get_brain_telemetry(max_age: float = 15.0) -> dict[str, Any]:
+def get_brain_telemetry(max_age: float = 15.0, gpu_max_age: float = 90.0) -> dict[str, Any]:
     """Read real local host metrics on habernthal.local (no fake placeholders)."""
-    global _telemetry_cache, _telemetry_at
+    global _telemetry_cache, _telemetry_at, _gpu_cache, _gpu_at
     import subprocess
 
     now = time.monotonic()
@@ -129,10 +131,10 @@ def get_brain_telemetry(max_age: float = 15.0) -> dict[str, Any]:
         "load_1m": None,
         "uptime": "",
         "cpu_temp_c": None,
-        "gpu_temp_c": None,
-        "vram_used_mb": None,
-        "vram_total_mb": None,
-        "gpu_util": None,
+        "gpu_temp_c": _gpu_cache.get("gpu_temp_c"),
+        "vram_used_mb": _gpu_cache.get("vram_used_mb"),
+        "vram_total_mb": _gpu_cache.get("vram_total_mb"),
+        "gpu_util": _gpu_cache.get("gpu_util"),
     }
 
     try:
@@ -176,26 +178,31 @@ def get_brain_telemetry(max_age: float = 15.0) -> dict[str, Any]:
     except Exception:
         pass
 
-    try:
-        out = subprocess.check_output(
-            [
-                "nvidia-smi",
-                "--query-gpu=temperature.gpu,memory.used,memory.total,utilization.gpu",
-                "--format=csv,noheader,nounits",
-            ],
-            timeout=1.5,
-            stderr=subprocess.DEVNULL,
-            text=True,
-        ).strip()
-        if out:
-            parts = [p.strip() for p in out.splitlines()[0].split(",")]
-            if len(parts) >= 4:
-                info["gpu_temp_c"] = int(float(parts[0]))
-                info["vram_used_mb"] = int(float(parts[1]))
-                info["vram_total_mb"] = int(float(parts[2]))
-                info["gpu_util"] = int(float(parts[3]))
-    except Exception:
-        pass
+    if not _gpu_cache or (now - _gpu_at) >= gpu_max_age:
+        try:
+            out = subprocess.check_output(
+                [
+                    "nvidia-smi",
+                    "--query-gpu=temperature.gpu,memory.used,memory.total,utilization.gpu",
+                    "--format=csv,noheader,nounits",
+                ],
+                timeout=3.5,
+                stderr=subprocess.DEVNULL,
+                text=True,
+            ).strip()
+            if out:
+                parts = [p.strip() for p in out.splitlines()[0].split(",")]
+                if len(parts) >= 4:
+                    _gpu_cache = {
+                        "gpu_temp_c": int(float(parts[0])),
+                        "vram_used_mb": int(float(parts[1])),
+                        "vram_total_mb": int(float(parts[2])),
+                        "gpu_util": int(float(parts[3])),
+                    }
+                    _gpu_at = now
+                    info.update(_gpu_cache)
+        except Exception:
+            pass
 
     _telemetry_cache = info
     _telemetry_at = now
