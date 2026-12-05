@@ -30,9 +30,17 @@ from services.ai import (
     transcribe_audio_file,
     warmup_async,
 )
+from services.cricket import get_cricket
 from services.discovery import DiscoveryEngine
 from services.feeds import BERLIN, FeedCache
-from services.hardware import get_bus_status, pull_watch_metrics, tv_wake
+from services.hardware import (
+    get_brain_telemetry,
+    get_bus_status,
+    get_radio_status,
+    pull_watch_metrics,
+    tv_wake,
+    update_radio_status,
+)
 from services.livecam import VALID_CHANNEL_SETTINGS, LiveCamProxy
 from services.salience import direct_editorial
 from services.sky import SkyEngine
@@ -385,13 +393,19 @@ def insert_item(
 
 
 async def build_state(force_feeds: bool = False) -> dict[str, Any]:
-    trams, weather, _ = await asyncio.gather(
+    trams, weather, kochi_weather, cricket, _ = await asyncio.gather(
         feeds.get_trams(force=force_feeds),
         feeds.get_weather(force=force_feeds),
+        feeds.get_kochi_weather(force=force_feeds),
+        get_cricket(force=force_feeds),
         discovery_engine.refresh_if_needed(force=force_feeds),
     )
     sky = await sky_engine.get_sky(weather)
-    bus = await asyncio.to_thread(get_bus_status)
+    bus, telemetry = await asyncio.gather(
+        asyncio.to_thread(get_bus_status),
+        asyncio.to_thread(get_brain_telemetry),
+    )
+    radio = get_radio_status()
     settings = read_settings()
     exp_offset = int(settings.get("explorer_offset", "0") or 0)
     spark_offset = int(settings.get("spark_offset", "0") or 0)
@@ -399,6 +413,8 @@ async def build_state(force_feeds: bool = False) -> dict[str, Any]:
     theme_mode = settings.get("theme_mode", "auto")
     live_channel = settings.get("live_channel", "remix")
     frame_mode = settings.get("frame_mode", "window")
+    if frame_mode == "tape":
+        frame_mode = "workbench"
     if frame_mode not in VALID_FRAME_MODES:
         frame_mode = "window"
     asyncio.create_task(livecam.refresh_youtube_ids_if_needed())
@@ -446,10 +462,14 @@ async def build_state(force_feeds: bool = False) -> dict[str, Any]:
     wonder = build_wonder_payload(
         now=now,
         weather=weather,
+        kochi_weather=kochi_weather,
         sky=sky,
         trams=trams,
         countdown=countdown,
         bus=bus,
+        telemetry=telemetry,
+        cricket=cricket,
+        radio=radio,
         offset=wonder_offset,
     )
 
@@ -473,7 +493,11 @@ async def build_state(force_feeds: bool = False) -> dict[str, Any]:
         "live_windows": livecam.build_live_payload(live_channel, is_day_local=bool(weather.get("is_day", True))),
         "trams": trams,
         "weather": weather,
+        "kochi_weather": kochi_weather,
         "sky": sky,
+        "cricket": cricket,
+        "telemetry": telemetry,
+        "radio": radio,
         "countdown": countdown,
         "explorer": feeds.pick_explorer(weather, exp_offset),
         "discovery": discovery_deck,
@@ -854,7 +878,7 @@ async def api_next_wonder():
     settings = read_settings()
     cur = int(settings.get("wonder_offset", "0") or 0)
     set_setting("wonder_offset", str(cur + 1))
-    state = await broadcast_state(event="wonder_changed", toast="✦ New evening spark")
+    state = await broadcast_state(event="wonder_changed", toast="Next line dealt")
     return {"ok": True, "wonder": state["wonder"]}
 
 
@@ -865,11 +889,13 @@ class SettingsUpdate(BaseModel):
 
 
 _MODE_LABELS = {
-    "window": "CH 01 · Living Window",
-    "plate": "CH 02 · Exhibition Plate",
-    "observatory": "CH 03 · Wohnung 4 Observatory",
-    "tape": "CH 04 · Night Tape & Guide",
-    "drift": "Slow Drift · Un-Clocked",
+    "window": "CH 01 · Window",
+    "plate": "CH 02 · Poster Plate",
+    "observatory": "CH 03 · Observatory",
+    "workbench": "CH 04 · Signal Bench",
+    "tape": "CH 04 · Signal Bench",
+    "cricket": "CH 05 · Pavanai Board",
+    "drift": "Slow Drift",
 }
 
 
@@ -880,10 +906,11 @@ async def api_update_settings(payload: SettingsUpdate):
         set_setting("theme_mode", payload.theme_mode)
     if payload.live_channel in VALID_CHANNEL_SETTINGS:
         set_setting("live_channel", payload.live_channel)
-        toast = f"📺 Live window: {payload.live_channel}"
+        toast = f"Live window: {payload.live_channel}"
     if payload.frame_mode in VALID_FRAME_MODES:
-        set_setting("frame_mode", payload.frame_mode)
-        toast = f"📻 {_MODE_LABELS.get(payload.frame_mode, payload.frame_mode)}"
+        normalized = "workbench" if payload.frame_mode == "tape" else payload.frame_mode
+        set_setting("frame_mode", normalized)
+        toast = _MODE_LABELS.get(normalized, normalized)
     state = await broadcast_state(event="state", toast=toast)
     return {
         "ok": True,
@@ -892,6 +919,23 @@ async def api_update_settings(payload: SettingsUpdate):
         "live_channel": state["live_channel"],
         "frame_mode": state["frame_mode"],
     }
+
+
+class RadioStatusUpdate(BaseModel):
+    connected: bool = True
+    playing: bool = False
+    station: str = ""
+    stream_name: str = ""
+    rssi: int | None = None
+    volume: int | None = None
+
+
+@app.post("/api/radio/status")
+async def api_radio_status(payload: RadioStatusUpdate):
+    """Receive live status heartbeats from the Muse M-152 RC ESP32-S3 cassette deck."""
+    radio = update_radio_status(payload.model_dump())
+    await broadcast_state(event="radio_changed")
+    return {"ok": True, "radio": radio}
 
 
 @app.post("/internal/transcribe")

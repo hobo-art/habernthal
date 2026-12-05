@@ -91,3 +91,155 @@ def pull_watch_metrics(hours: int = 24, out_path: str = "") -> dict[str, Any]:
     if out_path:
         payload["out"] = out_path
     return wrist_rpc(payload, timeout=45.0)
+
+
+# ============================================================================
+# LIVE BRAIN TELEMETRY (RAM / LOAD / UPTIME / GTX 1650 VRAM & TEMP)
+# ============================================================================
+
+_telemetry_cache: dict[str, Any] = {}
+_telemetry_at: float = 0.0
+
+
+def _fmt_uptime(seconds: float) -> str:
+    mins = int(seconds // 60)
+    days, rem_m = divmod(mins, 1440)
+    hours, rem_m = divmod(rem_m, 60)
+    if days > 0:
+        return f"{days}d {hours}h"
+    if hours > 0:
+        return f"{hours}h {rem_m}m"
+    return f"{rem_m}m"
+
+
+def get_brain_telemetry(max_age: float = 15.0) -> dict[str, Any]:
+    """Read real local host metrics on habernthal.local (no fake placeholders)."""
+    global _telemetry_cache, _telemetry_at
+    import subprocess
+
+    now = time.monotonic()
+    if _telemetry_cache and (now - _telemetry_at) < max_age:
+        return _telemetry_cache
+
+    info: dict[str, Any] = {
+        "host": socket.gethostname(),
+        "ram_used_mb": None,
+        "ram_total_mb": None,
+        "ram_pct": None,
+        "load_1m": None,
+        "uptime": "",
+        "cpu_temp_c": None,
+        "gpu_temp_c": None,
+        "vram_used_mb": None,
+        "vram_total_mb": None,
+        "gpu_util": None,
+    }
+
+    try:
+        mem: dict[str, int] = {}
+        with open("/proc/meminfo", "r", encoding="utf-8") as fh:
+            for line in fh:
+                parts = line.split()
+                if len(parts) >= 2:
+                    mem[parts[0].rstrip(":")] = int(parts[1])
+        total_kb = mem.get("MemTotal", 0)
+        avail_kb = mem.get("MemAvailable", mem.get("MemFree", 0))
+        if total_kb > 0:
+            used_kb = max(0, total_kb - avail_kb)
+            info["ram_total_mb"] = int(round(total_kb / 1024))
+            info["ram_used_mb"] = int(round(used_kb / 1024))
+            info["ram_pct"] = int(round((used_kb / total_kb) * 100))
+    except Exception:
+        pass
+
+    try:
+        with open("/proc/loadavg", "r", encoding="utf-8") as fh:
+            info["load_1m"] = round(float(fh.read().split()[0]), 2)
+    except Exception:
+        pass
+
+    try:
+        with open("/proc/uptime", "r", encoding="utf-8") as fh:
+            info["uptime"] = _fmt_uptime(float(fh.read().split()[0]))
+    except Exception:
+        pass
+
+    try:
+        for zone in sorted(Path("/sys/class/thermal").glob("thermal_zone*/temp")):
+            raw = zone.read_text(encoding="utf-8").strip()
+            if raw.isdigit():
+                val = int(raw)
+                c = val // 1000 if val > 1000 else val
+                if 20 <= c <= 110:
+                    info["cpu_temp_c"] = c
+                    break
+    except Exception:
+        pass
+
+    try:
+        out = subprocess.check_output(
+            [
+                "nvidia-smi",
+                "--query-gpu=temperature.gpu,memory.used,memory.total,utilization.gpu",
+                "--format=csv,noheader,nounits",
+            ],
+            timeout=1.5,
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+        if out:
+            parts = [p.strip() for p in out.splitlines()[0].split(",")]
+            if len(parts) >= 4:
+                info["gpu_temp_c"] = int(float(parts[0]))
+                info["vram_used_mb"] = int(float(parts[1]))
+                info["vram_total_mb"] = int(float(parts[2]))
+                info["gpu_util"] = int(float(parts[3]))
+    except Exception:
+        pass
+
+    _telemetry_cache = info
+    _telemetry_at = now
+    return info
+
+
+# ============================================================================
+# HONEST ESP32-S3 CASSETTE RADIO BRIDGE STATE (MUSE M-152 RC)
+# ============================================================================
+
+_radio_state: dict[str, Any] = {
+    "connected": False,
+    "playing": False,
+    "station": "",
+    "stream_name": "",
+    "rssi": None,
+    "volume": None,
+    "updated_mono": 0.0,
+}
+
+
+def update_radio_status(payload: dict[str, Any]) -> dict[str, Any]:
+    """Update live cassette-radio state when the ESP32-S3 deck reports in."""
+    _radio_state["connected"] = bool(payload.get("connected", True))
+    _radio_state["playing"] = bool(payload.get("playing", False))
+    _radio_state["station"] = str(payload.get("station") or "").strip()[:80]
+    _radio_state["stream_name"] = str(payload.get("stream_name") or "").strip()[:120]
+    _radio_state["rssi"] = payload.get("rssi")
+    _radio_state["volume"] = payload.get("volume")
+    _radio_state["updated_mono"] = time.monotonic()
+    return get_radio_status()
+
+
+def get_radio_status(stale_after: float = 180.0) -> dict[str, Any]:
+    """Return honest ESP32-S3 radio deck state (never fakes active playback)."""
+    age = time.monotonic() - float(_radio_state.get("updated_mono") or 0.0)
+    is_fresh = bool(_radio_state.get("updated_mono")) and age < stale_after and bool(_radio_state.get("connected"))
+    return {
+        "connected": is_fresh,
+        "playing": is_fresh and bool(_radio_state.get("playing")),
+        "station": _radio_state["station"] if is_fresh else "",
+        "stream_name": _radio_state["stream_name"] if is_fresh else "",
+        "rssi": _radio_state["rssi"] if is_fresh else None,
+        "volume": _radio_state["volume"] if is_fresh else None,
+        "hardware": "Muse M-152 RC · ESP32-S3 + PCM5102A",
+    }
+

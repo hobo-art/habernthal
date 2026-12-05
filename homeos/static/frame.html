@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Habernthal — Un-Clocked Living Frame</title>
+  <title>Habernthal · 55" Frame</title>
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -85,7 +85,7 @@
     body.surface-door .tv-instrument { display: none !important; }
 
     /* =====================================================================
-       55-INCH TV INSTRUMENT: 4 FULL-BLEED UN-CLOCKED CHANNELS
+       55-INCH TV INSTRUMENT: 5 SHARP, ZERO-FILLER CHANNELS
        ===================================================================== */
     .tv-instrument {
       position: relative;
@@ -101,7 +101,7 @@
       inset: 0;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 1;
     }
 
@@ -111,7 +111,7 @@
       z-index: 5;
     }
 
-    /* ---------------- CH 01: LIVING WINDOW (FULL-BLEED) ---------------- */
+    /* ---------------- CH 01: LIVING WINDOW (SILENCE FIRST) ---------------- */
     .win-backdrop {
       position: absolute;
       inset: 0;
@@ -132,7 +132,7 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      filter: contrast(1.04) saturate(1.12);
+      filter: contrast(1.05) saturate(1.1);
     }
 
     /* True 16:9 edge-to-edge overscan on YouTube embeds so zero badges/watermarks show */
@@ -150,26 +150,14 @@
       pointer-events: none;
     }
 
-    .win-dust {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      mix-blend-mode: screen;
-      opacity: 0.55;
-      z-index: 2;
-    }
-
     .win-vignette {
       position: absolute;
       inset: 0;
       pointer-events: none;
       z-index: 3;
       background:
-        linear-gradient(180deg, rgba(8, 9, 12, 0.80) 0%, rgba(8, 9, 12, 0.16) 24%, rgba(8, 9, 12, 0.08) 56%, rgba(10, 9, 8, 0.88) 92%, rgba(10, 9, 8, 0.96) 100%),
-        radial-gradient(ellipse 68% 60% at 24% 48%, rgba(8, 10, 14, 0.42) 0%, transparent 72%),
-        radial-gradient(ellipse 38% 26% at 92% 6%, rgba(8, 9, 12, 0.72) 0%, transparent 74%);
+        linear-gradient(180deg, rgba(8, 9, 12, 0.72) 0%, rgba(8, 9, 12, 0.06) 20%, rgba(8, 9, 12, 0.0) 62%, rgba(10, 9, 8, 0.84) 92%, rgba(10, 9, 8, 0.94) 100%),
+        radial-gradient(ellipse 36% 24% at 92% 6%, rgba(8, 9, 12, 0.65) 0%, transparent 74%);
     }
 
     .win-hud {
@@ -177,7 +165,7 @@
       z-index: 10;
       width: 100%;
       height: 100%;
-      padding: 3.1vh 3.2vw 2.4vh;
+      padding: 2.9vh 3.2vw 2.2vh;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -200,67 +188,68 @@
     .brand-row {
       display: flex;
       align-items: baseline;
-      gap: 1.1vw;
+      gap: 1vw;
     }
 
     .brand-mark {
       font-family: var(--serif);
       font-style: italic;
-      font-size: 5.5vh;
+      font-size: 5.2vh;
       line-height: 0.94;
       letter-spacing: -0.015em;
       color: #F7F1E7;
-      text-shadow: 0 4px 22px rgba(0, 0, 0, 0.5);
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
     }
 
     .brand-mark span { color: #F0BC62; }
 
-    .evening-phase {
+    .time-band-pill {
       font-family: var(--mono);
-      font-size: 1.32vh;
+      font-size: 1.24vh;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: #F0BC62;
-      padding: 0.4vh 0.8vw;
-      border-radius: 999px;
-      background: rgba(12, 11, 10, 0.56);
+      padding: 0.36vh 0.75vw;
+      border-radius: 4px;
+      background: rgba(12, 11, 10, 0.62);
       border: 1px solid rgba(240, 188, 98, 0.30);
       white-space: nowrap;
     }
 
     .brand-sub {
       font-family: var(--mono);
-      font-size: 1.38vh;
+      font-size: 1.32vh;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: rgba(247, 241, 231, 0.72);
+      color: rgba(247, 241, 231, 0.74);
     }
 
     .live-badge-row {
-      margin-top: 0.65vh;
+      margin-top: 0.55vh;
       display: inline-flex;
       align-items: center;
-      gap: 0.55vw;
+      gap: 0.52vw;
       width: fit-content;
-      padding: 0.42vh 0.85vw;
-      border-radius: 999px;
-      background: rgba(10, 11, 14, 0.52);
+      padding: 0.38vh 0.8vw;
+      border-radius: 4px;
+      background: rgba(10, 11, 14, 0.58);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(247, 241, 231, 0.14);
+      border: 1px solid rgba(247, 241, 231, 0.16);
       font-family: var(--mono);
-      font-size: 1.22vh;
+      font-size: 1.18vh;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: rgba(247, 241, 231, 0.86);
+      color: rgba(247, 241, 231, 0.88);
+      cursor: pointer;
     }
 
     .led-dot {
-      width: 0.82vh;
-      height: 0.82vh;
+      width: 0.78vh;
+      height: 0.78vh;
       border-radius: 50%;
       background: #6FC49D;
-      box-shadow: 0 0 1.2vh rgba(111, 196, 157, 0.85);
+      box-shadow: 0 0 1vh rgba(111, 196, 157, 0.85);
       animation: softBreath 3.2s ease-in-out infinite;
       flex-shrink: 0;
     }
@@ -276,31 +265,31 @@
       flex-direction: column;
       align-items: center;
       gap: 0.2vh;
-      padding-top: 0.3vh;
+      padding-top: 0.2vh;
     }
 
     .horizon-compass svg {
       width: 24vw;
       max-width: 420px;
-      height: 7.4vh;
+      height: 7.2vh;
       overflow: visible;
     }
 
     .horizon-caption {
       font-family: var(--mono);
-      font-size: 1.15vh;
+      font-size: 1.1vh;
       letter-spacing: 0.15em;
       text-transform: uppercase;
-      color: rgba(240, 188, 98, 0.86);
+      color: rgba(240, 188, 98, 0.84);
     }
 
-    /* Right Unhurried Clock + Kochi Tether */
+    /* Right Crisp Clock + Honest Dual-Latitude Readout */
     .clock-corner {
       text-align: right;
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 0.45vh;
+      gap: 0.5vh;
     }
 
     .tv-clock {
@@ -316,8 +305,12 @@
     .dual-world {
       font-family: var(--mono);
       font-size: 1.32vh;
-      letter-spacing: 0.05em;
-      color: rgba(247, 241, 231, 0.74);
+      letter-spacing: 0.04em;
+      color: rgba(247, 241, 231, 0.80);
+      background: rgba(12, 11, 10, 0.50);
+      padding: 0.35vh 0.7vw;
+      border-radius: 4px;
+      border: 1px solid rgba(247, 241, 231, 0.12);
     }
 
     .dual-world strong {
@@ -325,69 +318,11 @@
       font-weight: 600;
     }
 
-    .unclocked-note {
-      font-size: 1.38vh;
-      font-style: italic;
-      color: rgba(247, 241, 231, 0.62);
-      max-width: 26vw;
-    }
-
-    /* Middle Floating "Tonight's Sideways Spark" Whisper */
-    .spark-whisper-wrap {
-      max-width: 54vw;
-      padding: 1.8vh 0;
-      transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .spark-whisper-wrap.fading {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-
-    .whisper-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.65vw;
-      font-family: var(--mono);
-      font-size: 1.28vh;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: #F0BC62;
-      margin-bottom: 1.15vh;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
-    }
-
-    .whisper-firefly {
-      width: 0.85vh;
-      height: 0.85vh;
-      border-radius: 50%;
-      background: #F0BC62;
-      box-shadow: 0 0 1.4vh rgba(240, 188, 98, 0.9);
-      animation: softBreath 3.8s ease-in-out infinite;
-    }
-
-    .whisper-prompt {
-      font-family: var(--serif);
-      font-size: 4.35vh;
-      line-height: 1.12;
-      letter-spacing: -0.01em;
-      color: #FBF6EE;
-      text-shadow: 0 4px 28px rgba(0, 0, 0, 0.78), 0 1px 4px rgba(0, 0, 0, 0.85);
-    }
-
-    .whisper-sub {
-      margin-top: 1.15vh;
-      font-size: 1.72vh;
-      font-style: italic;
-      color: rgba(247, 241, 231, 0.78);
-      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8);
-    }
-
     /* Bottom Tactile Shelf — ZERO Empty Voids */
     .bottom-shelf {
       display: flex;
       flex-direction: column;
-      gap: 1.45vh;
+      gap: 1.35vh;
     }
 
     .shelf-cards {
@@ -400,29 +335,29 @@
     .stubs-row {
       display: flex;
       align-items: flex-end;
-      gap: 1.15vw;
+      gap: 1.1vw;
       min-width: 0;
       flex-wrap: nowrap;
     }
 
     .ticket-stub {
       position: relative;
-      background: rgba(18, 16, 14, 0.74);
+      background: rgba(16, 15, 13, 0.78);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(247, 241, 231, 0.16);
-      border-radius: 1.5vh;
-      padding: 1.55vh 1.45vw;
-      min-width: 15vw;
+      border-radius: 1.1vh;
+      padding: 1.45vh 1.35vw;
+      min-width: 14.5vw;
       max-width: 21vw;
-      box-shadow: 0 1.2vh 3vh rgba(0, 0, 0, 0.42);
+      box-shadow: 0 1.2vh 3vh rgba(0, 0, 0, 0.45);
     }
 
     .ticket-stub.sleeps-stub {
-      min-width: 20.5vw;
-      max-width: 25vw;
+      min-width: 19.5vw;
+      max-width: 24vw;
       border-color: rgba(240, 188, 98, 0.42);
-      background: linear-gradient(135deg, rgba(240, 138, 93, 0.24) 0%, rgba(18, 16, 14, 0.84) 72%);
+      background: linear-gradient(135deg, rgba(240, 138, 93, 0.22) 0%, rgba(16, 15, 13, 0.86) 72%);
     }
 
     .ticket-stub.fresh-stub {
@@ -437,7 +372,7 @@
 
     .stub-kicker {
       font-family: var(--mono);
-      font-size: 1.15vh;
+      font-size: 1.12vh;
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: #F0BC62;
@@ -445,18 +380,18 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.7vw;
-      margin-bottom: 0.45vh;
+      margin-bottom: 0.42vh;
     }
 
     .stub-stamp {
-      width: 2.4vh;
-      height: 2.4vh;
+      width: 2.3vh;
+      height: 2.3vh;
       flex-shrink: 0;
     }
 
     .stub-title {
       font-family: var(--serif);
-      font-size: 3.05vh;
+      font-size: 2.95vh;
       line-height: 1.04;
       color: #FBF6EE;
       white-space: nowrap;
@@ -465,9 +400,9 @@
     }
 
     .stub-sub {
-      font-size: 1.45vh;
+      font-size: 1.4vh;
       color: rgba(247, 241, 231, 0.70);
-      margin-top: 0.35vh;
+      margin-top: 0.32vh;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -475,10 +410,10 @@
 
     /* Sleeps Brass Bead Abacus */
     .bead-abacus {
-      margin-top: 1.15vh;
+      margin-top: 1.05vh;
       display: flex;
       align-items: center;
-      gap: 0.9vw;
+      gap: 0.85vw;
     }
 
     .bead-wire {
@@ -487,47 +422,46 @@
       background: rgba(240, 188, 98, 0.38);
       display: flex;
       align-items: center;
-      gap: 0.65vw;
+      gap: 0.6vw;
     }
 
     .brass-bead {
-      width: 1.25vh;
-      height: 1.25vh;
+      width: 1.18vh;
+      height: 1.18vh;
       border-radius: 50%;
       background: #F0BC62;
-      box-shadow: 0 0 1.2vh rgba(240, 188, 98, 0.8);
+      box-shadow: 0 0 1vh rgba(240, 188, 98, 0.8);
       flex-shrink: 0;
     }
 
     .bead-count {
       font-family: var(--serif);
-      font-size: 3.6vh;
+      font-size: 3.45vh;
       line-height: 0.85;
       color: #F08A5D;
       font-variant-numeric: tabular-nums;
-      text-shadow: 0 0 2vh rgba(240, 138, 93, 0.45);
     }
 
     /* Dialect & Moon Corner Card */
     .dialect-pill {
-      background: rgba(16, 15, 14, 0.76);
+      background: rgba(16, 15, 13, 0.78);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(247, 241, 231, 0.16);
-      border-radius: 1.5vh;
-      padding: 1.45vh 1.55vw;
+      border-radius: 1.1vh;
+      padding: 1.35vh 1.45vw;
       display: flex;
       align-items: center;
-      gap: 1.25vw;
+      gap: 1.2vw;
       flex-shrink: 0;
-      box-shadow: 0 1.2vh 3vh rgba(0, 0, 0, 0.42);
+      box-shadow: 0 1.2vh 3vh rgba(0, 0, 0, 0.45);
     }
 
     .dialect-text { text-align: right; }
 
     .ml-glyph {
       font-family: var(--ml);
-      font-size: 3.35vh;
+      font-size: 3.25vh;
       font-weight: 700;
       line-height: 1.15;
       color: #F08A5D;
@@ -536,47 +470,49 @@
     .ml-word {
       font-family: var(--serif);
       font-style: italic;
-      font-size: 2.55vh;
+      font-size: 2.45vh;
       line-height: 1.05;
       color: #FBF6EE;
     }
 
     .ml-meaning {
       font-family: var(--mono);
-      font-size: 1.22vh;
+      font-size: 1.18vh;
       color: rgba(247, 241, 231, 0.68);
-      margin-top: 0.25vh;
+      margin-top: 0.22vh;
     }
 
     .moon-orb {
-      width: 5.6vh;
-      height: 5.6vh;
+      width: 5.2vh;
+      height: 5.2vh;
       flex-shrink: 0;
     }
 
-    /* Hairline Sub-Etha Footer */
+    /* Hairline Wire Footer */
     .subetha-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1.8vw;
-      padding-top: 1.1vh;
+      padding-top: 1vh;
       border-top: 1px solid rgba(247, 241, 231, 0.14);
       font-family: var(--mono);
-      font-size: 1.32vh;
-      color: rgba(247, 241, 231, 0.78);
+      font-size: 1.28vh;
+      color: rgba(247, 241, 231, 0.80);
     }
 
     .subetha-line {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      cursor: pointer;
     }
 
     .subetha-line b {
       color: #F0BC62;
       font-weight: 600;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
+      margin-right: 0.5vw;
     }
 
     .spine-right {
@@ -587,13 +523,27 @@
       color: #6FC49D;
     }
 
+    .cricket-flash-chip {
+      display: none;
+      align-items: center;
+      gap: 0.45vw;
+      padding: 0.25vh 0.65vw;
+      border-radius: 4px;
+      background: rgba(15, 58, 36, 0.85);
+      border: 1px solid rgba(111, 196, 157, 0.42);
+      color: #EDE5D2;
+      cursor: pointer;
+    }
+
+    .cricket-flash-chip.show { display: inline-flex; }
+
     .freq-chip {
-      color: rgba(247, 241, 231, 0.65);
+      color: rgba(247, 241, 231, 0.66);
       padding-left: 0.9vw;
       border-left: 1px solid rgba(247, 241, 231, 0.16);
     }
 
-    /* ---------------- CH 02: EXHIBITION PLATE (MUSEUM POSTER) ---------------- */
+    /* ---------------- CH 02: POSTER PLATE ---------------- */
     .plate-bg-wrap {
       position: absolute;
       inset: 0;
@@ -615,14 +565,14 @@
 
     .plate-bg-img.visible {
       opacity: 1;
-      transform: scale(1.09);
+      transform: scale(1.08);
     }
 
     .plate-scrim {
       position: absolute;
       inset: 0;
       background:
-        linear-gradient(100deg, rgba(10, 9, 8, 0.92) 0%, rgba(10, 9, 8, 0.62) 42%, rgba(10, 9, 8, 0.14) 76%, rgba(10, 9, 8, 0.32) 100%),
+        linear-gradient(100deg, rgba(10, 9, 8, 0.92) 0%, rgba(10, 9, 8, 0.58) 42%, rgba(10, 9, 8, 0.12) 76%, rgba(10, 9, 8, 0.30) 100%),
         linear-gradient(180deg, rgba(10, 9, 8, 0.45) 0%, transparent 22%, rgba(10, 9, 8, 0.86) 100%);
     }
 
@@ -631,7 +581,7 @@
       z-index: 10;
       width: 100%;
       height: 100%;
-      padding: 3.6vh 3.8vw 2.8vh;
+      padding: 3.4vh 3.8vw 2.6vh;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -645,19 +595,20 @@
 
     .plate-pill {
       font-family: var(--mono);
-      font-size: 1.38vh;
+      font-size: 1.32vh;
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: #F0BC62;
-      padding: 0.6vh 1.2vw;
-      border-radius: 999px;
-      background: rgba(14, 13, 12, 0.66);
-      border: 1px solid rgba(240, 188, 98, 0.38);
+      padding: 0.5vh 1.1vw;
+      border-radius: 4px;
+      background: rgba(14, 13, 12, 0.72);
+      border: 1px solid rgba(240, 188, 98, 0.36);
     }
 
     .plate-center {
       max-width: 56vw;
       transition: opacity 0.6s ease, transform 0.6s ease;
+      cursor: pointer;
     }
 
     .plate-center.fading {
@@ -667,11 +618,11 @@
 
     .plate-eyebrow {
       font-family: var(--mono);
-      font-size: 1.45vh;
+      font-size: 1.4vh;
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: #F08A5D;
-      margin-bottom: 1.2vh;
+      margin-bottom: 1.1vh;
     }
 
     .plate-title {
@@ -684,17 +635,21 @@
     }
 
     .plate-blurb {
-      margin-top: 2vh;
-      font-size: 2.35vh;
-      line-height: 1.44;
-      color: rgba(247, 241, 231, 0.86);
-      max-width: 46vw;
+      margin-top: 1.8vh;
+      font-size: 2.15vh;
+      line-height: 1.42;
+      color: rgba(247, 241, 231, 0.82);
+      max-width: 44vw;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     .plate-foot-meta {
-      margin-top: 2vh;
+      margin-top: 1.8vh;
       font-family: var(--mono);
-      font-size: 1.55vh;
+      font-size: 1.5vh;
       color: #6FC49D;
       letter-spacing: 0.05em;
     }
@@ -703,7 +658,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-top: 1.4vh;
+      padding-top: 1.3vh;
       border-top: 1px solid rgba(247, 241, 231, 0.14);
     }
 
@@ -724,7 +679,7 @@
     .gallery-pip.active {
       width: 3.2vh;
       background: #F0BC62;
-      box-shadow: 0 0 1.4vh rgba(240, 188, 98, 0.7);
+      box-shadow: 0 0 1.2vh rgba(240, 188, 98, 0.65);
     }
 
     /* ---------------- CH 03: WOHNUNG 4 OBSERVATORY ---------------- */
@@ -732,13 +687,13 @@
       width: 100%;
       height: 100%;
       background:
-        radial-gradient(circle at 26% 52%, rgba(240, 188, 98, 0.11), transparent 46%),
-        radial-gradient(circle at 76% 24%, rgba(111, 196, 157, 0.09), transparent 44%),
-        #0C0C0B;
-      padding: 3.1vh 3.2vw 2.4vh;
+        radial-gradient(circle at 26% 52%, rgba(240, 188, 98, 0.10), transparent 46%),
+        radial-gradient(circle at 76% 24%, rgba(111, 196, 157, 0.08), transparent 44%),
+        #0B0B0A;
+      padding: 3vh 3.2vw 2.2vh;
       display: grid;
       grid-template-rows: auto 1fr auto;
-      gap: 2.2vh;
+      gap: 2vh;
     }
 
     .obs-grid {
@@ -750,9 +705,9 @@
 
     .obs-blueprint {
       position: relative;
-      border: 1px solid rgba(247, 241, 231, 0.12);
-      border-radius: 2vh;
-      background: rgba(16, 15, 14, 0.78);
+      border: 1px solid rgba(247, 241, 231, 0.14);
+      border-radius: 1.2vh;
+      background: rgba(15, 14, 13, 0.85);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -774,22 +729,22 @@
     .wifi-ring.r3 { animation-delay: 3.0s; }
 
     @keyframes wifiPulse {
-      0% { opacity: 0.75; transform: scale(0.45); }
+      0% { opacity: 0.72; transform: scale(0.45); }
       100% { opacity: 0; transform: scale(1.65); }
     }
 
     .obs-sidebar {
       display: grid;
       grid-template-rows: 1fr 1fr 1fr;
-      gap: 2vh;
+      gap: 1.8vh;
       min-height: 0;
     }
 
     .obs-panel {
-      background: rgba(20, 18, 16, 0.84);
-      border: 1px solid rgba(247, 241, 231, 0.13);
-      border-radius: 1.8vh;
-      padding: 2.2vh 1.7vw;
+      background: rgba(18, 17, 15, 0.88);
+      border: 1px solid rgba(247, 241, 231, 0.14);
+      border-radius: 1.2vh;
+      padding: 2vh 1.6vw;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -798,59 +753,59 @@
 
     .obs-kicker {
       font-family: var(--mono);
-      font-size: 1.2vh;
+      font-size: 1.18vh;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: rgba(247, 241, 231, 0.56);
-      margin-bottom: 0.65vh;
+      margin-bottom: 0.6vh;
     }
 
     .obs-big {
       font-family: var(--serif);
-      font-size: 4.4vh;
+      font-size: 4.3vh;
       line-height: 1;
       color: #FBF6EE;
     }
 
     .obs-big span {
       font-family: var(--mono);
-      font-size: 1.55vh;
+      font-size: 1.5vh;
       color: #6FC49D;
       margin-left: 0.7vw;
     }
 
     .obs-detail {
       font-family: var(--mono);
-      font-size: 1.32vh;
-      color: rgba(247, 241, 231, 0.72);
-      margin-top: 0.65vh;
+      font-size: 1.3vh;
+      color: rgba(247, 241, 231, 0.74);
+      margin-top: 0.6vh;
       line-height: 1.42;
     }
 
     .obs-meta {
-      margin-top: 1vh;
-      padding-top: 0.9vh;
+      margin-top: 0.9vh;
+      padding-top: 0.85vh;
       border-top: 1px solid rgba(247, 241, 231, 0.09);
       font-family: var(--mono);
-      font-size: 1.18vh;
+      font-size: 1.16vh;
       letter-spacing: 0.04em;
-      color: rgba(240, 188, 98, 0.82);
+      color: rgba(240, 188, 98, 0.84);
     }
 
     .spine-pills {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.55vw;
-      margin-top: 0.9vh;
+      gap: 0.5vw;
+      margin-top: 0.8vh;
     }
 
     .spine-pill {
       font-family: var(--mono);
-      font-size: 1.22vh;
-      padding: 0.45vh 0.8vw;
-      border-radius: 999px;
+      font-size: 1.18vh;
+      padding: 0.4vh 0.72vw;
+      border-radius: 4px;
       border: 1px solid rgba(247, 241, 231, 0.16);
-      color: rgba(247, 241, 231, 0.72);
+      color: rgba(247, 241, 231, 0.66);
     }
 
     .spine-pill.live {
@@ -859,105 +814,142 @@
       background: rgba(111, 196, 157, 0.08);
     }
 
-    /* ---------------- CH 04: LATE-NIGHT TAPE & SUB-ETHA LOUNGE ---------------- */
-    .tape-stage {
+    /* ---------------- CH 04: SIGNAL BENCH & HONEST CASSETTE DECK ---------------- */
+    .bench-stage {
       position: relative;
       width: 100%;
       height: 100%;
-      background: #060605;
+      background-color: #090908;
+      background-image:
+        linear-gradient(rgba(247, 241, 231, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(247, 241, 231, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
       overflow: hidden;
     }
 
-    .starfield-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
-
-    .tape-hud {
+    .bench-hud {
       position: relative;
       z-index: 10;
       width: 100%;
       height: 100%;
-      padding: 3.5vh 3.8vw 2.6vh;
+      padding: 3.1vh 3.4vw 2.3vh;
       display: grid;
       grid-template-rows: auto 1fr auto;
-      gap: 2.4vh;
+      gap: 2.2vh;
     }
 
-    .tape-center {
-      display: grid;
-      grid-template-columns: 1.08fr 1fr;
-      gap: 4vw;
+    .bench-header {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
+      padding-bottom: 1.2vh;
+      border-bottom: 1px solid rgba(247, 241, 231, 0.14);
     }
 
+    .bench-tag {
+      font-family: var(--mono);
+      font-size: 1.38vh;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #F0BC62;
+    }
+
+    .bench-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 2.8vw;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .bench-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2vh;
+      min-height: 0;
+    }
+
+    /* Honest Cassette Deck */
     .cassette-deck {
-      border: 1px solid rgba(240, 188, 98, 0.34);
-      border-radius: 2.6vh;
-      padding: 2.8vh 2.4vw;
-      background: linear-gradient(155deg, rgba(28, 24, 20, 0.92), rgba(11, 10, 9, 0.96));
-      box-shadow: 0 2.4vh 6vh rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 240, 210, 0.10);
+      border: 1px solid rgba(247, 241, 231, 0.18);
+      border-radius: 1.4vh;
+      padding: 2.3vh 2vw;
+      background: linear-gradient(160deg, #161513 0%, #0D0C0B 100%);
+      box-shadow: 0 2vh 5vh rgba(0, 0, 0, 0.65);
+    }
+
+    .cassette-deck.playing {
+      border-color: rgba(240, 188, 98, 0.52);
     }
 
     .cassette-sticker {
-      background: #F4EDE0;
-      color: #1A1816;
-      border-radius: 1.2vh;
-      padding: 1.6vh 1.6vw;
+      background: #EDE5D5;
+      color: #161513;
+      border-radius: 0.6vh;
+      padding: 1.4vh 1.4vw;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 2.4vh;
-      border-bottom: 0.5vh solid #C85A32;
+      margin-bottom: 2vh;
+      border-bottom: 0.45vh solid #C85A32;
     }
 
     .sticker-title {
-      font-family: var(--serif);
-      font-style: italic;
-      font-size: 3.8vh;
-      line-height: 1;
+      font-family: var(--mono);
+      font-size: 2.35vh;
       font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
     }
 
     .sticker-sub {
       font-family: var(--mono);
-      font-size: 1.2vh;
+      font-size: 1.12vh;
       letter-spacing: 0.08em;
-      color: #5C544B;
+      color: #5A5349;
       margin-top: 0.35vh;
     }
 
     .sticker-badge {
       font-family: var(--mono);
-      font-size: 1.3vh;
+      font-size: 1.2vh;
       font-weight: 700;
+      color: #5A5349;
+      padding: 0.35vh 0.7vw;
+      border: 1px solid rgba(22, 21, 19, 0.28);
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .cassette-deck.playing .sticker-badge {
       color: #C85A32;
-      padding: 0.4vh 0.8vw;
-      border: 1px solid rgba(200, 90, 50, 0.35);
-      border-radius: 999px;
+      border-color: rgba(200, 90, 50, 0.5);
     }
 
     .cassette-window {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1.5vw;
-      padding: 2.4vh 2vw;
-      border-radius: 1.6vh;
-      background: rgba(6, 6, 6, 0.86);
+      gap: 1.4vw;
+      padding: 2vh 1.8vw;
+      border-radius: 0.9vh;
+      background: #070706;
       border: 1px solid rgba(247, 241, 231, 0.12);
     }
 
     .tape-reel {
-      width: 11.5vh;
-      height: 11.5vh;
+      width: 9.8vh;
+      height: 9.8vh;
+      opacity: 0.52;
+    }
+
+    .cassette-deck.playing .tape-reel {
+      opacity: 1;
       animation: spinTape 7.5s linear infinite;
     }
 
-    .tape-reel.right { animation-duration: 9.8s; }
+    .cassette-deck.playing .tape-reel.right { animation-duration: 9.8s; }
 
     @keyframes spinTape {
       from { transform: rotate(0deg); }
@@ -969,97 +961,433 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.6vh;
+      gap: 0.5vh;
     }
 
     .vu-bars {
-      margin-top: 2vh;
+      margin-top: 1.8vh;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      gap: 0.45vw;
-      height: 3.4vh;
+      gap: 0.42vw;
+      height: 2.8vh;
     }
 
     .vu-bar {
       width: 0.42vw;
-      border-radius: 99px;
+      height: 18%;
+      border-radius: 2px;
+      background: rgba(247, 241, 231, 0.22);
+    }
+
+    .cassette-deck.playing .vu-bar {
       background: linear-gradient(to top, #C85A32, #F0BC62);
-      opacity: 0.78;
-      animation: vuDance 2.6s ease-in-out infinite;
+      animation: vuDance 2.1s ease-in-out infinite;
     }
 
     @keyframes vuDance {
-      0%, 100% { height: 22%; opacity: 0.45; }
-      50% { height: 92%; opacity: 0.95; }
+      0%, 100% { height: 22%; opacity: 0.5; }
+      50% { height: 95%; opacity: 1; }
     }
 
-    .night-col {
-      display: flex;
-      flex-direction: column;
-      gap: 2.2vh;
+    /* Slapstick Card (Zero Morals) */
+    .slapstick-box {
+      border: 1px solid rgba(247, 241, 231, 0.15);
+      border-left: 4px solid #F08A5D;
+      border-radius: 1vh;
+      padding: 2vh 1.7vw;
+      background: rgba(18, 17, 15, 0.92);
+      cursor: pointer;
+      transition: opacity 0.35s ease;
     }
 
-    .guide-42 {
+    .slapstick-box.fading { opacity: 0.2; }
+
+    .slapstick-kicker {
       font-family: var(--mono);
-      font-size: 1.45vh;
-      letter-spacing: 0.24em;
-      text-transform: uppercase;
-      color: #F0BC62;
+      font-size: 1.15vh;
+      letter-spacing: 0.16em;
+      color: #F08A5D;
+      margin-bottom: 0.7vh;
+      display: flex;
+      justify-content: space-between;
     }
 
-    .night-big-clock {
+    .slapstick-q {
       font-family: var(--serif);
-      font-size: 12.2vh;
-      line-height: 0.84;
+      font-size: 3.15vh;
+      line-height: 1.15;
+      color: #FBF6EE;
+    }
+
+    .slapstick-a {
+      margin-top: 0.75vh;
+      font-family: var(--mono);
+      font-size: 1.32vh;
+      color: rgba(247, 241, 231, 0.72);
+    }
+
+    /* Right Signal Panel */
+    .bench-clock-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(247, 241, 231, 0.12);
+      padding-bottom: 1.4vh;
+    }
+
+    .bench-big-clock {
+      font-family: var(--serif);
+      font-size: 10.2vh;
+      line-height: 0.85;
       letter-spacing: -0.025em;
       color: #FBF6EE;
       font-variant-numeric: tabular-nums;
     }
 
-    .night-spark-quote {
-      font-family: var(--serif);
-      font-style: italic;
-      font-size: 3.35vh;
-      line-height: 1.24;
-      color: rgba(247, 241, 231, 0.88);
+    .dual-lat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2vw;
     }
 
-    .night-meta-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.7vw;
-      width: fit-content;
-      padding: 0.85vh 1.25vw;
-      border-radius: 1.1vh;
-      background: rgba(111, 196, 157, 0.09);
-      border: 1px solid rgba(111, 196, 157, 0.28);
+    .lat-card {
+      background: rgba(18, 17, 15, 0.92);
+      border: 1px solid rgba(247, 241, 231, 0.14);
+      border-radius: 1vh;
+      padding: 1.6vh 1.3vw;
+    }
+
+    .lat-city {
+      font-family: var(--mono);
+      font-size: 1.15vh;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(247, 241, 231, 0.58);
+    }
+
+    .lat-temp {
+      font-family: var(--serif);
+      font-size: 5.2vh;
+      line-height: 1.02;
+      color: #FBF6EE;
+      margin-top: 0.4vh;
+    }
+
+    .lat-sub {
+      font-family: var(--mono);
+      font-size: 1.22vh;
+      color: #F0BC62;
+      margin-top: 0.4vh;
+    }
+
+    .lat-verdict {
       font-family: var(--mono);
       font-size: 1.32vh;
-      color: #6FC49D;
+      color: #F08A5D;
+      padding: 0.9vh 1.1vw;
+      border-radius: 0.7vh;
+      background: rgba(240, 138, 93, 0.09);
+      border: 1px solid rgba(240, 138, 93, 0.28);
+    }
+
+    .meter-rack {
+      background: rgba(16, 15, 13, 0.92);
+      border: 1px solid rgba(247, 241, 231, 0.14);
+      border-radius: 1vh;
+      padding: 1.8vh 1.5vw;
+      display: flex;
+      flex-direction: column;
+      gap: 1.35vh;
+    }
+
+    .meter-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45vh;
+    }
+
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 1.25vh;
+      color: rgba(247, 241, 231, 0.84);
+    }
+
+    .meter-head span:first-child { color: rgba(247, 241, 231, 0.56); letter-spacing: 0.12em; }
+
+    .meter-bar {
+      height: 0.65vh;
+      background: rgba(247, 241, 231, 0.10);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      background: #6FC49D;
+      transition: width 0.6s ease;
+    }
+
+    .meter-fill.amber { background: #F0BC62; }
+
+    /* ---------------- CH 05: PAVANAI MANUAL CRICKET SCOREBOARD ---------------- */
+    .pavanai-stage {
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(ellipse 90% 70% at 50% 18%, #133223 0%, #0A1E15 58%, #06120D 100%);
+      color: #EFE8D8;
+      padding: 3.1vh 3.6vw 2.4vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 2.2vh;
+    }
+
+    .pav-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 1.4vh;
+      border-bottom: 2px solid rgba(239, 232, 216, 0.24);
+    }
+
+    .pav-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 1.2vw;
+    }
+
+    .pav-title {
+      font-family: var(--mono);
+      font-size: 2.3vh;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #EFE8D8;
+    }
+
+    .pav-league {
+      font-family: var(--mono);
+      font-size: 1.38vh;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #D8B56C;
+    }
+
+    .pav-session-pill {
+      font-family: var(--mono);
+      font-size: 1.32vh;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0.55vh 1.1vw;
+      border-radius: 4px;
+      background: rgba(216, 181, 108, 0.14);
+      border: 1px solid rgba(216, 181, 108, 0.45);
+      color: #F2D28B;
+    }
+
+    .pav-board {
+      border: 2px solid rgba(239, 232, 216, 0.24);
+      border-radius: 1.2vh;
+      background: rgba(7, 20, 14, 0.72);
+      padding: 3.2vh 3.2vw;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .pav-match-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 2vw;
+    }
+
+    .pav-batting-name {
+      font-family: var(--serif);
+      font-size: 7.4vh;
+      line-height: 0.95;
+      letter-spacing: -0.015em;
+      color: #FBF7EC;
+    }
+
+    .pav-venue {
+      font-family: var(--mono);
+      font-size: 1.45vh;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(239, 232, 216, 0.68);
+      text-align: right;
+    }
+
+    .pav-plates {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 2.2vw;
+      margin: 2.2vh 0;
+    }
+
+    .flip-plate {
+      position: relative;
+      background: #101311;
+      border: 2px solid rgba(239, 232, 216, 0.22);
+      border-radius: 0.9vh;
+      padding: 2.2vh 1.8vw;
+      text-align: center;
+      box-shadow: 0 1.4vh 3vh rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .flip-plate::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 56%;
+      height: 1px;
+      background: rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+    }
+
+    .plate-lbl {
+      font-family: var(--mono);
+      font-size: 1.32vh;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #D8B56C;
+      margin-bottom: 1vh;
+    }
+
+    .plate-val {
+      font-family: var(--mono);
+      font-size: 9.2vh;
+      font-weight: 600;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: #FBF7EC;
+      letter-spacing: -0.02em;
+    }
+
+    .pav-ledger {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2vw;
+      padding-top: 2vh;
+      border-top: 1px solid rgba(239, 232, 216, 0.18);
+    }
+
+    .pav-team-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--mono);
+      font-size: 2.1vh;
+      padding: 1.1vh 1.4vw;
+      border-radius: 0.6vh;
+      background: rgba(16, 19, 17, 0.72);
+      border: 1px solid rgba(239, 232, 216, 0.14);
+    }
+
+    .pav-team-line.batting {
+      border-color: rgba(216, 181, 108, 0.55);
+    }
+
+    .pav-team-line strong { color: #F2D28B; font-weight: 600; }
+
+    .pav-summary-bar {
+      margin-top: 1.8vh;
+      font-family: var(--mono);
+      font-size: 1.85vh;
+      letter-spacing: 0.06em;
+      color: #F2D28B;
+      text-align: center;
+      padding: 1.1vh 1.5vw;
+      border-radius: 0.6vh;
+      background: rgba(216, 181, 108, 0.10);
+      border: 1px solid rgba(216, 181, 108, 0.28);
+    }
+
+    .pav-others {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.2vw;
+    }
+
+    .pav-other-card {
+      background: rgba(10, 22, 16, 0.85);
+      border: 1px solid rgba(239, 232, 216, 0.16);
+      border-radius: 0.7vh;
+      padding: 1.1vh 1.2vw;
+      font-family: var(--mono);
+    }
+
+    .pav-other-lg {
+      font-size: 1.05vh;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #D8B56C;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pav-other-score {
+      font-size: 1.38vh;
+      color: #FBF7EC;
+      margin-top: 0.35vh;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pav-idle {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 1.6vh;
+      height: 100%;
+    }
+
+    .pav-idle-title {
+      font-family: var(--mono);
+      font-size: 4.2vh;
+      letter-spacing: 0.22em;
+      color: #F2D28B;
+    }
+
+    .pav-idle-sub {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 3.1vh;
+      color: rgba(239, 232, 216, 0.78);
     }
 
     /* ---------------- BRAUN ANALOG TUNER OVERLAY ---------------- */
     .tuner-overlay {
       position: fixed;
       left: 50%;
-      bottom: 6.4vh;
+      bottom: 6.2vh;
       transform: translateX(-50%) translateY(30px);
-      width: 58vw;
-      max-width: 920px;
-      padding: 1.4vh 2vw;
-      border-radius: 999px;
-      background: rgba(14, 13, 12, 0.88);
+      width: 60vw;
+      max-width: 940px;
+      padding: 1.35vh 2vw;
+      border-radius: 8px;
+      background: rgba(14, 13, 12, 0.92);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(240, 188, 98, 0.35);
+      border: 1px solid rgba(240, 188, 98, 0.38);
       box-shadow: 0 2vh 5vh rgba(0, 0, 0, 0.65);
       display: flex;
       align-items: center;
       gap: 1.6vw;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
       z-index: 600;
     }
 
@@ -1070,7 +1398,7 @@
 
     .tuner-label {
       font-family: var(--mono);
-      font-size: 1.35vh;
+      font-size: 1.32vh;
       letter-spacing: 0.1em;
       color: #F0BC62;
       white-space: nowrap;
@@ -1079,7 +1407,7 @@
     .tuner-scale {
       flex: 1;
       position: relative;
-      height: 2.6vh;
+      height: 2.5vh;
       display: flex;
       align-items: center;
     }
@@ -1101,11 +1429,11 @@
       top: 0;
       bottom: 0;
       width: 3px;
-      border-radius: 99px;
+      border-radius: 2px;
       background: #F08A5D;
       box-shadow: 0 0 1.4vh #F08A5D;
-      left: 14%;
-      transition: left 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      left: 10%;
+      transition: left 0.45s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     /* =====================================================================
@@ -1231,14 +1559,12 @@
     @media (max-width: 820px) {
       .top-horizon { grid-template-columns: 1fr auto; }
       .horizon-compass { display: none; }
-      .spark-whisper-wrap { max-width: 92vw; }
-      .whisper-prompt { font-size: 24px; }
       .shelf-cards { flex-direction: column; align-items: stretch; }
       .stubs-row { overflow-x: auto; }
       .ticket-stub { min-width: 190px; max-width: 240px; }
       .plate-center { max-width: 90vw; }
       .plate-title { font-size: 38px; }
-      .obs-grid, .tape-center { grid-template-columns: 1fr; }
+      .obs-grid, .bench-grid, .pav-plates, .pav-ledger, .pav-others { grid-template-columns: 1fr; }
     }
   </style>
   <script src="/static/hls.light.min.js" defer></script>
@@ -1250,11 +1576,10 @@
        =================================================================== -->
   <div class="tv-instrument" id="tvInstrument">
 
-    <!-- CH 01 · LIVING WINDOW (Full-Bleed + Floating Optics + Sideways Spark) -->
+    <!-- CH 01 · LIVING WINDOW (Unobstructed Full-Bleed Stream + Tactile Shelf) -->
     <section class="tv-channel active" id="ch-window">
       <div class="win-backdrop">
         <div class="win-media" id="winMedia"></div>
-        <canvas class="win-dust" id="dustCanvas"></canvas>
         <div class="win-vignette"></div>
       </div>
 
@@ -1263,9 +1588,9 @@
           <div class="brand-lock">
             <div class="brand-row">
               <div class="brand-mark" id="tvBrand">Habernthal<span>.</span></div>
-              <div class="evening-phase" id="eveningPhase">THE UNHURRIED FIFTH</div>
+              <div class="time-band-pill" id="timeBandPill">DOSSENHEIM</div>
             </div>
-            <div class="brand-sub" id="tvDateSub">FRI 4 DEC · DOSSENHEIM</div>
+            <div class="brand-sub" id="tvDateSub">DOSSENHEIM · WOHNUNG 4</div>
             <div class="live-badge-row" onclick="cycleChannel(1)" title="Click or press Left/Right to tune">
               <span class="led-dot" id="tvLiveDot"></span>
               <span id="winSourceLabel">LIVE · CONNECTING…</span>
@@ -1275,27 +1600,16 @@
           <!-- Dynamic Wohnung 4 West-Balcony & Celestial Horizon Arc -->
           <div class="horizon-compass">
             <svg id="horizonSvg" viewBox="0 0 340 62" fill="none"></svg>
-            <div class="horizon-caption" id="horizonCaption">WOHNUNG 4 HORIZON ARC</div>
+            <div class="horizon-caption" id="horizonCaption">WOHNUNG 4 HORIZON · 49.45°N</div>
           </div>
 
           <div class="clock-corner">
             <div class="tv-clock" id="tvClock">--:--</div>
             <div class="dual-world" id="dualWorld">Dossenheim --° · Kochi --:--</div>
-            <div class="unclocked-note" id="unclockedNote">No progress required on a Friday evening.</div>
           </div>
         </header>
 
-        <!-- Floating Off-Script Spark / Conversation Starter -->
-        <div class="spark-whisper-wrap" id="whisperWrap" onclick="nextLocalWonder()">
-          <div class="whisper-kicker">
-            <span class="whisper-firefly"></span>
-            <span id="whisperKind">OFF-SCRIPT ARC</span>
-          </div>
-          <div class="whisper-prompt" id="whisperPrompt">Every hero in a book has a neat three-act character arc. What is a small, gloriously pointless detour worth taking this weekend?</div>
-          <div class="whisper-sub" id="whisperSub">No progress required on a Friday evening.</div>
-        </div>
-
-        <!-- Zero-Void Tactile Bottom Shelf -->
+        <!-- Zero-Void Tactile Bottom Shelf (Center glass completely unobstructed!) -->
         <div class="bottom-shelf">
           <div class="shelf-cards">
             <div class="stubs-row" id="stubsRow">
@@ -1314,9 +1628,9 @@
           </div>
 
           <footer class="subetha-footer">
-            <div class="subetha-line" id="subEthaFooter"><b>SUB-ETHA:</b> Friday evening protocol: abandon all progress metrics; consult your towel.</div>
+            <div class="subetha-line" id="wireFooter" onclick="nextLocalWonder(true)"><b>WIRE</b> Connecting…</div>
             <div class="spine-right">
-              <span id="tramWhisper">LINE 5 · --</span>
+              <span class="cricket-flash-chip" id="cricketFlashChip" onclick="tuneDirect('cricket')"></span>
               <span class="freq-chip" id="freqChip">CH 01 · 92.4 MHz</span>
             </div>
           </footer>
@@ -1324,7 +1638,7 @@
       </div>
     </section>
 
-    <!-- CH 02 · EXHIBITION PLATE (Museum-Grade Cinema & Horizon Gallery) -->
+    <!-- CH 02 · POSTER PLATE (Cinema & Local Horizon Gallery) -->
     <section class="tv-channel" id="ch-plate">
       <div class="plate-bg-wrap">
         <img class="plate-bg-img" id="plateImgA" alt="" />
@@ -1339,7 +1653,7 @@
         </div>
 
         <div class="plate-center" id="plateBody" onclick="advancePlate()">
-          <div class="plate-eyebrow" id="plateEyebrow">CINEMA RADAR</div>
+          <div class="plate-eyebrow" id="plateEyebrow">WATCHLIST RADAR</div>
           <div class="plate-title" id="plateTitle">Loading…</div>
           <div class="plate-blurb" id="plateBlurb"></div>
           <div class="plate-foot-meta" id="plateFootMeta"></div>
@@ -1347,19 +1661,19 @@
 
         <div class="plate-bottom">
           <div class="gallery-pips" id="galleryPips"></div>
-          <div style="font-family:var(--mono);font-size:1.28vh;color:rgba(247,241,231,0.68);">
-            HABERNTHAL CURATION · CH 02 · 97.8 MHz
+          <div style="font-family:var(--mono);font-size:1.26vh;color:rgba(247,241,231,0.68);">
+            POSTER PLATE · CH 02 · 97.8 MHz
           </div>
         </div>
       </div>
     </section>
 
-    <!-- CH 03 · WOHNUNG 4 OBSERVATORY (Live Spatial & Cosmic Blueprint) -->
+    <!-- CH 03 · WOHNUNG 4 OBSERVATORY (Spatial & Hardware Blueprint) -->
     <section class="tv-channel" id="ch-observatory">
       <div class="obs-stage">
         <div style="display:flex;justify-content:space-between;align-items:baseline;">
-          <div class="brand-mark" style="font-size:4.4vh;">Wohnung 4 <span>Observatory</span></div>
-          <div style="font-family:var(--mono);font-size:1.35vh;color:rgba(247,241,231,0.68);">
+          <div class="brand-mark" style="font-size:4.3vh;">Wohnung 4 <span>Observatory</span></div>
+          <div style="font-family:var(--mono);font-size:1.32vh;color:rgba(247,241,231,0.68);">
             49.4508° N, 8.6717° E · 94.68 m² · DOSSENHEIM · <span id="obsClock" style="color:#F0BC62;">--:--</span>
           </div>
         </div>
@@ -1438,7 +1752,7 @@
 
             <div class="obs-panel">
               <div>
-                <div class="obs-kicker">CELESTIAL &amp; ORBITAL WATCH</div>
+                <div class="obs-kicker">SKY &amp; DUAL LATITUDE</div>
                 <div class="obs-big" id="obsSkyBig" style="font-size:3.5vh;">Scanning sky…</div>
                 <div class="obs-detail" id="obsSkySub"></div>
               </div>
@@ -1447,95 +1761,203 @@
 
             <div class="obs-panel">
               <div>
-                <div class="obs-kicker">HABERNTHAL SPINE &amp; RADIO</div>
+                <div class="obs-kicker">LIVE BRAIN &amp; HARDWARE SPINE</div>
                 <div class="spine-pills" id="obsSpinePills"></div>
               </div>
-              <div class="obs-meta" id="obsSpineMeta">IchWill · habernthal.local · Local-first, zero cloud</div>
+              <div class="obs-meta" id="obsSpineMeta">habernthal.local · reading telemetry…</div>
             </div>
           </div>
         </div>
 
         <footer class="subetha-footer">
-          <div class="subetha-line" id="obsSubEtha"><b>SPATIAL PULSE:</b> Wohnung 4 · Odenwald East · Rhine Plain West.</div>
+          <div class="subetha-line" id="obsWire"><b>OBSERVATORY</b> Wohnung 4 · Odenwald East · Rhine Plain West.</div>
           <div class="spine-right"><span>ICHWILL · CH 03 · 101.2 MHz</span></div>
         </footer>
       </div>
     </section>
 
-    <!-- CH 04 · LATE-NIGHT TAPE & SUB-ETHA LOUNGE -->
-    <section class="tv-channel" id="ch-tape">
-      <div class="tape-stage">
-        <canvas class="starfield-canvas" id="starfieldCanvas"></canvas>
+    <!-- CH 04 · SIGNAL BENCH (Live Telemetry + Honest Muse M-152 RC Deck + Slapstick) -->
+    <section class="tv-channel" id="ch-workbench">
+      <div class="bench-stage">
+        <div class="bench-hud">
+          <header class="bench-header">
+            <span class="bench-tag">HABERNTHAL · SIGNAL BENCH &amp; RADIO DECK</span>
+            <span style="font-family:var(--mono);font-size:1.3vh;color:rgba(247,241,231,0.62);">SHOW THE SEAMS · CH 04 · 106.4 MHz</span>
+          </header>
 
-        <div class="tape-hud">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span class="guide-42">DON'T PANIC · HABERNTHAL NIGHT FREQUENCY</span>
-            <span style="font-family:var(--mono);font-size:1.3vh;color:rgba(247,241,231,0.58);">42 · CH 04 · 106.4 MHz</span>
-          </div>
-
-          <div class="tape-center">
-            <div class="cassette-deck">
-              <div class="cassette-sticker">
-                <div>
-                  <div class="sticker-title">Akashvani Kochi · FM</div>
-                  <div class="sticker-sub">MUSE M-152 RC · ESP32-S3 AUX · 48 KERALA &amp; GLOBAL STREAMS</div>
-                </div>
-                <div class="sticker-badge">SIDE A</div>
-              </div>
-
-              <div class="cassette-window">
-                <svg class="tape-reel" viewBox="0 0 64 64" fill="none">
-                  <circle cx="32" cy="32" r="28" stroke="rgba(240,188,98,0.48)" stroke-width="2"/>
-                  <circle cx="32" cy="32" r="15" stroke="#F7F1E7" stroke-width="2"/>
-                  <circle cx="32" cy="32" r="5" fill="#F0BC62"/>
-                  <line x1="32" y1="17" x2="32" y2="7" stroke="#F7F1E7" stroke-width="2.2"/>
-                  <line x1="45" y1="39.5" x2="54" y2="44.5" stroke="#F7F1E7" stroke-width="2.2"/>
-                  <line x1="19" y1="39.5" x2="10" y2="44.5" stroke="#F7F1E7" stroke-width="2.2"/>
-                </svg>
-
-                <div class="tape-center-info">
-                  <div class="ml-glyph" id="tapeMlGlyph" style="font-size:4.4vh;">കാറ്റ്</div>
-                  <div style="font-family:var(--mono);font-size:1.3vh;color:rgba(247,241,231,0.72);" id="tapeKochiClock">KOCHI · --:--</div>
-                  <div style="font-family:var(--mono);font-size:1.12vh;color:#F0BC62;" id="tapeKochiVibe">Warm Kerala night</div>
+          <div class="bench-grid">
+            <!-- Left Column: Honest Cassette Deck + Slapstick -->
+            <div class="bench-col">
+              <div class="cassette-deck" id="cassetteDeck">
+                <div class="cassette-sticker">
+                  <div>
+                    <div class="sticker-title" id="radioStationTitle">MUSE M-152 RC · STANDBY</div>
+                    <div class="sticker-sub" id="radioStationSub">ESP32-S3 + PCM5102A I2S · AWAITING HARDWARE LINK</div>
+                  </div>
+                  <div class="sticker-badge" id="radioBadge">OFFLINE</div>
                 </div>
 
-                <svg class="tape-reel right" viewBox="0 0 64 64" fill="none">
-                  <circle cx="32" cy="32" r="28" stroke="rgba(240,188,98,0.48)" stroke-width="2"/>
-                  <circle cx="32" cy="32" r="15" stroke="#F7F1E7" stroke-width="2"/>
-                  <circle cx="32" cy="32" r="5" fill="#F0BC62"/>
-                  <line x1="32" y1="17" x2="32" y2="7" stroke="#F7F1E7" stroke-width="2.2"/>
-                  <line x1="45" y1="39.5" x2="54" y2="44.5" stroke="#F7F1E7" stroke-width="2.2"/>
-                  <line x1="19" y1="39.5" x2="10" y2="44.5" stroke="#F7F1E7" stroke-width="2.2"/>
-                </svg>
+                <div class="cassette-window">
+                  <svg class="tape-reel" viewBox="0 0 64 64" fill="none">
+                    <circle cx="32" cy="32" r="28" stroke="rgba(240,188,98,0.48)" stroke-width="2"/>
+                    <circle cx="32" cy="32" r="15" stroke="#F7F1E7" stroke-width="2"/>
+                    <circle cx="32" cy="32" r="5" fill="#F0BC62"/>
+                    <line x1="32" y1="17" x2="32" y2="7" stroke="#F7F1E7" stroke-width="2.2"/>
+                    <line x1="45" y1="39.5" x2="54" y2="44.5" stroke="#F7F1E7" stroke-width="2.2"/>
+                    <line x1="19" y1="39.5" x2="10" y2="44.5" stroke="#F7F1E7" stroke-width="2.2"/>
+                  </svg>
+
+                  <div class="tape-center-info">
+                    <div class="ml-glyph" id="benchMlGlyph" style="font-size:3.8vh;">കാറ്റ്</div>
+                    <div style="font-family:var(--mono);font-size:1.2vh;color:rgba(247,241,231,0.72);" id="radioWindowStatus">REELS PARKED · NO CARRIER</div>
+                    <div style="font-family:var(--mono);font-size:1.08vh;color:rgba(240,188,98,0.75);">POST /api/radio/status</div>
+                  </div>
+
+                  <svg class="tape-reel right" viewBox="0 0 64 64" fill="none">
+                    <circle cx="32" cy="32" r="28" stroke="rgba(240,188,98,0.48)" stroke-width="2"/>
+                    <circle cx="32" cy="32" r="15" stroke="#F7F1E7" stroke-width="2"/>
+                    <circle cx="32" cy="32" r="5" fill="#F0BC62"/>
+                    <line x1="32" y1="17" x2="32" y2="7" stroke="#F7F1E7" stroke-width="2.2"/>
+                    <line x1="45" y1="39.5" x2="54" y2="44.5" stroke="#F7F1E7" stroke-width="2.2"/>
+                    <line x1="19" y1="39.5" x2="10" y2="44.5" stroke="#F7F1E7" stroke-width="2.2"/>
+                  </svg>
+                </div>
+
+                <div class="vu-bars" aria-hidden="true">
+                  <div class="vu-bar" style="animation-delay:0.0s;"></div>
+                  <div class="vu-bar" style="animation-delay:0.3s;"></div>
+                  <div class="vu-bar" style="animation-delay:0.6s;"></div>
+                  <div class="vu-bar" style="animation-delay:0.2s;"></div>
+                  <div class="vu-bar" style="animation-delay:0.9s;"></div>
+                  <div class="vu-bar" style="animation-delay:0.4s;"></div>
+                  <div class="vu-bar" style="animation-delay:0.7s;"></div>
+                  <div class="vu-bar" style="animation-delay:0.1s;"></div>
+                  <div class="vu-bar" style="animation-delay:0.5s;"></div>
+                  <div class="vu-bar" style="animation-delay:0.8s;"></div>
+                  <div class="vu-bar" style="animation-delay:0.25s;"></div>
+                  <div class="vu-bar" style="animation-delay:0.65s;"></div>
+                </div>
               </div>
 
-              <div class="vu-bars" aria-hidden="true">
-                <div class="vu-bar" style="animation-delay:0.0s;"></div>
-                <div class="vu-bar" style="animation-delay:0.3s;"></div>
-                <div class="vu-bar" style="animation-delay:0.6s;"></div>
-                <div class="vu-bar" style="animation-delay:0.2s;"></div>
-                <div class="vu-bar" style="animation-delay:0.9s;"></div>
-                <div class="vu-bar" style="animation-delay:0.4s;"></div>
-                <div class="vu-bar" style="animation-delay:0.7s;"></div>
-                <div class="vu-bar" style="animation-delay:0.1s;"></div>
-                <div class="vu-bar" style="animation-delay:0.5s;"></div>
-                <div class="vu-bar" style="animation-delay:0.8s;"></div>
-                <div class="vu-bar" style="animation-delay:0.25s;"></div>
-                <div class="vu-bar" style="animation-delay:0.65s;"></div>
+              <!-- Slapstick / Zero-Moral 6yo+Dad Card -->
+              <div class="slapstick-box" id="slapstickBox" onclick="nextLocalWonder(true)">
+                <div class="slapstick-kicker">
+                  <span id="slapstickKind">VERSUS</span>
+                  <span style="color:rgba(247,241,231,0.45);">PRESS ↑ TO DEAL</span>
+                </div>
+                <div class="slapstick-q" id="slapstickQ">Race to Bismarckplatz: RNV Line 5 or one very angry Trivandrum autorickshaw?</div>
+                <div class="slapstick-a" id="slapstickA">The auto takes the footpath at Handschuhsheim.</div>
               </div>
             </div>
 
-            <div class="night-col">
-              <div class="night-big-clock" id="tapeClock">--:--</div>
-              <div style="font-family:var(--mono);font-size:1.35vh;letter-spacing:0.14em;color:#F0BC62;text-transform:uppercase;" id="tapeTimeFrame">THE UNHURRIED FIFTH</div>
-              <div class="night-spark-quote" id="tapeSparkQuote"></div>
-              <div class="night-meta-pill" id="tapeWatchPill">♥ WATCH BLE SYNCED · RAISE-TO-WAKE SHIELD 22:30</div>
+            <!-- Right Column: Live Dual-Latitude Climate + Real Brain Meters -->
+            <div class="bench-col">
+              <div class="bench-clock-row">
+                <div class="bench-big-clock" id="benchClock">--:--</div>
+                <div style="text-align:right;font-family:var(--mono);">
+                  <div style="font-size:1.35vh;color:#F0BC62;letter-spacing:0.12em;" id="benchTimeBand">DOSSENHEIM</div>
+                  <div style="font-size:1.25vh;color:rgba(247,241,231,0.65);margin-top:0.4vh;" id="benchDateLine">--</div>
+                </div>
+              </div>
+
+              <div class="dual-lat-grid">
+                <div class="lat-card">
+                  <div class="lat-city">DOSSENHEIM · 49.45°N</div>
+                  <div class="lat-temp" id="latDossTemp">--°</div>
+                  <div class="lat-sub" id="latDossSub">Checking weather…</div>
+                </div>
+                <div class="lat-card">
+                  <div class="lat-city">KOCHI · 9.93°N · <span id="latKochiTime">--:--</span></div>
+                  <div class="lat-temp" id="latKochiTemp">--°</div>
+                  <div class="lat-sub" id="latKochiSub">IST +4:30</div>
+                </div>
+              </div>
+
+              <div class="lat-verdict" id="latVerdict">Comparing Dossenheim and Kochi…</div>
+
+              <div class="meter-rack">
+                <div class="meter-row">
+                  <div class="meter-head"><span>BRAIN RAM</span><span id="mRamVal">-- / -- MiB</span></div>
+                  <div class="meter-bar"><div class="meter-fill" id="mRamBar" style="width:18%;"></div></div>
+                </div>
+                <div class="meter-row">
+                  <div class="meter-head"><span>GTX 1650 VRAM / TEMP</span><span id="mGpuVal">--°C · -- / 4096 MiB</span></div>
+                  <div class="meter-bar"><div class="meter-fill amber" id="mGpuBar" style="width:5%;"></div></div>
+                </div>
+                <div class="meter-row">
+                  <div class="meter-head"><span>LOAD / UPTIME</span><span id="mLoadVal">--</span></div>
+                </div>
+                <div class="meter-row">
+                  <div class="meter-head"><span>WRIST-HUB &amp; BUS</span><span id="mBusVal" style="color:#6FC49D;">--</span></div>
+                </div>
+              </div>
             </div>
           </div>
 
           <footer class="subetha-footer">
-            <div class="subetha-line" id="tapeSubEtha"><b>GUIDE ENTRY #42:</b> "Yes, I can hear you, Clem Fandango."</div>
-            <div style="color:rgba(247,241,231,0.58);">BRING YOUR TOWEL</div>
+            <div class="subetha-line" id="benchWire"><b>TELEMETRY</b> Local hardware spine · zero cloud.</div>
+            <div class="spine-right"><span id="benchHost">habernthal.local</span></div>
+          </footer>
+        </div>
+      </div>
+    </section>
+
+    <!-- CH 05 · PAVANAI MANUAL CRICKET SCOREBOARD -->
+    <section class="tv-channel" id="ch-cricket">
+      <div class="pavanai-stage">
+        <header class="pav-header">
+          <div class="pav-brand">
+            <span class="pav-title">PAVANAI SCOREBOARD</span>
+            <span class="pav-league" id="pavLeague">TEST &amp; FIRST-CLASS WIRE</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:1.2vw;">
+            <span class="pav-session-pill" id="pavSession">CHECKING</span>
+            <span class="tv-clock" id="pavClock" style="font-size:4.2vh;">--:--</span>
+          </div>
+        </header>
+
+        <main class="pav-board">
+          <div id="pavLiveView" style="display:flex;flex-direction:column;justify-content:space-between;height:100%;">
+            <div class="pav-match-top">
+              <div class="pav-batting-name" id="pavBattingName">Loading Match…</div>
+              <div class="pav-venue" id="pavVenue"></div>
+            </div>
+
+            <div class="pav-plates">
+              <div class="flip-plate">
+                <div class="plate-lbl">TOTAL</div>
+                <div class="plate-val" id="pavTotal">---</div>
+              </div>
+              <div class="flip-plate">
+                <div class="plate-lbl">OVERS</div>
+                <div class="plate-val" id="pavOvers">--.-</div>
+              </div>
+              <div class="flip-plate">
+                <div class="plate-lbl">RUN RATE</div>
+                <div class="plate-val" id="pavRate">-.--</div>
+              </div>
+            </div>
+
+            <div>
+              <div class="pav-ledger">
+                <div class="pav-team-line" id="pavTeamA"><span>—</span><strong>—</strong></div>
+                <div class="pav-team-line" id="pavTeamB"><span>—</span><strong>—</strong></div>
+              </div>
+              <div class="pav-summary-bar" id="pavSummary">Waiting for scoreboard update…</div>
+            </div>
+          </div>
+
+          <div class="pav-idle" id="pavIdleView">
+            <div class="pav-idle-title">STUMPS · NO LIVE PLAY</div>
+            <div class="pav-idle-sub" id="pavIdleSub">That's it for today. Don't feel like spending more words on it.</div>
+          </div>
+        </main>
+
+        <div>
+          <div class="pav-others" id="pavOthers"></div>
+          <footer class="subetha-footer" style="margin-top:1.4vh;">
+            <div class="subetha-line" id="pavFooterNote"><b>PAVANAI WIRE</b> Live feed · zero ESPN clutter.</div>
+            <div class="spine-right"><span style="color:#D8B56C;">CH 05 · 108.0 MHz</span></div>
           </footer>
         </div>
       </div>
@@ -1543,7 +1965,7 @@
 
     <!-- Braun Analog Tuner Overlay (appears briefly on channel change) -->
     <div class="tuner-overlay" id="tunerOverlay">
-      <div class="tuner-label" id="tunerTitle">CH 01 · LIVING WINDOW</div>
+      <div class="tuner-label" id="tunerTitle">CH 01 · WINDOW</div>
       <div class="tuner-scale">
         <div class="tuner-ticks"></div>
         <div class="tuner-needle" id="tunerNeedle"></div>
@@ -1677,10 +2099,11 @@
     }
 
     const CHANNELS = [
-      { id: "window", num: "CH 01", name: "LIVING WINDOW", mhz: "92.4 MHz", needle: "14%" },
-      { id: "plate", num: "CH 02", name: "EXHIBITION PLATE", mhz: "97.8 MHz", needle: "38%" },
-      { id: "observatory", num: "CH 03", name: "WOHNUNG 4 OBSERVATORY", mhz: "101.2 MHz", needle: "64%" },
-      { id: "tape", num: "CH 04", name: "NIGHT TAPE & GUIDE", mhz: "106.4 MHz", needle: "88%" },
+      { id: "window", num: "CH 01", name: "WINDOW", mhz: "92.4 MHz", needle: "10%" },
+      { id: "plate", num: "CH 02", name: "POSTER PLATE", mhz: "97.8 MHz", needle: "30%" },
+      { id: "observatory", num: "CH 03", name: "OBSERVATORY", mhz: "101.2 MHz", needle: "50%" },
+      { id: "workbench", num: "CH 04", name: "SIGNAL BENCH", mhz: "106.4 MHz", needle: "70%" },
+      { id: "cricket", num: "CH 05", name: "PAVANAI SCOREBOARD", mhz: "108.0 MHz", needle: "90%" },
     ];
 
     let activeChannelId = "window";
@@ -1720,7 +2143,7 @@
       return `<svg viewBox="0 0 64 64" fill="none"><path d="M18 44h28a10 10 0 0 0 1-20 13 13 0 0 0-25-2 9 9 0 0 0-4 22Z" fill="var(--muted)" opacity="0.45"/></svg>`;
     }
 
-    // Charming hand-drawn-style SVG stamps for active family ticket stubs
+    // Hand-drawn-style SVG stamps for active family ticket stubs
     function kidStampSvg(title, category) {
       const t = (title || "").toLowerCase();
       if (t.includes("bday") || t.includes("birthday") || t.includes("geburtstag")) {
@@ -1754,12 +2177,9 @@
 
       svg.innerHTML = `
         <path d="M 18 46 Q 170 4 322 46" stroke="rgba(247,241,231,0.22)" stroke-width="1.5" stroke-dasharray="3 5"/>
-        <!-- West Glass Balcony bracket (200°–340°) -->
         <path d="M 52 36 Q 116 17 178 21" stroke="#F0BC62" stroke-width="2.8" stroke-linecap="round"/>
-        <!-- Waning/Waxing Moon pin -->
         <circle cx="102" cy="24" r="5.5" fill="#F7F1E7" opacity="0.9"/>
         <circle cx="104.5" cy="23" r="4.8" fill="#101319"/>
-        <!-- Top Visible Planet -->
         ${topPlanet ? `
           <circle cx="${pX}" cy="${pY}" r="5" fill="#F0BC62"/>
           ${isSaturn ? `<ellipse cx="${pX}" cy="${pY}" rx="12" ry="3.4" stroke="#F0BC62" stroke-width="1.3" transform="rotate(-14 ${pX} ${pY})"/>` : ""}
@@ -1785,7 +2205,8 @@
     }
 
     function applyChannel(chId, announce = false) {
-      const target = CHANNELS.find(c => c.id === chId) || CHANNELS[0];
+      const norm = chId === "tape" ? "workbench" : chId;
+      const target = CHANNELS.find(c => c.id === norm) || CHANNELS[0];
       const changed = target.id !== activeChannelId;
       activeChannelId = target.id;
       CHANNELS.forEach(c => {
@@ -1802,11 +2223,24 @@
       driftTimer = null;
       if (isDriftMode && !isDoorSurface) {
         driftTimer = setInterval(() => {
-          const idx = CHANNELS.findIndex(c => c.id === activeChannelId);
-          const next = CHANNELS[(idx + 1) % CHANNELS.length];
+          const hasLiveCricket = !!lastState?.cricket?.has_live;
+          const pool = hasLiveCricket ? CHANNELS : CHANNELS.filter(c => c.id !== "cricket");
+          const idx = pool.findIndex(c => c.id === activeChannelId);
+          const next = pool[(idx + 1) % pool.length] || CHANNELS[0];
           applyChannel(next.id, true);
         }, 75000);
       }
+    }
+
+    function tuneDirect(chId) {
+      isDriftMode = false;
+      syncDriftTimer();
+      applyChannel(chId, true);
+      fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ frame_mode: chId }),
+      }).catch(() => {});
     }
 
     function cycleChannel(delta) {
@@ -1822,7 +2256,7 @@
       }).catch(() => {});
     }
 
-    // TV Remote D-Pad Controls (Left/Right tune channel, Up sparks a new thought, Down toggles Slow Drift)
+    // TV Remote D-Pad Controls (Left/Right tune channel, Up deals next slapstick card, Down toggles Slow Drift)
     if (!isDoorSurface) {
       window.addEventListener("keydown", (e) => {
         if (e.key === "ArrowRight") { e.preventDefault(); cycleChannel(1); }
@@ -1834,7 +2268,7 @@
           syncDriftTimer();
           const cur = CHANNELS.find(c => c.id === activeChannelId) || CHANNELS[0];
           showTunerHud(cur);
-          showToast(isDriftMode ? "🌊 Slow Drift enabled" : "📌 Channel locked");
+          showToast(isDriftMode ? "Slow Drift on" : "Channel locked");
           fetch("/api/settings", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -1919,7 +2353,7 @@
     }
 
     // =====================================================================
-    // SIDEWAYS EVENING SPARK CYCLER (NO PROGRESS BARS!)
+    // SLAPSTICK DECK CYCLER (CH 04 · ZERO-MORAL 6YO + DAD)
     // =====================================================================
     let wonderDeck = [];
     let wonderIdx = 0;
@@ -1928,20 +2362,21 @@
     function renderWonderSpark(animate = true) {
       if (!wonderDeck.length) return;
       const item = wonderDeck[wonderIdx % wonderDeck.length];
-      const wrap = document.getElementById("whisperWrap");
+      const box = document.getElementById("slapstickBox");
       const apply = () => {
-        document.getElementById("whisperKind").textContent = item.kind || "EVENING SPARK";
-        document.getElementById("whisperPrompt").textContent = item.prompt || "";
-        document.getElementById("whisperSub").textContent = item.whisper || "";
-        const tq = document.getElementById("tapeSparkQuote");
-        if (tq) tq.textContent = `“${item.prompt || ""}”`;
+        const k = document.getElementById("slapstickKind");
+        const q = document.getElementById("slapstickQ");
+        const a = document.getElementById("slapstickA");
+        if (k) k.textContent = item.kind || "SLAPSTICK";
+        if (q) q.textContent = item.prompt || "";
+        if (a) a.textContent = item.whisper || "";
       };
-      if (animate && wrap) {
-        wrap.classList.add("fading");
+      if (animate && box) {
+        box.style.opacity = "0.25";
         setTimeout(() => {
           apply();
-          wrap.classList.remove("fading");
-        }, 420);
+          box.style.opacity = "1";
+        }, 220);
       } else {
         apply();
       }
@@ -1958,11 +2393,11 @@
 
     function ensureWonderTimer() {
       if (wonderTimer || isDoorSurface) return;
-      wonderTimer = setInterval(() => nextLocalWonder(false), 55000);
+      wonderTimer = setInterval(() => nextLocalWonder(false), 60000);
     }
 
     // =====================================================================
-    // EXHIBITION PLATE GALLERY (CH 02 — FULL BLEED, ZERO PROGRESS BAR)
+    // POSTER PLATE GALLERY (CH 02 — FULL BLEED, ZERO PROGRESS BAR)
     // =====================================================================
     let plateDeck = [];
     let plateIdx = 0;
@@ -2021,94 +2456,14 @@
     }
 
     // =====================================================================
-    // AMBIENT PHOSPHOR DUST (CH 01) & ORBITAL STARFIELD (CH 04)
-    // =====================================================================
-    if (!isDoorSurface) {
-      const dustCanvas = document.getElementById("dustCanvas");
-      const dCtx = dustCanvas.getContext("2d");
-      const starCanvas = document.getElementById("starfieldCanvas");
-      const sCtx = starCanvas.getContext("2d");
-
-      const motes = Array.from({ length: 34 }, (_, i) => ({
-        x: (i * 0.291) % 1,
-        y: (i * 0.617) % 1,
-        r: 0.9 + (i % 4) * 0.55,
-        sp: 0.000018 + (i % 5) * 0.000008,
-        ph: i * 1.3,
-        warm: i % 3 === 0,
-      }));
-
-      const stars = Array.from({ length: 95 }, (_, i) => ({
-        x: ((i * 73.13) % 100) / 100,
-        y: ((i * 39.71) % 100) / 100,
-        r: 0.6 + (i % 3) * 0.55,
-        ph: i * 0.9,
-      }));
-
-      function fitCanvases() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        [dustCanvas, starCanvas].forEach(c => {
-          if (!c) return;
-          c.width = Math.max(1, Math.floor(window.innerWidth * dpr));
-          c.height = Math.max(1, Math.floor(window.innerHeight * dpr));
-        });
-      }
-      fitCanvases();
-      window.addEventListener("resize", fitCanvases);
-
-      function animLoop(t) {
-        if (activeChannelId === "window" && dustCanvas) {
-          const w = dustCanvas.width, h = dustCanvas.height;
-          dCtx.clearRect(0, 0, w, h);
-          for (const m of motes) {
-            const x = ((m.x + t * m.sp) % 1) * w;
-            const y = ((m.y + Math.sin(t * 0.0004 + m.ph) * 0.03 + 1) % 1) * h;
-            const a = 0.22 + 0.22 * Math.sin(t * 0.0014 + m.ph);
-            dCtx.fillStyle = m.warm ? `rgba(240, 188, 98, ${a})` : `rgba(180, 224, 255, ${a})`;
-            dCtx.beginPath();
-            dCtx.arc(x, y, m.r, 0, Math.PI * 2);
-            dCtx.fill();
-          }
-        }
-        if (activeChannelId === "tape" && starCanvas) {
-          const w = starCanvas.width, h = starCanvas.height;
-          sCtx.clearRect(0, 0, w, h);
-          for (const s of stars) {
-            const a = 0.25 + 0.5 * Math.abs(Math.sin(t * 0.0007 + s.ph));
-            sCtx.fillStyle = `rgba(247, 241, 231, ${a})`;
-            sCtx.beginPath();
-            sCtx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
-            sCtx.fill();
-          }
-          // Signature HHGG watchface orbital ellipse drifting softly behind the night lounge
-          sCtx.save();
-          sCtx.translate(w * 0.52, h * 0.50);
-          sCtx.rotate(-0.22);
-          sCtx.strokeStyle = "rgba(91, 196, 232, 0.16)";
-          sCtx.lineWidth = 1.4;
-          sCtx.beginPath();
-          sCtx.ellipse(0, 0, w * 0.42, h * 0.22, 0, 0, Math.PI * 2);
-          sCtx.stroke();
-          const ang = t * 0.00018;
-          sCtx.fillStyle = "#5BC4E8";
-          sCtx.beginPath();
-          sCtx.arc(Math.cos(ang) * w * 0.42, Math.sin(ang) * h * 0.22, 3.8, 0, Math.PI * 2);
-          sCtx.fill();
-          sCtx.restore();
-        }
-        requestAnimationFrame(animLoop);
-      }
-      requestAnimationFrame(animLoop);
-    }
-
-    // =====================================================================
     // CLOCK TICKER
     // =====================================================================
+    const CLOCK_IDS = ["tvClock", "plateClock", "obsClock", "benchClock", "pavClock", "doorClock"];
     function tickClocks() {
       try {
         const now = new Date();
         const berlin = now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
-        ["tvClock", "plateClock", "obsClock", "tapeClock", "doorClock"].forEach(id => {
+        CLOCK_IDS.forEach(id => {
           const el = document.getElementById(id);
           if (el) el.textContent = berlin;
         });
@@ -2116,6 +2471,75 @@
     }
     setInterval(tickClocks, 10000);
     tickClocks();
+
+    // =====================================================================
+    // PAVANAI MANUAL CRICKET SCOREBOARD RENDERER (CH 05)
+    // =====================================================================
+    function renderPavanai(cricket) {
+      const liveView = document.getElementById("pavLiveView");
+      const idleView = document.getElementById("pavIdleView");
+      const leagueEl = document.getElementById("pavLeague");
+      const sessEl = document.getElementById("pavSession");
+      const othersEl = document.getElementById("pavOthers");
+      const footEl = document.getElementById("pavFooterNote");
+
+      const feat = cricket?.featured;
+      if (!feat) {
+        if (liveView) liveView.style.display = "none";
+        if (idleView) idleView.style.display = "flex";
+        if (leagueEl) leagueEl.textContent = "TEST & FIRST-CLASS WIRE";
+        if (sessEl) sessEl.textContent = "STUMPS";
+        if (othersEl) othersEl.innerHTML = "";
+        if (footEl) footEl.innerHTML = `<b>PAVANAI WIRE</b> ${cricket?.ok === false ? "Feed offline" : "No active fixtures"} · updated ${esc(cricket?.updated_at || "--:--")}.`;
+        return;
+      }
+
+      if (liveView) liveView.style.display = "flex";
+      if (idleView) idleView.style.display = "none";
+
+      const lg = [feat.league, feat.match_desc].filter(Boolean).join(" · ");
+      if (leagueEl) leagueEl.textContent = lg || "LIVE CRICKET";
+
+      const badgeTxt = feat.is_live
+        ? (feat.session ? `● LIVE · ${feat.session.toUpperCase()}` : `● LIVE · ${(feat.status_desc || "PLAY").toUpperCase()}`)
+        : (feat.status_desc || "RESULT").toUpperCase();
+      if (sessEl) sessEl.textContent = badgeTxt;
+
+      document.getElementById("pavBattingName").textContent = feat.batting_team || "—";
+      document.getElementById("pavVenue").textContent = feat.venue || feat.format_class || "";
+      document.getElementById("pavTotal").textContent = feat.batting_score || "—";
+      document.getElementById("pavOvers").textContent = feat.overs || "—";
+      document.getElementById("pavRate").textContent = feat.run_rate || "—";
+
+      const tA = feat.team_a || {};
+      const tB = feat.team_b || {};
+      const elA = document.getElementById("pavTeamA");
+      const elB = document.getElementById("pavTeamB");
+      if (elA) {
+        elA.classList.toggle("batting", !!tA.is_batting);
+        elA.innerHTML = `<span>${tA.is_batting ? "▸ " : ""}${esc(tA.name || "—")}</span><strong>${esc(tA.score || "—")}</strong>`;
+      }
+      if (elB) {
+        elB.classList.toggle("batting", !!tB.is_batting);
+        elB.innerHTML = `<span>${tB.is_batting ? "▸ " : ""}${esc(tB.name || "—")}</span><strong>${esc(tB.score || "—")}</strong>`;
+      }
+
+      document.getElementById("pavSummary").textContent = feat.summary || feat.status_desc || "Play in progress";
+
+      const others = (cricket.others || []).slice(0, 3);
+      if (othersEl) {
+        othersEl.innerHTML = others.map(m => `
+          <div class="pav-other-card">
+            <div class="pav-other-lg">${m.is_live ? "● " : ""}${esc(m.league || m.format_class || "MATCH")}</div>
+            <div class="pav-other-score">${esc(m.short_line || m.summary || "")}</div>
+          </div>
+        `).join("");
+      }
+
+      if (footEl) {
+        footEl.innerHTML = `<b>PAVANAI WIRE</b> ${esc((cricket.source || "espn").toUpperCase())} · synced ${esc(cricket.updated_at || "--:--")} · zero broadcast clutter.`;
+      }
+    }
 
     // =====================================================================
     // MASTER STATE RENDERER
@@ -2128,7 +2552,7 @@
       document.body.classList.toggle("theme-day", state.resolved_theme !== "twilight");
 
       if (state.now?.time) {
-        ["tvClock", "plateClock", "obsClock", "tapeClock", "doorClock"].forEach(id => {
+        CLOCK_IDS.forEach(id => {
           const el = document.getElementById(id);
           if (el) el.textContent = state.now.time;
         });
@@ -2141,6 +2565,9 @@
       const wonder = state.wonder || {};
       const trams = state.trams || {};
       const bus = state.bus || {};
+      const tel = state.telemetry || {};
+      const radio = state.radio || {};
+      const cricket = state.cricket || {};
 
       if (isDoorSurface) {
         renderDoorSurface(state, w, sky, sp, trams);
@@ -2163,27 +2590,25 @@
         applyChannel(fm, true);
       }
 
-      // 1. Living Window Hero Stream (single edge-to-edge stream!)
+      // 1. Living Window Hero Stream (CH 01 — completely unobstructed center)
       const heroStream = state.live_windows?.hero || (state.live_windows?.active || [])[0];
       if (heroStream) mountFullBleedWindow(heroStream);
 
-      // 2. Top Horizon & Dual-World Tether
+      // 2. Top Horizon & Honest Dual-Latitude Tether
       const tf = wonder.time_frame || {};
-      document.getElementById("eveningPhase").textContent = tf.title || "THE UNHURRIED FIFTH";
-      document.getElementById("tapeTimeFrame").textContent = tf.title || "THE UNHURRIED FIFTH";
-      document.getElementById("unclockedNote").textContent = tf.note || "No progress required on a Friday evening.";
+      const bandTitle = tf.title || "DOSSENHEIM";
+      const bandEl = document.getElementById("timeBandPill");
+      if (bandEl) bandEl.textContent = bandTitle;
       const tempPart = (w.ok && w.temp_int !== undefined) ? ` · ${w.temp_int}° ${w.label}` : "";
       document.getElementById("tvDateSub").textContent = `${state.now.weekday}, ${state.now.date_label} · Dossenheim${tempPart}`;
 
       const kochi = wonder.kochi || {};
       document.getElementById("dualWorld").innerHTML =
-        `HD <strong>${w.temp_int ?? "--"}°</strong> · ${esc(kochi.city || "Kochi")} <strong>${esc(kochi.time || "--:--")}</strong> (${esc(kochi.temp_hint || "27°")})`;
-      document.getElementById("tapeKochiClock").textContent = `KOCHI · ${kochi.time || "--:--"}`;
-      document.getElementById("tapeKochiVibe").textContent = kochi.vibe || "Warm Kerala night";
+        `Dossenheim <strong>${w.temp_int ?? "--"}°</strong> · ${esc(kochi.city || "Kochi")} <strong>${esc(kochi.time || "--:--")}</strong> (${esc(kochi.temp_hint || "—")})`;
 
       renderHorizonArc(sky, sp.moon);
 
-      // 3. Wonder Sparks (Sideways Questions & Off-Script Character Arcs)
+      // 3. Slapstick Deck (CH 04 only — zero text in middle of CH 01)
       const incomingSparks = Array.isArray(wonder.sparks) && wonder.sparks.length ? wonder.sparks : [];
       if (incomingSparks.length) {
         const firstChanged = !wonderDeck.length || wonderDeck[0].id !== incomingSparks[0].id;
@@ -2195,7 +2620,7 @@
         ensureWonderTimer();
       }
 
-      // 4. Zero-Void Tactile Bottom Shelf (Sleeps Bead Abacus + Active Stamped Stubs)
+      // 4. Tactile Bottom Shelf (Sleeps Bead Abacus + Active Stamped Stubs)
       const sleeps = Number(cd.sleeps || 0);
       const beadCount = Math.min(sleeps, 10);
       const beadsHtml = Array.from({ length: beadCount }, () => `<span class="brass-bead"></span>`).join("");
@@ -2205,7 +2630,7 @@
             <span>HOW MANY SLEEPS</span>
             <span>${esc(cd.target_date ? cd.target_date.slice(5) : "")}</span>
           </div>
-          <div class="stub-title">${esc(cd.title || "Next Adventure")}</div>
+          <div class="stub-title">${esc(cd.title || "Next Event")}</div>
           <div class="stub-sub">${esc(cd.subtitle || "")}</div>
           <div class="bead-abacus">
             <div class="bead-wire">${beadsHtml}</div>
@@ -2220,7 +2645,7 @@
         const dueParts = (n.due_label || "").split("·").map(s => s.trim()).filter(Boolean);
         const kicker = dueParts[0] || (n.category || "NOTE").toUpperCase();
         const restDue = dueParts.slice(1).join(" · ");
-        const sub = restDue || n.body || n.due_label || "Pinned from phone";
+        const sub = restDue || n.body || n.due_label || "Pinned";
         return `
           <div class="ticket-stub ${fresh}">
             <div class="stub-kicker">
@@ -2234,27 +2659,38 @@
       }).join("");
       document.getElementById("stubsRow").innerHTML = stubsHtml;
 
-      // 5. Real Malayalam Script + Moon
+      // 5. Malayalam Script + Moon
       const mlScript = sp.ml_script || sp.malayalam || "കാറ്റ്";
       document.getElementById("tvMlScript").textContent = mlScript;
       document.getElementById("tvMlWord").textContent = sp.malayalam || "";
       document.getElementById("tvMlMeaning").textContent = `${sp.german || ""} · ${sp.english || ""}`;
       document.getElementById("tvMoonOrb").innerHTML = moonSvg(sp.moon?.illumination);
-      document.getElementById("tapeMlGlyph").textContent = mlScript;
+      const benchMl = document.getElementById("benchMlGlyph");
+      if (benchMl) benchMl.textContent = mlScript;
 
-      // 6. Sub-Etha Footnote & Line 5 Whisper
-      const subLine = wonder.sub_etha || "Friday evening protocol: abandon all progress metrics; consult your towel.";
-      document.getElementById("subEthaFooter").innerHTML = `<b>SUB-ETHA:</b> ${esc(subLine)}`;
-      document.getElementById("obsSubEtha").innerHTML = `<b>SPATIAL PULSE:</b> ${esc(subLine)}`;
-      document.getElementById("tapeSubEtha").innerHTML = `<b>GUIDE ENTRY #42:</b> ${esc(subLine)}`;
+      // 6. Factual Bottom Wire + Live Cricket Flash Chip (no tram urgency on CH 01)
+      const wire = wonder.wire || { tag: "HABERNTHAL", text: wonder.sub_etha || "Local-first · zero cloud." };
+      const wireHtml = `<b>${esc(wire.tag || "WIRE")}</b> ${esc(wire.text || "")}`;
+      const wf = document.getElementById("wireFooter");
+      const ow = document.getElementById("obsWire");
+      const bw = document.getElementById("benchWire");
+      if (wf) wf.innerHTML = wireHtml;
+      if (ow) ow.innerHTML = wireHtml;
+      if (bw) bw.innerHTML = wireHtml;
 
-      const south = trams.southbound || [];
-      const north = trams.northbound || [];
-      document.getElementById("tramWhisper").textContent = south.length
-        ? `LINE 5 → HD ${south[0].minutes === 0 ? "NOW" : south[0].minutes + "m"}`
-        : "LINE 5 · STANDBY";
+      const flashChip = document.getElementById("cricketFlashChip");
+      if (flashChip) {
+        const feat = cricket.featured;
+        if (cricket.has_live && feat) {
+          const ov = feat.overs && feat.overs !== "—" ? ` (${feat.overs})` : "";
+          flashChip.textContent = `🏏 ${feat.batting_abbr} ${feat.batting_score}${ov} v ${feat.bowling_abbr}`;
+          flashChip.classList.add("show");
+        } else {
+          flashChip.classList.remove("show");
+        }
+      }
 
-      // 7. Exhibition Plate Gallery (CH 02)
+      // 7. Poster Plate Gallery (CH 02)
       const deck = (Array.isArray(state.editorial?.deck) && state.editorial.deck.length) ? state.editorial.deck : [];
       const sig = deck.map(d => `${d.id}:${d.title}`).join("|");
       if (deck.length && sig !== lastPlateSig) {
@@ -2266,11 +2702,13 @@
       }
 
       // 8. Wohnung 4 Observatory (CH 03)
+      const south = trams.southbound || [];
+      const north = trams.northbound || [];
       if (south.length) {
         const f = south[0];
         document.getElementById("obsTramBig").innerHTML = `${f.minutes === 0 ? "Now" : f.minutes + " min"}<span>→ ${esc(f.destination)}</span>`;
         const nextStr = south.slice(1, 3).map(t => `${t.minutes}m`).join(" · ");
-        const northStr = north.length ? `Northbound Weinheim: ${north[0].minutes}m` : "";
+        const northStr = north.length ? `Northbound: ${north[0].minutes}m` : "";
         document.getElementById("obsTramSub").textContent = [nextStr ? `Next: ${nextStr}` : "", northStr].filter(Boolean).join(" · ");
         const tm = document.getElementById("obsTramMeta");
         if (tm) tm.textContent = `Departs ${f.clock || "--:--"}${f.delay_min > 1 ? ` · +${f.delay_min}m delay` : " · On time"} · 11 min to Bismarckplatz`;
@@ -2288,15 +2726,15 @@
       if (topPlanet) {
         document.getElementById("obsSkyBig").innerHTML = `${esc(topPlanet.name)}<span>${esc(topPlanet.dir)} · ${topPlanet.el}°</span>`;
       } else {
-        document.getElementById("obsSkyBig").textContent = sp.moon?.name || "Clear Night";
+        document.getElementById("obsSkyBig").textContent = sp.moon?.name || "Clear Sky";
       }
       document.getElementById("obsSkySub").textContent = iss
-        ? `Next ISS pass: ${iss.day_label} at ${iss.time} (${iss.max_el}° ${iss.from_dir}→${iss.to_dir})`
+        ? `ISS pass: ${iss.day_label} ${iss.time} (${iss.max_el}° ${iss.from_dir}→${iss.to_dir})`
         : (sky.balcony_note || "West glass balcony · Rhine plain");
       const sm = document.getElementById("obsSkyMeta");
       if (sm) {
-        const moonStr = sp.moon?.name ? `${sp.moon.name} (${sp.moon.illumination ?? "--"}%)` : "Moon Watch";
-        sm.textContent = `${moonStr} · Dossenheim ${w.temp_int ?? "--"}° / Kochi ${kochi.time || "--:--"}`;
+        const moonStr = sp.moon?.name ? `${sp.moon.name} (${sp.moon.illumination ?? "--"}%)` : "Moon";
+        sm.textContent = `${moonStr} · ${kochi.verdict || `Kochi ${kochi.time || "--:--"}`}`;
       }
 
       const pRay = document.getElementById("obsPlanetRay");
@@ -2309,17 +2747,93 @@
       }
 
       document.getElementById("obsSpinePills").innerHTML = [
-        { lbl: "● Brain GTX 1650", on: true },
+        { lbl: tel.gpu_temp_c != null ? `● GTX 1650 ${tel.gpu_temp_c}°C` : "● Brain Local", on: true },
         { lbl: bus.watch_ble ? "● Watch BLE" : "◌ Watch BLE", on: !!bus.watch_ble },
-        { lbl: bus.tv_connected ? "● TCL TLS <20ms" : "◌ TCL TLS", on: !!bus.tv_connected },
-        { lbl: "● Toniebox 2", on: true },
-        { lbl: "◌ Cassette ESP32", on: false },
+        { lbl: bus.tv_connected ? "● TCL TLS" : "◌ TCL TLS", on: !!bus.tv_connected },
+        { lbl: radio.connected ? (radio.playing ? "● Cassette Playing" : "● Cassette Ready") : "◌ Cassette Offline", on: !!radio.connected },
+        { lbl: cricket.has_live ? "● Pavanai Live" : "◌ Pavanai Stumps", on: !!cricket.has_live },
       ].map(p => `<span class="spine-pill ${p.on ? "live" : ""}">${esc(p.lbl)}</span>`).join("");
 
-      // 9. Night Tape Lounge watch pill (CH 04)
-      document.getElementById("tapeWatchPill").textContent = bus.watch_ble
-        ? "♥ WATCH BLE SYNCED · RAISE-TO-WAKE SHIELD 22:30"
-        : "◌ WATCH IN HALLWAY RANGE · NIGHT SHIELD ARMED 22:30";
+      const spineMeta = document.getElementById("obsSpineMeta");
+      if (spineMeta) {
+        const parts = [
+          `${tel.host || "habernthal"}.local`,
+          tel.ram_used_mb != null ? `RAM ${tel.ram_used_mb}/${tel.ram_total_mb} MiB` : "",
+          tel.load_1m != null ? `load ${tel.load_1m}` : "",
+          tel.uptime ? `up ${tel.uptime}` : "",
+        ].filter(Boolean);
+        spineMeta.textContent = parts.join(" · ");
+      }
+
+      // 9. Signal Bench & Honest Radio Deck (CH 04)
+      const deckEl = document.getElementById("cassetteDeck");
+      const isPlaying = !!(radio.connected && radio.playing);
+      if (deckEl) deckEl.classList.toggle("playing", isPlaying);
+
+      const rTitle = document.getElementById("radioStationTitle");
+      const rSub = document.getElementById("radioStationSub");
+      const rBadge = document.getElementById("radioBadge");
+      const rWin = document.getElementById("radioWindowStatus");
+      if (isPlaying) {
+        if (rTitle) rTitle.textContent = radio.station || "MUSE M-152 RC · PLAYING";
+        if (rSub) rSub.textContent = [radio.stream_name || radio.hardware, radio.rssi != null ? `RSSI ${radio.rssi} dBm` : ""].filter(Boolean).join(" · ");
+        if (rBadge) rBadge.textContent = "ON AIR";
+        if (rWin) rWin.textContent = "TAPE RUNNING · PCM5102A I2S";
+      } else if (radio.connected) {
+        if (rTitle) rTitle.textContent = "MUSE M-152 RC · READY";
+        if (rSub) rSub.textContent = [radio.hardware, radio.rssi != null ? `RSSI ${radio.rssi} dBm` : ""].filter(Boolean).join(" · ");
+        if (rBadge) rBadge.textContent = "STANDBY";
+        if (rWin) rWin.textContent = "DECK LINKED · REELS PARKED";
+      } else {
+        if (rTitle) rTitle.textContent = "MUSE M-152 RC · STANDBY";
+        if (rSub) rSub.textContent = "ESP32-S3 + PCM5102A I2S · AWAITING HARDWARE LINK";
+        if (rBadge) rBadge.textContent = "OFFLINE";
+        if (rWin) rWin.textContent = "REELS PARKED · NO CARRIER";
+      }
+
+      document.getElementById("benchTimeBand").textContent = bandTitle;
+      document.getElementById("benchDateLine").textContent = `${state.now.weekday}, ${state.now.date_label}`;
+
+      document.getElementById("latDossTemp").textContent = w.temp_int !== undefined && w.temp_int !== null ? `${w.temp_int}°` : "--°";
+      document.getElementById("latDossSub").textContent = w.ok ? `${w.label} · ${w.low}°/${w.high}° · ${w.rain_prob}% rain` : "Checking weather…";
+      document.getElementById("latKochiTime").textContent = kochi.time || "--:--";
+      document.getElementById("latKochiTemp").textContent = kochi.temp_int !== undefined && kochi.temp_int !== null ? `${kochi.temp_int}°` : "—";
+      document.getElementById("latKochiSub").textContent = [
+        kochi.label || "",
+        kochi.humidity != null ? `${kochi.humidity}% RH` : "IST +4:30",
+      ].filter(Boolean).join(" · ");
+      document.getElementById("latVerdict").textContent = kochi.verdict || "IST +4:30";
+
+      // Real Brain meters
+      const ramPct = Math.max(0, Math.min(100, Number(tel.ram_pct || 0)));
+      document.getElementById("mRamVal").textContent = tel.ram_used_mb != null
+        ? `${tel.ram_used_mb} / ${tel.ram_total_mb} MiB (${ramPct}%)`
+        : "—";
+      document.getElementById("mRamBar").style.width = `${Math.max(3, ramPct)}%`;
+
+      const vramTot = Number(tel.vram_total_mb || 4096);
+      const vramUsed = Number(tel.vram_used_mb || 0);
+      const vramPct = vramTot > 0 ? Math.round((vramUsed / vramTot) * 100) : 0;
+      document.getElementById("mGpuVal").textContent = tel.gpu_temp_c != null
+        ? `${tel.gpu_temp_c}°C · ${vramUsed} / ${vramTot} MiB`
+        : "GPU idle / unavailable";
+      document.getElementById("mGpuBar").style.width = `${Math.max(tel.gpu_temp_c != null ? 4 : 0, Math.min(100, vramPct))}%`;
+
+      document.getElementById("mLoadVal").textContent = [
+        tel.load_1m != null ? `load ${tel.load_1m}` : "",
+        tel.uptime ? `up ${tel.uptime}` : "",
+        tel.cpu_temp_c != null ? `CPU ${tel.cpu_temp_c}°C` : "",
+      ].filter(Boolean).join(" · ") || "—";
+
+      document.getElementById("mBusVal").textContent = [
+        bus.watch_ble ? "Watch BLE ●" : "Watch BLE ◌",
+        bus.tv_connected ? "TCL TLS ●" : "TCL TLS ◌",
+        radio.connected ? "Radio ●" : "Radio ◌",
+      ].join(" · ");
+      document.getElementById("benchHost").textContent = `${tel.host || "habernthal"}.local`;
+
+      // 10. Pavanai Manual Cricket Scoreboard (CH 05)
+      renderPavanai(cricket);
     }
 
     // Doorway renderer (/door — 15.6" calm threshold lens)

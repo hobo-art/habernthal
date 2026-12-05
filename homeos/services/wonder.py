@@ -1,10 +1,8 @@
-"""Un-Clocked Evening Engine, Character-Arc Sparks & Sub-Etha Dispatches for Habernthal.
+"""Deadpan Dispatches, Live Dossenheim <-> Kochi Contrast & Kid Slapstick for Habernthal.
 
-Built for Friday evenings (and any evening where progress is optional):
-- Poetic, non-urgent time-of-evening frames ("What is an evening time frame, after all?")
-- Live Dossenheim <-> Kochi dual-world light & clock tether
-- Off-script character-arc provocations & 6yo-plus-parent sideways questions (zero textbook morals)
-- Telemetry-grounded deadpan Sub-Etha dispatches tailored to Wohnung 4
+Zero inspirational wall-decal copy, zero therapist prompts, zero artificial warmth.
+Every line on the 55" TV earns its rent: either real telemetry, real dual-latitude
+weather contrast, live cricket scores, or genuinely absurd 6yo-vs-dad slapstick.
 """
 from __future__ import annotations
 
@@ -15,257 +13,253 @@ from zoneinfo import ZoneInfo
 BERLIN = ZoneInfo("Europe/Berlin")
 KOCHI = ZoneInfo("Asia/Kolkata")
 
-VALID_FRAME_MODES: set[str] = {"window", "plate", "observatory", "tape", "drift"}
+VALID_FRAME_MODES: set[str] = {
+    "window",
+    "plate",
+    "observatory",
+    "workbench",
+    "tape",      # legacy alias -> workbench
+    "cricket",
+    "drift",
+}
 
-# Curated non-saccharine prompts that spark laughter, weird stories, and off-script character arcs.
-WONDER_SPARKS: list[dict[str, str]] = [
+# Short, zero-moral slapstick hypotheticals (6yo + deadpan dad Venn diagram).
+SLAPSTICK_PROMPTS: list[dict[str, str]] = [
     {
-        "id": "detour-arc",
-        "kind": "OFF-SCRIPT ARC",
-        "accent": "amber",
-        "prompt": "Every hero in a book has a neat three-act character arc. What is a small, gloriously pointless detour worth taking this weekend?",
-        "whisper": "No progress required on a Friday evening.",
+        "id": "tram-vs-auto",
+        "kind": "VERSUS",
+        "prompt": "Race to Bismarckplatz: RNV Line 5 or one very angry Trivandrum autorickshaw?",
+        "whisper": "The auto takes the footpath at Handschuhsheim.",
     },
     {
-        "id": "line5-underwater",
-        "kind": "COUCH FABLE · 6YO + PARENTS",
-        "accent": "cyan",
-        "prompt": "If RNV Line 5 missed the curve at Dossenheim Nord and rolled straight into the ocean, which sea creature would check the tickets?",
-        "whisper": "Bonus points if it wears a tiny cap.",
+        "id": "rewe-elephant",
+        "kind": "LOGISTICS",
+        "prompt": "An elephant walks into Dossenheim REWE. Which aisle does it knock over first?",
+        "whisper": "Definitely the Pfand machine.",
     },
     {
-        "id": "mind-change",
-        "kind": "CHARACTER GROWTH · SIDEWAYS",
-        "accent": "terra",
-        "prompt": "What is one thing you were completely sure about a year ago that you would happily change your mind on tonight?",
-        "whisper": "Changing your mind is just shedding an old jacket.",
+        "id": "fanta-mentos-propulsion",
+        "kind": "PHYSICS",
+        "prompt": "How many bottles of Fanta + Mentos to launch a Toniebox over the Odenwald?",
+        "whisper": "Show your work. No helmets allowed.",
     },
     {
-        "id": "saturn-vinyl",
-        "kind": "COSMIC QUESTION",
-        "accent": "amber",
-        "prompt": "Suppose Saturn's rings are actually a giant spinning vinyl record. What song is playing 35° above the Odenwald tonight?",
-        "whisper": "Akashvani Kochi counts. So does Futurama synth.",
+        "id": "luttappi-heidelberg",
+        "kind": "LOCAL NEWS",
+        "prompt": "Luttappi's flying spear runs out of fuel over the Neckar. Who rescues him?",
+        "whisper": "Not Mayavi. Mayavi is busy eating a Brezel.",
     },
     {
-        "id": "villain-tired",
-        "kind": "STORY INVERT",
-        "accent": "plum",
-        "prompt": "Pick a villain from any story we know. What if they weren't evil at all — just deeply tired of one specific annoyance?",
-        "whisper": "Even Darth Vader probably hated wet socks.",
+        "id": "pigeon-ceo",
+        "kind": "BOARDROOM",
+        "prompt": "A pigeon is elected mayor of Dossenheim. What is its first illegal law?",
+        "whisper": "Mandatory bread crumbs at every tram stop.",
     },
     {
-        "id": "unfair-superpower",
-        "kind": "FRIDAY INVENTION",
-        "accent": "sage",
-        "prompt": "Invent a mildly unfair superpower that only works on cold December Fridays between 18:00 and bedtime.",
-        "whisper": "Examples banned: flying, invisibility. Get stranger.",
+        "id": "dinosaur-boots",
+        "kind": "WINTER GEAR",
+        "prompt": "Try putting a Matschhose on a T-Rex. Explain why its arms are a problem.",
+        "whisper": "Zipper stuck. T-Rex furious.",
     },
     {
-        "id": "sound-envelope",
-        "kind": "TIME CAPSULE",
-        "accent": "amber",
-        "prompt": "If you could fold one sound from tonight's living room into an envelope and mail it to yourself ten years from now, which sound goes in?",
-        "whisper": "Kettle hiss, rain, laughter, or cassette click.",
+        "id": "octopus-goalkeeper",
+        "kind": "SPORTS",
+        "prompt": "An octopus plays goalkeeper at football. Legal, or red card?",
+        "whisper": "Four pairs of gloves is already suspicious.",
     },
     {
-        "id": "shoe-rack-worry",
-        "kind": "HALLWAY RITUAL",
-        "accent": "sage",
-        "prompt": "Name one small worry or unfinished errand you can leave in the hallway shoe rack tonight so it is not allowed onto the couch.",
-        "whisper": "Monday can pick up its own boots.",
+        "id": "gecko-wifi",
+        "kind": "HOUSEHOLD",
+        "prompt": "A wall gecko moves onto the router next to habernthal.local. What is its job title?",
+        "whisper": "Chief Bug Officer.",
     },
     {
-        "id": "small-island-mayor",
-        "kind": "ABSURDITY CHECK",
-        "accent": "terra",
-        "prompt": "Who in Wohnung 4 is most likely to accidentally become mayor of a very small island — and what would their first ridiculous law be?",
-        "whisper": "Compulsory afternoon pancakes is already on the ballot.",
+        "id": "crab-ticket",
+        "kind": "TRANSIT",
+        "prompt": "A giant crab checks tickets on Line 5 with its claws. Do you show your card or run?",
+        "whisper": "No arguing with pinchers.",
     },
     {
-        "id": "jellyfish-radio",
-        "kind": "SUB-ETHA THOUGHT",
-        "accent": "cyan",
-        "prompt": "If the sea nettles in Monterey Bay could hear Malayalam radio drifting out of a black cassette deck, would they swim faster or slower?",
-        "whisper": "Scientists have suspiciously failed to test this.",
+        "id": "gravity-off",
+        "kind": "CHAOS",
+        "prompt": "Gravity switches off inside Wohnung 4 for 30 seconds. What hits the ceiling first?",
+        "whisper": "All the loose LEGO, immediately.",
     },
     {
-        "id": "ichwill-incense",
-        "kind": "INVISIBLE ROOM",
-        "accent": "sage",
-        "prompt": "If our apartment's Wi-Fi waves were visible like glowing incense smoke, which corner of the room would be the brightest aurora?",
-        "whisper": "Hint: the laptop by the router is doing heavy lifting.",
+        "id": "cricket-giraffe",
+        "kind": "PAVANAI XI",
+        "prompt": "A giraffe bowls bouncers from 5 metres high. Where does the wicketkeeper stand?",
+        "whisper": "Probably in Mannheim.",
     },
     {
-        "id": "dossenheim-guide",
-        "kind": "HITCHHIKER'S ENTRY",
-        "accent": "amber",
-        "prompt": "Write a two-sentence Hitchhiker's Guide to the Galaxy entry for Dossenheim. Must include at least one tram and one dubious compliment.",
-        "whisper": "Mostly harmless. Surprisingly good pretzels.",
-    },
-    {
-        "id": "borrowed-habit",
-        "kind": "QUIET SPARK",
-        "accent": "plum",
-        "prompt": "What is a tiny habit or phrase you accidentally stole from someone you love — and never plan to give back?",
-        "whisper": "The best parts of us are hand-me-downs.",
-    },
-    {
-        "id": "dragon-breakfast",
-        "kind": "6YO FIELD STUDY",
-        "accent": "terra",
-        "prompt": "A sleepy dragon curls up on the Schauenburg ruins tonight. What does it ask for breakfast tomorrow morning?",
-        "whisper": "Warm Brezeln and mildly toasted pinecones.",
-    },
-    {
-        "id": "wrong-map",
-        "kind": "OFF-SCRIPT ARC",
-        "accent": "amber",
-        "prompt": "Think of a time a wrong turn, a missed train, or a broken plan turned out better than the real plan. Why did the detour win?",
-        "whisper": "Maps only know the roads that already exist.",
-    },
-    {
-        "id": "strange-museum",
-        "kind": "CURATOR GAME",
-        "accent": "cyan",
-        "prompt": "If Wohnung 4 opened a tiny museum of ordinary things from this week, what three objects would sit under glass with brass plaques?",
-        "whisper": "One polished Nikolaus boot is practically guaranteed.",
+        "id": "cat-boss",
+        "kind": "CHAIN OF COMMAND",
+        "prompt": "If a rooster had to wake up Darth Vader at 06:30, who wins that argument?",
+        "whisper": "Rooster has zero fear.",
     },
 ]
 
 
-def resolve_evening_frame(now: dt.datetime, weather: dict[str, Any], sky: dict[str, Any]) -> dict[str, str]:
-    """Return a poetic, un-clocked time frame rather than a productivity timestamp."""
+def resolve_time_band(now: dt.datetime, weather: dict[str, Any]) -> dict[str, str]:
+    """Crisp, factual time-band stamp — no pretentious poetry."""
     hour = now.hour + now.minute / 60.0
-    weekday = now.weekday()  # 4=Fri, 5=Sat, 6=Sun
-    is_friday_eve = weekday == 4 and hour >= 16.5
-    is_weekend = weekday in (5, 6)
-    temp = weather.get("temp_int")
-    w_label = (weather.get("label") or "").lower()
+    day = now.strftime("%a").upper()
+    is_fri_eve = now.weekday() == 4 and hour >= 17.0
+    is_weekend = now.weekday() in (5, 6)
 
-    if 5.0 <= hour < 9.5:
-        return {
-            "title": "THE FIRST LIGHT PAUSE",
-            "note": "Kettle warmth before the Bergstraße wakes up.",
-        }
-    if 9.5 <= hour < 13.0:
-        return {
-            "title": "OPEN HOURS · MID-MORNING",
-            "note": "Wide daylight across the Rhine plain." if not is_weekend else "Unscheduled weekend drift.",
-        }
-    if 13.0 <= hour < 16.5:
-        return {
-            "title": "THE SLANTING AFTERNOON",
-            "note": "Light leaning toward the West glass balcony.",
-        }
-    if is_friday_eve and hour < 20.5:
-        return {
-            "title": "THE UNHURRIED FIFTH",
-            "note": "Friday's rules expire at dusk · No progress required.",
-        }
-    if 16.5 <= hour < 19.25:
-        if "fog" in w_label or "overcast" in w_label:
-            return {
-                "title": "VELVET & ODENWALD FOG",
-                "note": f"The hills are tucked in at {temp}° · Lamps low, minds wandering." if temp is not None else "Lamps low, minds wandering.",
-            }
-        return {
-            "title": "HOUR OF THE DRIFTING NETTLE",
-            "note": "Sunset has clocked out · Evening time has no ruler.",
-        }
-    if 19.25 <= hour < 21.5:
-        return {
-            "title": "THE LONG EXHALE",
-            "note": "Stories stretch out · Nobody owes the calendar a thing.",
-        }
-    return {
-        "title": "SECOND WIND · LATE DRIFT",
-        "note": "Quiet flat, low frequencies, strange essays welcome.",
-    }
+    if is_fri_eve and hour < 22.0:
+        return {"title": "FRI · OFF-CLOCK", "note": ""}
+    if 5.0 <= hour < 11.5:
+        return {"title": f"{day} · MORNING", "note": ""}
+    if 11.5 <= hour < 17.0:
+        return {"title": f"{day} · AFTERNOON", "note": ""}
+    if 17.0 <= hour < 21.5:
+        return {"title": f"{day} · EVENING", "note": ""}
+    return {"title": f"{day} · LATE" if not is_weekend else f"{day} · LATE NIGHT", "note": ""}
 
 
-def kochi_tether(now: dt.datetime) -> dict[str, str]:
-    """Live Kerala companion clock & atmospheric mood so both latitudes share the wall."""
+def kochi_contrast(
+    now: dt.datetime,
+    weather: dict[str, Any],
+    kochi_weather: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Live Dossenheim <-> Kochi contrast using actual weather on both ends."""
     k_now = now.astimezone(KOCHI)
-    kh = k_now.hour
-    if 5 <= kh < 9:
-        vibe = "Coconut-mist morning"
-    elif 9 <= kh < 16:
-        vibe = "Bright backwater sun"
-    elif 16 <= kh < 19:
-        vibe = "Arabian Sea dusk"
-    elif 19 <= kh < 23:
-        vibe = "Warm Kerala night"
+    kw = kochi_weather or {}
+    k_temp = kw.get("temp_int")
+    k_hum = kw.get("humidity")
+    k_label = (kw.get("label") or "").strip()
+
+    d_temp = weather.get("temp_int")
+    d_label = (weather.get("label") or "").lower()
+
+    delta = (k_temp - d_temp) if (k_temp is not None and d_temp is not None) else None
+
+    # Honest, dry contrast verdict — zero haiku
+    d_shokam = (d_temp is not None and d_temp <= 8) and any(
+        w in d_label for w in ("overcast", "fog", "mist", "rain", "drizzle", "snow", "cloud")
+    )
+    if d_shokam and k_temp is not None and k_temp >= 25:
+        verdict = f"Dossenheim: Shokam · Kochi: {k_temp}° & {k_hum}% RH" if k_hum else f"Dossenheim: Shokam · Kochi: {k_temp}°"
+    elif delta is not None and delta >= 18:
+        verdict = f"Latitude gap: +{delta}°C toward Kerala"
+    elif k_temp is not None and k_hum is not None:
+        verdict = f"Kochi {k_temp}°C · {k_hum}% RH · {k_label or 'IST'}"
     else:
-        vibe = "Deep tropical hush"
+        verdict = "IST +4:30"
+
     return {
         "city": "Kochi",
         "time": k_now.strftime("%H:%M"),
-        "vibe": vibe,
-        "temp_hint": "27°",
+        "temp_int": k_temp,
+        "humidity": k_hum,
+        "label": k_label,
+        "temp_hint": f"{k_temp}°" if k_temp is not None else "—",
+        "delta_c": delta,
+        "verdict": verdict,
+        "dossenheim_shokam": d_shokam,
     }
 
 
-def build_sub_etha_line(
+def build_wire_line(
+    *,
     now: dt.datetime,
     weather: dict[str, Any],
+    kochi: dict[str, Any],
     sky: dict[str, Any],
-    trams: dict[str, Any],
-    countdown: dict[str, Any],
     bus: dict[str, Any],
+    telemetry: dict[str, Any],
+    cricket: dict[str, Any] | None = None,
+    radio: dict[str, Any] | None = None,
     offset: int = 0,
-) -> str:
-    """Craft one dry, Wohnung-4-specific Sub-Etha field note from live apartment telemetry."""
-    lines: list[str] = []
-    temp = weather.get("temp_int")
-    w_label = (weather.get("label") or "changing skies").lower()
-    planets = sky.get("planets") or []
-    iss = sky.get("next_iss")
-    sleeps = int((countdown or {}).get("sleeps", 0) or 0)
-    cd_title = (countdown or {}).get("title") or ""
-    south = (trams or {}).get("southbound") or []
-    next_tram = south[0]["minutes"] if south else None
+) -> dict[str, str]:
+    """One tight, factual wire line (or dry one-liner) for the bottom hairline."""
+    lines: list[tuple[str, str]] = []
 
-    if now.weekday() == 4 and now.hour >= 17:
-        lines.append("Friday evening protocol: abandon all progress metrics; consult your towel.")
-    if temp is not None and temp <= 7:
-        lines.append(f"{temp}°C Bergstraße {w_label} · Stoßlüften 5 min max — the floor slab remembers.")
+    # 1. Live cricket flash if a match is actually live
+    feat = (cricket or {}).get("featured")
+    if (cricket or {}).get("has_live") and feat:
+        ov = f" ({feat['overs']} ov)" if feat.get("overs") and feat["overs"] != "—" else ""
+        summary = f" · {feat['summary']}" if feat.get("summary") else ""
+        lines.append(("PAVANAI", f"{feat['batting_abbr']} {feat['batting_score']}{ov} v {feat['bowling_abbr']}{summary}"))
+
+    # 2. Honest Dossenheim <-> Kochi contrast
+    if kochi.get("verdict"):
+        lines.append(("DUAL-LAT", kochi["verdict"]))
+
+    # 3. Live radio deck if playing
+    if (radio or {}).get("playing") and radio.get("station"):
+        lines.append(("TAPE DECK", f"Playing {radio['station']} via Muse M-152 RC"))
+
+    # 4. Real Brain hardware telemetry
+    ram_u = telemetry.get("ram_used_mb")
+    ram_t = telemetry.get("ram_total_mb")
+    gpu_t = telemetry.get("gpu_temp_c")
+    up = telemetry.get("uptime")
+    if ram_u is not None and ram_t is not None:
+        gpu_part = f" · GTX 1650 {gpu_t}°C" if gpu_t is not None else ""
+        up_part = f" · up {up}" if up else ""
+        lines.append(("BRAIN", f"habernthal.local · RAM {ram_u}/{ram_t} MiB{gpu_part}{up_part}"))
+
+    # 5. Real sky / West balcony planet or ISS
+    planets = sky.get("planets") or []
     if planets:
         p = planets[0]
-        lines.append(f"{p['name']} is hanging {p['el']}° {p['dir']} — zero subscription required.")
-    if sleeps > 0 and cd_title:
-        s_word = "sleep" if sleeps == 1 else "sleeps"
-        lines.append(f"{sleeps} {s_word} until {cd_title}. Boots by the door, timetables optional.")
+        lines.append(("SKY", f"{p['name']} at {p['el']}° {p['dir']}" + (" (West balcony)" if p.get("west_balcony") else "")))
+    iss = sky.get("next_iss")
     if iss and iss.get("day_label"):
-        lines.append(f"ISS passes overhead {iss['day_label']} at {iss['time']} ({iss['max_el']}°) — wave vaguely upward.")
-    if bus.get("watch_ble"):
-        lines.append("Sub-Etha Wrist Hub linked · Fastrack watch standing by in low-orbit mode.")
-    if next_tram is not None:
-        lines.append(f"RNV Line 5 glides past Dossenheim Nord in {next_tram} min (unless it detours to Arrakis).")
-    lines.append("Hitchhiker's entry for Wohnung 4: Mostly harmless; high density of good tea and stray LEGO.")
+        lines.append(("ORBIT", f"ISS pass {iss['day_label']} {iss['time']} · max {iss['max_el']}°"))
 
-    idx = (now.hour + now.minute // 10 + offset) % len(lines)
-    return lines[idx]
+    # 6. Stoßlüften check when cold
+    temp = weather.get("temp_int")
+    if temp is not None and temp <= 7:
+        lines.append(("WOHNUNG 4", f"{temp}°C outside · Stoßlüften 5 min max"))
+
+    # 7. Watch BLE link
+    if bus.get("watch_ble"):
+        lines.append(("WRIST-HUB", "Fastrack BLE linked · drink-water nag muted"))
+
+    if not lines:
+        lines.append(("HABERNTHAL", "Local-first · zero cloud."))
+
+    tag, text = lines[(now.hour + now.minute // 5 + offset) % len(lines)]
+    return {"tag": tag, "text": text}
 
 
 def build_wonder_payload(
     *,
     now: dt.datetime,
     weather: dict[str, Any],
+    kochi_weather: dict[str, Any] | None = None,
     sky: dict[str, Any],
     trams: dict[str, Any],
     countdown: dict[str, Any],
     bus: dict[str, Any],
+    telemetry: dict[str, Any] | None = None,
+    cricket: dict[str, Any] | None = None,
+    radio: dict[str, Any] | None = None,
     offset: int = 0,
 ) -> dict[str, Any]:
-    """Assemble the complete Evening Wonder, Character-Arc & Sub-Etha state payload."""
-    # Rotate smoothly every ~20 minutes by default, plus manual offset bumps
-    base_idx = (now.timetuple().tm_yday * 3 + now.hour + offset) % len(WONDER_SPARKS)
-    rotated = WONDER_SPARKS[base_idx:] + WONDER_SPARKS[:base_idx]
+    """Assemble de-cringed time band, live Kochi contrast, wire line, and slapstick deck."""
+    kochi = kochi_contrast(now, weather, kochi_weather)
+    wire = build_wire_line(
+        now=now,
+        weather=weather,
+        kochi=kochi,
+        sky=sky,
+        bus=bus,
+        telemetry=telemetry or {},
+        cricket=cricket,
+        radio=radio,
+        offset=offset,
+    )
+    base_idx = (now.timetuple().tm_yday * 2 + now.hour + offset) % len(SLAPSTICK_PROMPTS)
+    rotated = SLAPSTICK_PROMPTS[base_idx:] + SLAPSTICK_PROMPTS[:base_idx]
     return {
-        "time_frame": resolve_evening_frame(now, weather, sky),
-        "kochi": kochi_tether(now),
-        "sub_etha": build_sub_etha_line(now, weather, sky, trams, countdown, bus, offset=offset),
+        "time_frame": resolve_time_band(now, weather),
+        "kochi": kochi,
+        "wire": wire,
+        "sub_etha": wire["text"],  # backwards compatibility
         "current": rotated[0],
         "sparks": rotated[:8],
     }

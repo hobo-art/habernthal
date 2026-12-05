@@ -28,6 +28,12 @@ WEATHER_URL = (
     "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset"
     "&timezone=Europe%2FBerlin&forecast_days=3"
 )
+KOCHI_WEATHER_URL = (
+    "https://api.open-meteo.com/v1/forecast"
+    "?latitude=9.9312&longitude=76.2673"
+    "&current=temperature_2m,relative_humidity_2m,weather_code,is_day"
+    "&timezone=Asia%2FKolkata"
+)
 
 EXPLORER_IDEAS: list[dict[str, Any]] = [
     {
@@ -362,6 +368,15 @@ class FeedCache:
             "ok": False,
         }
         self._weather_ts = 0.0
+        self._kochi_data: dict[str, Any] = {
+            "city": "Kochi",
+            "temp_int": None,
+            "humidity": None,
+            "label": "",
+            "is_day": True,
+            "ok": False,
+        }
+        self._kochi_ts = 0.0
 
     async def get_trams(self, force: bool = False) -> dict[str, Any]:
         now_m = time.monotonic()
@@ -487,6 +502,33 @@ class FeedCache:
         except Exception:
             pass
         return self._weather_data
+
+    async def get_kochi_weather(self, force: bool = False) -> dict[str, Any]:
+        now_m = time.monotonic()
+        if not force and (now_m - self._kochi_ts) < 900 and self._kochi_data["ok"]:
+            return self._kochi_data
+        try:
+            async with httpx.AsyncClient(timeout=7.0) as client:
+                r = await client.get(KOCHI_WEATHER_URL)
+                r.raise_for_status()
+                raw = r.json()
+            cur = raw.get("current", {})
+            temp = float(cur.get("temperature_2m", 28.0))
+            hum = int(round(float(cur.get("relative_humidity_2m", 75))))
+            code = int(cur.get("weather_code", 1))
+            label, _ = wmo_info(code)
+            self._kochi_data = {
+                "city": "Kochi",
+                "temp_int": int(round(temp)),
+                "humidity": hum,
+                "label": label,
+                "is_day": bool(cur.get("is_day", 1)),
+                "ok": True,
+            }
+            self._kochi_ts = now_m
+        except Exception:
+            pass
+        return self._kochi_data
 
     def pick_explorer(self, weather: dict[str, Any], offset: int = 0) -> dict[str, Any]:
         is_wet = bool(weather.get("is_wet"))
