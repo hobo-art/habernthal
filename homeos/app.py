@@ -393,10 +393,10 @@ def insert_item(
 
 
 async def build_state(force_feeds: bool = False) -> dict[str, Any]:
-    trams, weather, kochi_weather, cricket, _ = await asyncio.gather(
+    trams, weather, kerala_weather, cricket, _ = await asyncio.gather(
         feeds.get_trams(force=force_feeds),
         feeds.get_weather(force=force_feeds),
-        feeds.get_kochi_weather(force=force_feeds),
+        feeds.get_kerala_weather(force=force_feeds),
         get_cricket(force=force_feeds),
         discovery_engine.refresh_if_needed(force=force_feeds),
     )
@@ -462,7 +462,7 @@ async def build_state(force_feeds: bool = False) -> dict[str, Any]:
     wonder = build_wonder_payload(
         now=now,
         weather=weather,
-        kochi_weather=kochi_weather,
+        kerala_weather=kerala_weather,
         sky=sky,
         trams=trams,
         countdown=countdown,
@@ -493,7 +493,7 @@ async def build_state(force_feeds: bool = False) -> dict[str, Any]:
         "live_windows": livecam.build_live_payload(live_channel, is_day_local=bool(weather.get("is_day", True))),
         "trams": trams,
         "weather": weather,
-        "kochi_weather": kochi_weather,
+        "kerala_weather": kerala_weather,
         "sky": sky,
         "cricket": cricket,
         "telemetry": telemetry,

@@ -1,8 +1,8 @@
-"""Deadpan Dispatches, Live Dossenheim <-> Kochi Contrast & Kid Slapstick for Habernthal.
+"""Deadpan Dispatches, Live Dossenheim / TVM / Kannur Weather & Kid Slapstick for Habernthal.
 
-Zero inspirational wall-decal copy, zero therapist prompts, zero artificial warmth.
-Every line on the 55" TV earns its rent: either real telemetry, real dual-latitude
-weather contrast, live cricket scores, or genuinely absurd 6yo-vs-dad slapstick.
+Zero inspirational wall-decal copy, zero therapist prompts, zero forced slang.
+Every line on the 55" TV earns its rent: real telemetry, live weather across
+Dossenheim / Thiruvananthapuram / Kannur, live cricket scores, or short kid slapstick.
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 BERLIN = ZoneInfo("Europe/Berlin")
-KOCHI = ZoneInfo("Asia/Kolkata")
+IST = ZoneInfo("Asia/Kolkata")
 
 VALID_FRAME_MODES: set[str] = {
     "window",
@@ -118,46 +118,49 @@ def resolve_time_band(now: dt.datetime, weather: dict[str, Any]) -> dict[str, st
     return {"title": f"{day} · LATE" if not is_weekend else f"{day} · LATE NIGHT", "note": ""}
 
 
-def kochi_contrast(
+def kerala_snapshot(
     now: dt.datetime,
     weather: dict[str, Any],
-    kochi_weather: dict[str, Any] | None = None,
+    kerala_weather: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Live Dossenheim <-> Kochi contrast using actual weather on both ends."""
-    k_now = now.astimezone(KOCHI)
-    kw = kochi_weather or {}
-    k_temp = kw.get("temp_int")
-    k_hum = kw.get("humidity")
-    k_label = (kw.get("label") or "").strip()
+    """Live IST clock + Thiruvananthapuram (TVM) & Kannur weather."""
+    ist_now = now.astimezone(IST)
+    ist_time = ist_now.strftime("%H:%M")
+    kw = kerala_weather or {}
 
-    d_temp = weather.get("temp_int")
-    d_label = (weather.get("label") or "").lower()
+    def _norm(raw: dict[str, Any] | None, city: str, full_name: str, lat: str) -> dict[str, Any]:
+        c = raw or {}
+        t = c.get("temp_int")
+        h = c.get("humidity")
+        lbl = (c.get("label") or "").strip()
+        return {
+            "city": city,
+            "full_name": full_name,
+            "lat": lat,
+            "temp_int": t,
+            "humidity": h,
+            "label": lbl,
+            "temp_hint": f"{t}°" if t is not None else "—",
+            "ok": bool(c.get("ok")),
+        }
 
-    delta = (k_temp - d_temp) if (k_temp is not None and d_temp is not None) else None
+    tvm = _norm(kw.get("tvm"), "TVM", "Thiruvananthapuram", "8.52°N")
+    kannur = _norm(kw.get("kannur"), "Kannur", "Kannur", "11.87°N")
 
-    # Honest, dry contrast verdict — zero haiku
-    d_shokam = (d_temp is not None and d_temp <= 8) and any(
-        w in d_label for w in ("overcast", "fog", "mist", "rain", "drizzle", "snow", "cloud")
-    )
-    if d_shokam and k_temp is not None and k_temp >= 25:
-        verdict = f"Dossenheim: Shokam · Kochi: {k_temp}° & {k_hum}% RH" if k_hum else f"Dossenheim: Shokam · Kochi: {k_temp}°"
-    elif delta is not None and delta >= 18:
-        verdict = f"Latitude gap: +{delta}°C toward Kerala"
-    elif k_temp is not None and k_hum is not None:
-        verdict = f"Kochi {k_temp}°C · {k_hum}% RH · {k_label or 'IST'}"
-    else:
-        verdict = "IST +4:30"
+    parts: list[str] = []
+    if weather.get("temp_int") is not None:
+        parts.append(f"Dossenheim {weather['temp_int']}°")
+    if tvm["temp_int"] is not None:
+        parts.append(f"TVM {tvm['temp_int']}° ({tvm['humidity']}% RH)" if tvm["humidity"] is not None else f"TVM {tvm['temp_int']}°")
+    if kannur["temp_int"] is not None:
+        parts.append(f"Kannur {kannur['temp_int']}° ({kannur['humidity']}% RH)" if kannur["humidity"] is not None else f"Kannur {kannur['temp_int']}°")
+    parts.append(f"IST {ist_time}")
 
     return {
-        "city": "Kochi",
-        "time": k_now.strftime("%H:%M"),
-        "temp_int": k_temp,
-        "humidity": k_hum,
-        "label": k_label,
-        "temp_hint": f"{k_temp}°" if k_temp is not None else "—",
-        "delta_c": delta,
-        "verdict": verdict,
-        "dossenheim_shokam": d_shokam,
+        "time": ist_time,
+        "tvm": tvm,
+        "kannur": kannur,
+        "summary": " · ".join(parts),
     }
 
 
@@ -165,7 +168,7 @@ def build_wire_line(
     *,
     now: dt.datetime,
     weather: dict[str, Any],
-    kochi: dict[str, Any],
+    kerala: dict[str, Any],
     sky: dict[str, Any],
     bus: dict[str, Any],
     telemetry: dict[str, Any],
@@ -173,7 +176,7 @@ def build_wire_line(
     radio: dict[str, Any] | None = None,
     offset: int = 0,
 ) -> dict[str, str]:
-    """One tight, factual wire line (or dry one-liner) for the bottom hairline."""
+    """One tight, factual wire line for the bottom hairline."""
     lines: list[tuple[str, str]] = []
 
     # 1. Live cricket flash if a match is actually live
@@ -183,9 +186,9 @@ def build_wire_line(
         summary = f" · {feat['summary']}" if feat.get("summary") else ""
         lines.append(("PAVANAI", f"{feat['batting_abbr']} {feat['batting_score']}{ov} v {feat['bowling_abbr']}{summary}"))
 
-    # 2. Honest Dossenheim <-> Kochi contrast
-    if kochi.get("verdict"):
-        lines.append(("DUAL-LAT", kochi["verdict"]))
+    # 2. Live Dossenheim / TVM / Kannur weather line
+    if kerala.get("summary"):
+        lines.append(("WEATHER", kerala["summary"]))
 
     # 3. Live radio deck if playing
     if (radio or {}).get("playing") and radio.get("station"):
@@ -230,7 +233,7 @@ def build_wonder_payload(
     *,
     now: dt.datetime,
     weather: dict[str, Any],
-    kochi_weather: dict[str, Any] | None = None,
+    kerala_weather: dict[str, Any] | None = None,
     sky: dict[str, Any],
     trams: dict[str, Any],
     countdown: dict[str, Any],
@@ -240,12 +243,12 @@ def build_wonder_payload(
     radio: dict[str, Any] | None = None,
     offset: int = 0,
 ) -> dict[str, Any]:
-    """Assemble de-cringed time band, live Kochi contrast, wire line, and slapstick deck."""
-    kochi = kochi_contrast(now, weather, kochi_weather)
+    """Assemble de-cringed time band, live TVM/Kannur snapshot, wire line, and slapstick deck."""
+    kerala = kerala_snapshot(now, weather, kerala_weather)
     wire = build_wire_line(
         now=now,
         weather=weather,
-        kochi=kochi,
+        kerala=kerala,
         sky=sky,
         bus=bus,
         telemetry=telemetry or {},
@@ -257,9 +260,9 @@ def build_wonder_payload(
     rotated = SLAPSTICK_PROMPTS[base_idx:] + SLAPSTICK_PROMPTS[:base_idx]
     return {
         "time_frame": resolve_time_band(now, weather),
-        "kochi": kochi,
+        "kerala": kerala,
         "wire": wire,
-        "sub_etha": wire["text"],  # backwards compatibility
+        "sub_etha": wire["text"],
         "current": rotated[0],
         "sparks": rotated[:8],
     }

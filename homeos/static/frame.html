@@ -1047,28 +1047,31 @@
 
     .dual-lat-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.2vw;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9vw;
     }
 
     .lat-card {
       background: rgba(18, 17, 15, 0.92);
       border: 1px solid rgba(247, 241, 231, 0.14);
       border-radius: 1vh;
-      padding: 1.6vh 1.3vw;
+      padding: 1.5vh 1.1vw;
     }
 
     .lat-city {
       font-family: var(--mono);
-      font-size: 1.15vh;
-      letter-spacing: 0.14em;
+      font-size: 1.1vh;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       color: rgba(247, 241, 231, 0.58);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .lat-temp {
       font-family: var(--serif);
-      font-size: 5.2vh;
+      font-size: 4.8vh;
       line-height: 1.02;
       color: #FBF6EE;
       margin-top: 0.4vh;
@@ -1076,19 +1079,12 @@
 
     .lat-sub {
       font-family: var(--mono);
-      font-size: 1.22vh;
+      font-size: 1.16vh;
       color: #F0BC62;
       margin-top: 0.4vh;
-    }
-
-    .lat-verdict {
-      font-family: var(--mono);
-      font-size: 1.32vh;
-      color: #F08A5D;
-      padding: 0.9vh 1.1vw;
-      border-radius: 0.7vh;
-      background: rgba(240, 138, 93, 0.09);
-      border: 1px solid rgba(240, 138, 93, 0.28);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .meter-rack {
@@ -1605,7 +1601,7 @@
 
           <div class="clock-corner">
             <div class="tv-clock" id="tvClock">--:--</div>
-            <div class="dual-world" id="dualWorld">Dossenheim --° · Kochi --:--</div>
+            <div class="dual-world" id="dualWorld">Dossenheim --° · TVM --° · Kannur --°</div>
           </div>
         </header>
 
@@ -1867,13 +1863,16 @@
                   <div class="lat-sub" id="latDossSub">Checking weather…</div>
                 </div>
                 <div class="lat-card">
-                  <div class="lat-city">KOCHI · 9.93°N · <span id="latKochiTime">--:--</span></div>
-                  <div class="lat-temp" id="latKochiTemp">--°</div>
-                  <div class="lat-sub" id="latKochiSub">IST +4:30</div>
+                  <div class="lat-city">TVM · 8.52°N · <span id="latTvmTime">--:--</span></div>
+                  <div class="lat-temp" id="latTvmTemp">--°</div>
+                  <div class="lat-sub" id="latTvmSub">IST +4:30</div>
+                </div>
+                <div class="lat-card">
+                  <div class="lat-city">KANNUR · 11.87°N · <span id="latKannurTime">--:--</span></div>
+                  <div class="lat-temp" id="latKannurTemp">--°</div>
+                  <div class="lat-sub" id="latKannurSub">IST +4:30</div>
                 </div>
               </div>
-
-              <div class="lat-verdict" id="latVerdict">Comparing Dossenheim and Kochi…</div>
 
               <div class="meter-rack">
                 <div class="meter-row">
@@ -2602,9 +2601,11 @@
       const tempPart = (w.ok && w.temp_int !== undefined) ? ` · ${w.temp_int}° ${w.label}` : "";
       document.getElementById("tvDateSub").textContent = `${state.now.weekday}, ${state.now.date_label} · Dossenheim${tempPart}`;
 
-      const kochi = wonder.kochi || {};
+      const kerala = wonder.kerala || {};
+      const tvm = kerala.tvm || {};
+      const knr = kerala.kannur || {};
       document.getElementById("dualWorld").innerHTML =
-        `Dossenheim <strong>${w.temp_int ?? "--"}°</strong> · ${esc(kochi.city || "Kochi")} <strong>${esc(kochi.time || "--:--")}</strong> (${esc(kochi.temp_hint || "—")})`;
+        `Dossenheim <strong>${w.temp_int ?? "--"}°</strong> · TVM <strong>${esc(tvm.temp_hint || "—")}</strong> · Kannur <strong>${esc(knr.temp_hint || "—")}</strong> · IST <strong>${esc(kerala.time || "--:--")}</strong>`;
 
       renderHorizonArc(sky, sp.moon);
 
@@ -2734,7 +2735,7 @@
       const sm = document.getElementById("obsSkyMeta");
       if (sm) {
         const moonStr = sp.moon?.name ? `${sp.moon.name} (${sp.moon.illumination ?? "--"}%)` : "Moon";
-        sm.textContent = `${moonStr} · ${kochi.verdict || `Kochi ${kochi.time || "--:--"}`}`;
+        sm.textContent = `${moonStr} · TVM ${tvm.temp_hint || "—"} · Kannur ${knr.temp_hint || "—"} (${kerala.time || "--:--"} IST)`;
       }
 
       const pRay = document.getElementById("obsPlanetRay");
@@ -2795,14 +2796,21 @@
       document.getElementById("benchDateLine").textContent = `${state.now.weekday}, ${state.now.date_label}`;
 
       document.getElementById("latDossTemp").textContent = w.temp_int !== undefined && w.temp_int !== null ? `${w.temp_int}°` : "--°";
-      document.getElementById("latDossSub").textContent = w.ok ? `${w.label} · ${w.low}°/${w.high}° · ${w.rain_prob}% rain` : "Checking weather…";
-      document.getElementById("latKochiTime").textContent = kochi.time || "--:--";
-      document.getElementById("latKochiTemp").textContent = kochi.temp_int !== undefined && kochi.temp_int !== null ? `${kochi.temp_int}°` : "—";
-      document.getElementById("latKochiSub").textContent = [
-        kochi.label || "",
-        kochi.humidity != null ? `${kochi.humidity}% RH` : "IST +4:30",
+      document.getElementById("latDossSub").textContent = w.ok ? `${w.label} · ${w.low}°/${w.high}°` : "Checking…";
+
+      document.getElementById("latTvmTime").textContent = kerala.time || "--:--";
+      document.getElementById("latTvmTemp").textContent = tvm.temp_int !== undefined && tvm.temp_int !== null ? `${tvm.temp_int}°` : "—";
+      document.getElementById("latTvmSub").textContent = [
+        tvm.label || "",
+        tvm.humidity != null ? `${tvm.humidity}% RH` : "IST +4:30",
       ].filter(Boolean).join(" · ");
-      document.getElementById("latVerdict").textContent = kochi.verdict || "IST +4:30";
+
+      document.getElementById("latKannurTime").textContent = kerala.time || "--:--";
+      document.getElementById("latKannurTemp").textContent = knr.temp_int !== undefined && knr.temp_int !== null ? `${knr.temp_int}°` : "—";
+      document.getElementById("latKannurSub").textContent = [
+        knr.label || "",
+        knr.humidity != null ? `${knr.humidity}% RH` : "IST +4:30",
+      ].filter(Boolean).join(" · ");
 
       // Real Brain meters
       const ramPct = Math.max(0, Math.min(100, Number(tel.ram_pct || 0)));

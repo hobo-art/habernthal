@@ -28,9 +28,9 @@ WEATHER_URL = (
     "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset"
     "&timezone=Europe%2FBerlin&forecast_days=3"
 )
-KOCHI_WEATHER_URL = (
+KERALA_WEATHER_URL = (
     "https://api.open-meteo.com/v1/forecast"
-    "?latitude=9.9312&longitude=76.2673"
+    "?latitude=8.5241,11.8745&longitude=76.9366,75.3704"
     "&current=temperature_2m,relative_humidity_2m,weather_code,is_day"
     "&timezone=Asia%2FKolkata"
 )
@@ -368,15 +368,12 @@ class FeedCache:
             "ok": False,
         }
         self._weather_ts = 0.0
-        self._kochi_data: dict[str, Any] = {
-            "city": "Kochi",
-            "temp_int": None,
-            "humidity": None,
-            "label": "",
-            "is_day": True,
+        self._kerala_data: dict[str, Any] = {
+            "tvm": {"city": "TVM", "full_name": "Thiruvananthapuram", "lat": "8.52°N", "temp_int": None, "humidity": None, "label": "", "is_day": True, "ok": False},
+            "kannur": {"city": "Kannur", "full_name": "Kannur", "lat": "11.87°N", "temp_int": None, "humidity": None, "label": "", "is_day": True, "ok": False},
             "ok": False,
         }
-        self._kochi_ts = 0.0
+        self._kerala_ts = 0.0
 
     async def get_trams(self, force: bool = False) -> dict[str, Any]:
         now_m = time.monotonic()
@@ -503,32 +500,45 @@ class FeedCache:
             pass
         return self._weather_data
 
-    async def get_kochi_weather(self, force: bool = False) -> dict[str, Any]:
+    async def get_kerala_weather(self, force: bool = False) -> dict[str, Any]:
         now_m = time.monotonic()
-        if not force and (now_m - self._kochi_ts) < 900 and self._kochi_data["ok"]:
-            return self._kochi_data
+        if not force and (now_m - self._kerala_ts) < 900 and self._kerala_data["ok"]:
+            return self._kerala_data
         try:
             async with httpx.AsyncClient(timeout=7.0) as client:
-                r = await client.get(KOCHI_WEATHER_URL)
+                r = await client.get(KERALA_WEATHER_URL)
                 r.raise_for_status()
                 raw = r.json()
-            cur = raw.get("current", {})
-            temp = float(cur.get("temperature_2m", 28.0))
-            hum = int(round(float(cur.get("relative_humidity_2m", 75))))
-            code = int(cur.get("weather_code", 1))
-            label, _ = wmo_info(code)
-            self._kochi_data = {
-                "city": "Kochi",
-                "temp_int": int(round(temp)),
-                "humidity": hum,
-                "label": label,
-                "is_day": bool(cur.get("is_day", 1)),
-                "ok": True,
+            items = raw if isinstance(raw, list) else [raw]
+
+            def _parse_city(entry: dict[str, Any], city: str, full_name: str, lat: str) -> dict[str, Any]:
+                cur = entry.get("current", {}) if isinstance(entry, dict) else {}
+                temp = cur.get("temperature_2m")
+                hum = cur.get("relative_humidity_2m")
+                code = int(cur.get("weather_code", 1))
+                label, _ = wmo_info(code)
+                return {
+                    "city": city,
+                    "full_name": full_name,
+                    "lat": lat,
+                    "temp_int": int(round(float(temp))) if temp is not None else None,
+                    "humidity": int(round(float(hum))) if hum is not None else None,
+                    "label": label,
+                    "is_day": bool(cur.get("is_day", 1)),
+                    "ok": temp is not None,
+                }
+
+            tvm = _parse_city(items[0] if len(items) > 0 else {}, "TVM", "Thiruvananthapuram", "8.52°N")
+            kannur = _parse_city(items[1] if len(items) > 1 else {}, "Kannur", "Kannur", "11.87°N")
+            self._kerala_data = {
+                "tvm": tvm,
+                "kannur": kannur,
+                "ok": bool(tvm["ok"] or kannur["ok"]),
             }
-            self._kochi_ts = now_m
+            self._kerala_ts = now_m
         except Exception:
             pass
-        return self._kochi_data
+        return self._kerala_data
 
     def pick_explorer(self, weather: dict[str, Any], offset: int = 0) -> dict[str, Any]:
         is_wet = bool(weather.get("is_wet"))
